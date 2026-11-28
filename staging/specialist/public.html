@@ -17,6 +17,8 @@ async function show(){
  if(run!==generation)return;
  if(error)throw error;
  if(!data||data.slug!==slug){status.textContent='Профиль недоступен.';return;}
+ if(data.is_active===false){status.textContent='Профиль временно деактивирован.';return;}
+ if(typeof data.display_name!=='string'||!data.display_name.trim()){status.textContent='Профиль недоступен.';return;}
  document.querySelector('h1').textContent=data.display_name;
  for(const [label,field] of [['Профессия','profession'],['Специализация','specialization'],['Город','city'],['Описание','description']]){
   if(!data[field])continue;
