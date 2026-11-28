@@ -1,0 +1,7 @@
+# Inside the existing TLS vhost for xn--b1ajuq0c.com only.
+# Replace the placeholder with the same existing read-authorized discovery directory.
+AliasMatch "^/sitemap[.]xml$" "/APPROVED/DISCOVERY/sitemap.xml"
+<LocationMatch "^/sitemap[.]xml$">
+    ForceType application/xml
+    Header always set Cache-Control "no-store"
+</LocationMatch>
