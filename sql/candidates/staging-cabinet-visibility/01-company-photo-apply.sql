@@ -1,7 +1,7 @@
 BEGIN;
 SET LOCAL lock_timeout='3s';
 SET LOCAL statement_timeout='15s';
-CREATE FUNCTION public.unpublish_my_company_media(p_company_id uuid,p_storage_object_name text)
+CREATE FUNCTION public.unpublish_my_company_media_v2(p_company_id uuid,p_storage_object_name text)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $rpc$
 DECLARE media_id uuid;
 BEGIN
@@ -19,6 +19,6 @@ BEGIN
  IF media_id IS NULL THEN RAISE EXCEPTION USING ERRCODE='P0002', MESSAGE='Published photo unavailable'; END IF;
  RETURN jsonb_build_object('id',media_id,'company_id',p_company_id,'object_name',p_storage_object_name,'status','archived');
 END $rpc$;
-REVOKE ALL ON FUNCTION public.unpublish_my_company_media(uuid,text) FROM PUBLIC,anon,authenticated,service_role;
-GRANT EXECUTE ON FUNCTION public.unpublish_my_company_media(uuid,text) TO authenticated;
+REVOKE ALL ON FUNCTION public.unpublish_my_company_media_v2(uuid,text) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.unpublish_my_company_media_v2(uuid,text) TO authenticated;
 COMMIT;
