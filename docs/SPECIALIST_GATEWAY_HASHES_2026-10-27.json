@@ -223,7 +223,7 @@
     },
     {
       "file": "scripts/company-integrity.mjs",
-      "sha256": "d775eb2ad0d0373eaf1a9aee1b90058a25547736beb0a093e62a3cf3bf81e63d"
+      "sha256": "1ae1e1e1d99c29b550a9fc76eca265c25b8a859315b7dd411efd3f0e81f69868"
     },
     {
       "file": "tests/company-integrity.mjs",
