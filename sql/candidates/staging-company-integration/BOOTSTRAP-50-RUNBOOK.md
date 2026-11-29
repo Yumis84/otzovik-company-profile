@@ -30,3 +30,16 @@ Rollback 91 requires flag OFF and exact function bodies. It removes integrity an
 Public receipt verifies index.html only; other assets have worker readback and Edge per-request hash checks, not independent public receipt. Each revision needs a new operator bootstrap; production automation is out of scope.
 Publisher source: https://github.com/Yumis84/otzovik-public-profiles/blob/110ea8d8149e83c979ec1912bfdea3183c51008d/scripts/company-publication-staging.py
 Edge source: supabase/functions/company-public-profile/staging-company-public-profile.js in company-profile at 4c125423042a9fafea07e3a237bb40c784169cdf.
+
+## Expired singleton cleanup (review only)
+After verifying exact approved attempt/run/revision, execute only with separate operator authorization. Replace placeholders; invalid defaults fail. Never delete a live row.
+```sql
+BEGIN;
+SET LOCAL lock_timeout='3s';
+DELETE FROM private.company_publication_bootstrap
+WHERE attempt_id='REPLACE_ATTEMPT'::uuid AND run_id='REPLACE_RUN'::uuid
+AND artifact_revision='REPLACE_REVISION' AND expires_at < clock_timestamp()
+RETURNING attempt_id,run_id,artifact_revision,expires_at;
+COMMIT;
+```
+Record returned row in Hub; zero rows means no cleanup, investigate rather than broadening predicate.
