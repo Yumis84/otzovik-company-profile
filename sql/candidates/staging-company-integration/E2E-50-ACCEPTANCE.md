@@ -13,3 +13,10 @@ Review plan only. Target salmcnhexlftrgtiryyo. No production, main, deploy or fl
 10. Send complete package to CRITIC for final re-review. No production GO inferred from staging PASS.
 ## Limitations
 Prior CI 46238736928 passed synthetic SQL only; do not repeat unless relevant code changes. Real Storage policies, Edge, worker, rollback ACL and lifecycle remain unverified. Manual bootstrap per revision is staging-only operational limitation. Existing publication workflow remains disabled until authorized. No secrets in evidence.
+
+## CRITIC P2-16/17 additions
+- Flag ON, integrity present, no receipt/bootstrap: anonymous GET and HEAD for index.html and profile.css must return 404, no artifact bytes. Check control company and mismatched revision with approved synthetic fixtures only.
+- Expired bootstrap remains singleton-blocking; verify rejected insert and exact expired-row cleanup under reviewed operator procedure.
+- Rollback rehearsal requires an existing isolated staging copy; none identified in this plan, mark NOT RUN until available.
+- Worker Storage readback uses service_role; separately test direct private bucket access with anon key, require denial.
+- Synthetic company name containing literal script tags, quotes and ampersands must render as escaped text, no script execution or injected DOM attributes. Verify browser and HTML source. Inline CSP remains production hardening item, not a staging PASS by itself.
