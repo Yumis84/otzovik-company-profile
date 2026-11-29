@@ -1,0 +1,28 @@
+name: P2-13 isolated regression
+on:
+  push:
+    branches: [work2/p2-13-receipt-gate]
+    paths:
+      - 'tests/p2-13-regression.sql'
+      - '.github/workflows/p2-13-isolated-regression.yml'
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Execute synthetic SQL in disposable PostgreSQL
+        run: |
+          set -euo pipefail
+          docker run --rm -d --name p213-pg -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17
+          trap 'docker stop p213-pg >/dev/null 2>&1 || true' EXIT
+          for i in $(seq 1 30); do
+            if docker exec p213-pg pg_isready -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec -i p213-pg psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < tests/p2-13-regression.sql
+          echo 'P2-13 isolated regression PASS'
