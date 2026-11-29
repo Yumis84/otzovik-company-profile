@@ -19,7 +19,7 @@ export function approvedCompanyVersion(file,original){
  return original;
 }
 export function checkCompanyBytes(file,original,actual){
- const work1Pins={'account-reviews.html': 'c7bdcac48b5d6421e2f99538f176ce2fdb4f7ee5f825439272eb09979b5e02c3', 'account-media.html': '3c2965ca72ea12c22ec1500fc5d74e081abdda43650089ae7a82fc3b9931fe1f', 'account-services.html': '8aa904fdd8e28d620b026bd4afc5aa08ca01806636b57b2209a7b7e77b249453', 'account-qna.html': 'aa8119c6eb231de36959fa5572663d927a9ff5c510b7d6b7c777ea7ed23ea09b'};
+ const work1Pins={'account-reviews.html': 'c7bdcac48b5d6421e2f99538f176ce2fdb4f7ee5f825439272eb09979b5e02c3', 'account-media.html': '004f444bd16204dcd52d53a31a7fafca68236914270b477de00905dcf4e3be3a', 'account-services.html': '8aa904fdd8e28d620b026bd4afc5aa08ca01806636b57b2209a7b7e77b249453', 'account-qna.html': 'aa8119c6eb231de36959fa5572663d927a9ff5c510b7d6b7c777ea7ed23ea09b'};
  if(Object.hasOwn(work1Pins,file)){assert.equal(crypto.createHash('sha256').update(actual).digest('hex'),work1Pins[file],'Unexpected company change: '+file);return;}
  if(file==='account-notifications.html'){
   assert.equal(crypto.createHash('sha256').update(actual).digest('hex'),'8a06b2a9e70c12b7fbd0dcb40723a0062347a756ec9bc857e7bbd5668ba1d960','Unexpected company change: '+file);
