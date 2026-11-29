@@ -9,4 +9,12 @@ const handler = Deno.env.get("SUPABASE_URL") === staging && serviceKey
       headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow" },
     });
 
-Deno.serve(handler);
+Deno.serve((request) => {
+  const url = new URL(request.url);
+  // Hosted Edge Runtime may pass a function-relative path.
+  if (url.pathname.startsWith("/company-public-profile/")) {
+    url.pathname = "/functions/v1" + url.pathname;
+    return handler(new Request(url, request));
+  }
+  return handler(request);
+});
