@@ -42,7 +42,9 @@ jobs:
           git -C publisher checkout --detach FETCH_HEAD
           test "$(git -C publisher rev-parse HEAD)" = ba7f396ea24f0d2c561a2f5dfda6670349e5d292
       - name: Install pinned renderer dependency
-        run: python3 -m pip install --only-binary=:all: Pillow==12.1.1
+        run: |
+          python3 -m venv "$RUNNER_TEMP/otzovik-venv"
+          "$RUNNER_TEMP/otzovik-venv/bin/python" -m pip install --only-binary=:all: Pillow==12.1.1
       - name: Run targeted staging phase
         env:
           OTZOVIK_STAGING_SERVICE_KEY: ${{ secrets.OTZOVIK_STAGING_SERVICE_KEY }}
@@ -56,7 +58,7 @@ jobs:
           set -eu
           test -n "$OTZOVIK_STAGING_SERVICE_KEY" || { echo "Missing staging environment secret"; exit 1; }
           cd publisher
-          python3 - <<'PY'
+          "$RUNNER_TEMP/otzovik-venv/bin/python" - <<'PY'
           import os, re, uuid, subprocess, sys
           e = os.environ
           attempt = str(uuid.UUID(e['ATTEMPT']))
