@@ -1,6 +1,7 @@
 -- Staging candidate. Integrity attests the worker's authenticated Storage
 -- byte verification. Public HTTPS evidence remains an independent receipt.
 BEGIN;
+SET LOCAL lock_timeout = '3s';
 CREATE TABLE private.company_publication_integrity (
  attempt_id uuid PRIMARY KEY REFERENCES private.company_publish_attempt_candidate(id) ON DELETE CASCADE,
  artifact_revision text NOT NULL CHECK (artifact_revision ~ '^[a-f0-9]{64}$'),
@@ -8,6 +9,18 @@ CREATE TABLE private.company_publication_integrity (
 );
 ALTER TABLE private.company_publication_integrity ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON private.company_publication_integrity FROM PUBLIC, anon, authenticated, service_role;
+
+-- Single, short-lived operator-authorized bootstrap. Empty by default.
+-- No grants to API roles; only the database operator may provision it.
+CREATE TABLE private.company_publication_bootstrap (
+ singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+ attempt_id uuid NOT NULL REFERENCES private.company_publish_attempt_candidate(id) ON DELETE CASCADE,
+ run_id uuid NOT NULL,
+ artifact_revision text NOT NULL CHECK (artifact_revision ~ '^[a-f0-9]{64}$'),
+ expires_at timestamptz NOT NULL
+);
+ALTER TABLE private.company_publication_bootstrap ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON private.company_publication_bootstrap FROM PUBLIC,anon,authenticated,service_role;
 
 CREATE FUNCTION public.company_publish_worker_claim_one(p_attempt uuid,p_run uuid)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $claim$
@@ -46,6 +59,17 @@ BEGIN
    JOIN private.company_publication_integrity i ON i.attempt_id=p.attempt_id AND i.artifact_revision=p.artifact_revision
    WHERE p.company_id=(d->>'company_id')::uuid AND p.slug=p_slug AND p.status='published'
      AND p.artifact_revision=d->>'revision'
+     AND (
+       EXISTS (SELECT FROM private.public_delivery_receipts r
+         JOIN private.public_delivery_routes t ON t.slug=r.slug AND t.profile_id=r.profile_id AND t.kind='company'
+         WHERE r.slug=p.slug AND r.profile_id=p.company_id AND r.artifact_revision=p.artifact_revision)
+       OR EXISTS (SELECT FROM private.company_publication_bootstrap b
+         JOIN private.company_publish_attempt_candidate a ON a.id=b.attempt_id AND a.run_id=b.run_id
+         WHERE b.attempt_id=p.attempt_id AND b.artifact_revision=p.artifact_revision
+           AND a.state='published' AND a.artifact_revision=b.artifact_revision
+           AND b.expires_at>statement_timestamp() AND b.expires_at<=statement_timestamp()+interval '5 minutes'
+           AND p_asset='index.html')
+     )
  ) THEN RETURN NULL; END IF;
  object_name:=(d->>'company_id')||'/'||(d->>'revision')||'/'||p_asset;
  IF NOT EXISTS(SELECT 1 FROM storage.objects o WHERE o.bucket_id='company-publication-artifacts-staging' AND o.name=object_name) THEN RETURN NULL; END IF;
@@ -75,11 +99,21 @@ BEGIN
                  WHERE i.attempt_id=p_attempt AND i.artifact_revision=p_digest) THEN
     RETURN false;
   END IF;
-  resolved := private.resolve_company_artifact_candidate(job.slug);
+  -- Serialize bootstrap consumption and permit only exact receipt replay.
+  PERFORM 1 FROM private.company_publication_bootstrap b
+    WHERE b.attempt_id=p_attempt AND b.run_id=p_run AND b.artifact_revision=p_digest
+      AND b.expires_at>clock_timestamp() AND b.expires_at<=clock_timestamp()+interval '5 minutes'
+    FOR UPDATE;
+  IF NOT FOUND AND NOT EXISTS (
+    SELECT FROM private.public_delivery_receipts r
+    JOIN private.public_delivery_routes t ON t.slug=r.slug AND t.profile_id=r.profile_id AND t.kind='company'
+    WHERE r.slug=job.slug AND r.profile_id=job.company_id AND r.artifact_revision=p_digest
+  ) THEN RETURN false; END IF;
+  resolved := public.resolve_company_public_asset(job.slug,'index.html');
   IF resolved->>'company_id' IS DISTINCT FROM job.company_id::text
      OR resolved->>'revision' IS DISTINCT FROM p_digest
      OR p_index_sha256 IS NULL
-     OR resolved->'manifest'->>'index.html' IS DISTINCT FROM p_index_sha256
+     OR resolved->>'sha256' IS DISTINCT FROM p_index_sha256
      OR NOT EXISTS (SELECT FROM public.profile_slug_registry g
                     WHERE g.slug=job.slug AND g.profile_kind='company' AND g.profile_id=job.company_id) THEN
     RETURN false;
@@ -95,6 +129,7 @@ BEGIN
   ON CONFLICT (slug) DO UPDATE SET artifact_revision=EXCLUDED.artifact_revision,
     verified_at=EXCLUDED.verified_at
   WHERE private.public_delivery_receipts.artifact_revision IS DISTINCT FROM EXCLUDED.artifact_revision;
+  DELETE FROM private.company_publication_bootstrap WHERE attempt_id=p_attempt AND run_id=p_run AND artifact_revision=p_digest;
   RETURN true;
 END
 $receipt$;
