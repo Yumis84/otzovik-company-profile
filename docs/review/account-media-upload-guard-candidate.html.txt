@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#101828">
+  <title>Фото и логотип | Отзыв.com</title>
+  <link rel="icon" href="https://отзыв.com/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="account-media.css?v=media-cards-20260919-1">
+</head>
+<body>
+  <header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><b role="link" tabindex="0" onclick="location.href='account-home.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();location.href='account-home.html'}" style="cursor:pointer">ЛИЧНЫЙ КАБИНЕТ</b></div></header>
+  <main class="wrap">
+    <nav aria-label="Навигация кабинета"><a href="account-home.html">Мои компании</a><a href="account-profile.html">Профиль</a><a href="account-branches.html">Филиалы</a><a href="account-services.html">Услуги</a><a class="active" href="#media">Фото</a><a href="account-reviews.html">Отзывы</a><a href="account-qna.html">Вопросы и ответы</a><a href="account-sources.html">Источники рейтингов</a><a href="account-billing.html">Тариф и оплата</a><a href="account-ai-assistant.html">AI-ассистент</a><a href="account-notifications.html">Уведомления</a><a href="account-analytics.html">Статистика</a></nav>
+    <div style="margin:16px 0 8px;padding:12px 16px;border:1px solid #e4e7ec;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center"><span style="color:#667085;font-size:12px;font-weight:800;letter-spacing:.04em">РЕДАКТИРУЕТСЯ КОМПАНИЯ</span><strong id="editing-company-name">Загрузка…</strong><a href="account-home.html" style="margin-left:6px;color:#175cd3;font-size:12px;font-weight:800;text-decoration:none">Сменить компанию</a></div>
+    <section class="intro"><div><small>МЕДИА КОМПАНИИ</small><h1>Логотип и фотографии</h1><p>Фотографии загружаются в защищённое хранилище выбранной компании. <strong id="media-company">Проверяем компанию…</strong></p></div></section><form id="media-form" style="display:none"><select id="media-kind" style="display:block;width:100%;padding:12px;margin:8px 0"><option value="logo">Логотип</option><option value="cover">Обложка</option><option value="interior">Интерьер</option><option value="exterior">Фасад</option><option value="products">Товары</option><option value="team">Команда</option></select><input id="media-file" type="file" accept="image/jpeg,image/png,image/webp" required style="display:block;width:100%;padding:12px;margin:8px 0"><button type="submit">Загрузить фото</button></form><p id="media-state" class="media-state" role="status" aria-live="polite"></p>
+    <section class="media-layout" id="media">
+      <article class="upload-card logo-card"><small>ЛОГОТИП</small><h2>Логотип компании</h2><div class="logo-box media-target" data-kind="logo" role="button" tabindex="0" aria-label="Добавить или заменить логотип"><svg class="camera-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 19l4-6h16l4 6h8a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V25a6 6 0 0 1 6-6h8Z"/><circle cx="32" cy="37" r="10"/></svg></div><p>Логотип будет показан в профиле компании. JPG, PNG или WebP до 5 МБ.</p></article>
+      <article class="media-card"><small>ГАЛЕРЕЯ</small><h2>Фотографии компании</h2><p>Добавьте изображения, которые помогут клиентам узнать компанию.</p><div class="media-fields"><section class="media-field"><h3>Главная фотография</h3><p>Обложка профиля</p><div class="media-target photo-slot" data-kind="cover" role="button" tabindex="0" aria-label="Добавить или заменить: Главная фотография"><svg class="camera-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 19l4-6h16l4 6h8a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V25a6 6 0 0 1 6-6h8Z"/><circle cx="32" cy="37" r="10"/></svg><b>Добавить фотографию</b><small>Нажмите на блок для загрузки</small></div></section><section class="media-field"><h3>Интерьер</h3><p>Помещения и обстановка</p><div class="media-target photo-slot" data-kind="interior" role="button" tabindex="0" aria-label="Добавить или заменить: Интерьер"><svg class="camera-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 19l4-6h16l4 6h8a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V25a6 6 0 0 1 6-6h8Z"/><circle cx="32" cy="37" r="10"/></svg><b>Добавить фотографию</b><small>Нажмите на блок для загрузки</small></div></section><section class="media-field"><h3>Фасад и вход</h3><p>Внешний вид компании</p><div class="media-target photo-slot" data-kind="exterior" role="button" tabindex="0" aria-label="Добавить или заменить: Фасад и вход"><svg class="camera-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 19l4-6h16l4 6h8a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V25a6 6 0 0 1 6-6h8Z"/><circle cx="32" cy="37" r="10"/></svg><b>Добавить фотографию</b><small>Нажмите на блок для загрузки</small></div></section><section class="media-field"><h3>Товары и услуги</h3><p>Продукция и примеры работы</p><div class="media-target photo-slot" data-kind="products" role="button" tabindex="0" aria-label="Добавить или заменить: Товары и услуги"><svg class="camera-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 19l4-6h16l4 6h8a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V25a6 6 0 0 1 6-6h8Z"/><circle cx="32" cy="37" r="10"/></svg><b>Добавить фотографию</b><small>Нажмите на блок для загрузки</small></div></section><section class="media-field"><h3>Команда</h3><p>Сотрудники компании</p><div class="media-target photo-slot" data-kind="team" role="button" tabindex="0" aria-label="Добавить или заменить: Команда"><svg class="camera-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 19l4-6h16l4 6h8a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V25a6 6 0 0 1 6-6h8Z"/><circle cx="32" cy="37" r="10"/></svg><b>Добавить фотографию</b><small>Нажмите на блок для загрузки</small></div></section></div></article>
+    </section>
+    <section class="rules"><div><h3>Требования к фото</h3><ul><li>изображения принадлежат компании;</li><li>без чужих логотипов и водяных знаков;</li><li>без персональных данных без основания.</li></ul></div><div><h3>Описание изображения</h3><ul><li>понятная подпись;</li><li>альтернативный текст;</li><li>категория и филиал при необходимости.</li></ul></div><div><h3>История изменений</h3><ul><li>фото добавляется автоматически;</li><li>сохраняется автор изменения;</li><li>удаление не стирает журнал.</li></ul></div></section>
+    <section aria-label="Снятые с публикации"><h2>Снятые с публикации</h2><div id="archived-photos"></div></section>
+    <p class="demo">Выберите категорию и нажмите на неё, чтобы добавить фотографию. Формат JPG, PNG или WebP, размер до 5 МБ.</p>
+  </main>
+<script type="module">
+const urlCompanyId=new URLSearchParams(location.search).get('company_id');const savedCompanyId=localStorage.getItem('otzovik_active_company_id')||sessionStorage.getItem('otzovik_active_company_id');const requestedCompanyId=urlCompanyId||savedCompanyId;const saveCompanyId=id=>{if(!id)return;localStorage.setItem('otzovik_active_company_id',id);sessionStorage.setItem('otzovik_active_company_id',id)};const pickCompanyRow=rows=>{const list=rows||[];const found=requestedCompanyId?list.find(row=>row?.company?.id===requestedCompanyId||row?.company_id===requestedCompanyId):null;const row=found||(urlCompanyId?null:list[0])||null;if(row?.company?.id)saveCompanyId(row.company.id);return row};if(urlCompanyId)saveCompanyId(urlCompanyId);const keepCompanyContext=()=>{if(!requestedCompanyId)return;document.querySelectorAll('a[href^="account-"]').forEach(a=>{const raw=a.getAttribute('href');if(!raw||raw.startsWith('account-home.html'))return;const u=new URL(raw,location.href);u.searchParams.set('company_id',requestedCompanyId);a.href=u.pathname.split('/').pop()+u.search})};keepCompanyContext();import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';const s=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');const makeBlob=(canvas,type,quality)=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('Не удалось обработать изображение.')),type,quality));async function optimizeImage(file,kind){if(!/^image\/(jpeg|png|webp)$/.test(file.type))throw Error('Поддерживаются только JPG, PNG и WebP.');if(file.size>20971520)throw Error('Исходный файл не должен превышать 20 МБ.');const bitmap=await createImageBitmap(file),maxSide=kind==='logo'?512:1280,targetBytes=kind==='logo'?153600:460800,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d',{alpha:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();let quality=.84,blob=await makeBlob(canvas,'image/webp',quality);while(blob.size>targetBytes&&quality>.49){quality-=.07;blob=await makeBlob(canvas,'image/webp',quality)}if(blob.size>5242880)throw Error('Не удалось уменьшить фотографию до 5 МБ.');const base=file.name.replace(/\.[^.]+$/,'').replace(/[^a-zA-Z0-9_-]/g,'_')||'photo';return new File([blob],base+'.webp',{type:'image/webp',lastModified:Date.now()})}function createMediaSubmitHandler({s,document,crypto,optimizeImage,pickCompanyRow,window,Event}){
+ const form=document.getElementById('media-form');
+ let busy=false;
+ return async function submit(e){
+  e.preventDefault();
+  if(busy)return;
+  busy=true;form.dataset.uploadBusy='true';
+  const st=document.getElementById('media-state'),source=document.getElementById('media-file').files[0],kind=document.getElementById('media-kind').value;
+  let registrationStarted=false;
+  try{
+   const a=await s.auth.getSession();
+   if(!a.data.session)throw Error('Сначала войдите в личный кабинет.');
+   if(!source)throw Error('Выберите изображение.');
+   st.textContent='Уменьшаем и подготавливаем фотографию…';
+   const file=await optimizeImage(source,kind),m=await s.rpc('get_my_companies');
+   if(m.error)throw m.error;
+   const c=pickCompanyRow(m.data)?.company;
+   if(!c)throw Error('Выберите нужную компанию в разделе «Мои компании», затем снова откройте «Фото».');
+   document.getElementById('media-company').textContent='Компания: '+(c.name||c.slug);
+   document.getElementById('editing-company-name').textContent=c.name||c.slug||'Компания';
+   st.textContent='Загружаем новую фотографию…';
+   const path=c.id+'/'+kind+'/'+crypto.randomUUID()+'.webp';
+   const u=await s.storage.from('company-media').upload(path,file,{contentType:file.type,upsert:false});
+   if(u.error)throw u.error;
+   st.textContent='Регистрируем фотографию в профиле…';
+   registrationStarted=true;
+   const reg=await s.rpc('register_my_company_media',{p_company_id:c.id,p_storage_object_name:path,p_media_type:kind,p_alt_text:null,p_caption:null,p_sort_order:0});
+   if(reg.error)throw reg.error;
+   if(reg.data?.company_id!==c.id||reg.data?.object_name!==path||reg.data?.status!=='published')throw Error('Сервер не подтвердил регистрацию фотографии.');
+   st.textContent='Фотография загружена и опубликована.';
+   window.dispatchEvent(new Event('media:changed'));
+  }catch(x){
+   if(registrationStarted){
+    st.textContent=['23505','40001'].includes(x?.code)?'Фотография изменяется в другой операции. Проверьте список фотографий перед повторной загрузкой.':'Регистрация фотографии не подтверждена. Проверьте список перед повторной загрузкой.';
+    window.dispatchEvent(new Event('media:changed'));
+   }else st.textContent=x?.message||'Ошибка загрузки.';
+  }finally{
+   form.reset();
+   delete form.dataset.uploadBusy;
+   busy=false;
+  }
+ };
+}
+document.getElementById('media-form').addEventListener('submit',createMediaSubmitHandler({s,document,crypto,optimizeImage,pickCompanyRow,window,Event}));</script>
+<script type="module">
+import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';const urlCompanyId=new URLSearchParams(location.search).get('company_id');const savedCompanyId=localStorage.getItem('otzovik_active_company_id')||sessionStorage.getItem('otzovik_active_company_id');const requestedCompanyId=urlCompanyId||savedCompanyId;const saveCompanyId=id=>{if(!id)return;localStorage.setItem('otzovik_active_company_id',id);sessionStorage.setItem('otzovik_active_company_id',id)};const pickCompanyRow=rows=>{const list=rows||[];const found=requestedCompanyId?list.find(row=>row?.company?.id===requestedCompanyId||row?.company_id===requestedCompanyId):null;const row=found||(urlCompanyId?null:list[0])||null;if(row?.company?.id)saveCompanyId(row.company.id);return row};if(urlCompanyId)saveCompanyId(urlCompanyId);const s=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');const targets=[...document.querySelectorAll('.media-target')],empty=new Map(targets.map(x=>[x,x.innerHTML]));async function listMedia(){try{const a=await s.auth.getSession();if(!a.data.session)return;const m=await s.rpc('get_my_companies');if(m.error)throw m.error;const c=pickCompanyRow(m.data)?.company;if(!c)throw Error('Выберите нужную компанию в разделе «Мои компании», затем снова откройте «Фото».');document.getElementById('media-company').textContent='Компания: '+(c.name||c.slug);document.getElementById('editing-company-name').textContent=c.name||c.slug||'Компания';const rows=await s.from('company_media').select('id,storage_object_name,media_type,alt_text,caption,updated_at').eq('company_id',c.id).eq('status','published').order('updated_at',{ascending:false});if(rows.error)throw rows.error;const grouped={};for(const row of rows.data||[]){if(grouped[row.media_type])continue;const signed=await s.storage.from('company-media').createSignedUrl(row.storage_object_name,3600);if(signed.error||!signed.data?.signedUrl)continue;grouped[row.media_type]={id:row.id,path:row.storage_object_name,url:signed.data.signedUrl,alt:row.alt_text||'Фотография компании'}}for(const target of targets){target.nextElementSibling?.classList.contains('media-delete')&&target.nextElementSibling.remove();const current=grouped[target.dataset.kind];target.classList.toggle('has-media',!!current);target.innerHTML=current?'<img class="media-preview-image" src="'+current.url+'" alt="'+String(current.alt).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))+'">':empty.get(target);if(current){const logo=target.dataset.kind==='logo';target.insertAdjacentHTML('afterend','<button class="media-delete'+(logo?' logo-delete':'')+'" data-path="'+current.path+'" data-company-id="'+c.id+'" type="button">'+(logo?'Снять логотип с публикации':'Снять фотографию с публикации')+'</button>')}}}catch(e){document.getElementById('media-state').textContent='Не удалось показать сохранённые фотографии.'}}document.addEventListener('click',async e=>{const b=e.target.closest('.media-delete');if(!b)return;e.preventDefault();e.stopPropagation();if(!confirm('Снять фотографию с публикации? Файл сохранится.'))return;b.disabled=true;b.textContent='Снимаем с публикации…';const path=b.dataset.path,companyId=b.dataset.companyId;const state=document.getElementById('media-state');let archived=false;try{
+ const result=await s.rpc('unpublish_my_company_media_v2',{p_company_id:companyId,p_storage_object_name:path});
+ if(result.error)throw result.error;
+ if(result.data?.company_id!==companyId||result.data?.object_name!==path||result.data?.status!=='archived')throw Error('Сервер не подтвердил снятие фотографии.');
+ archived=true;state.textContent='Фотография снята с публикации. Файл сохранён.';
+ await listMedia();await listArchive();
+}catch(error){state.textContent=archived?'Фотография снята с публикации. Список не обновился.':error?.message||'Не удалось снять фотографию с публикации.';}
+finally{b.disabled=archived;b.textContent='Снять с публикации';}
+});const archive=document.getElementById('archived-photos');
+let purgeBusy=false, archiveVersion=0;
+async function listArchive(){
+ const version=++archiveVersion;
+ const membership=await s.rpc('get_my_companies');
+ if(version!==archiveVersion)return;
+ const row=membership.error?null:pickCompanyRow(membership.data);
+ archive.replaceChildren();
+ if(!row?.company||!['owner','admin'].includes(row.membership?.role))return;
+ const companyId=row.company.id;
+ const photos=await s.rpc('list_my_company_photo_archive',{p_company_id:companyId});
+ if(version!==archiveVersion)return;
+ if(photos.error){archive.textContent='Не удалось загрузить архив фотографий.';return;}
+ for(const photo of photos.data||[]){
+  const line=document.createElement('p');
+  const action=document.createElement('button');
+  action.type='button';
+  action.textContent=photo.purge_requested_at?'Проверить или повторить удаление':'Удалить окончательно';
+  const label=document.createElement('span');
+  label.textContent=(photo.media_type||'Фото')+' · '+photo.storage_object_name.split('/').at(-1)+' ';
+  action.onclick=async()=>{
+   if(purgeBusy||version!==archiveVersion||!confirm('Удалить файл окончательно? Это действие нельзя отменить.'))return;
+   purgeBusy=true;action.disabled=true;
+   const state=document.getElementById('media-state');
+   const args={p_company_id:companyId,p_media_id:photo.id};
+   const prepare=async()=>{
+    const {data,error}=await s.rpc('prepare_my_company_photo_purge',args);
+    if(error)throw error;
+    if(data?.object_name!==photo.storage_object_name||typeof data.deleted!=='boolean')throw Error('Удаление не подтверждено.');
+    return data;
+   };
+   try{
+    let result=await prepare();
+    if(!result.deleted){
+     const removal=await s.storage.from('company-media').remove([result.object_name]);
+     result=await prepare();
+     if(!result.deleted)throw removal.error||Error('Storage не подтвердил удаление.');
+    }
+    line.remove();
+    state.textContent='Файл удалён окончательно.';
+   }catch(error){state.textContent=error.code==='PT409'?'Фотография используется в снимке публикации.':error.message||'Удаление не подтверждено. Повторите попытку.';}
+   finally{purgeBusy=false;action.disabled=false;}
+  };
+  line.append(label,action);archive.append(line);
+ }
+ if(!archive.childElementCount)archive.textContent='Снятых фотографий пока нет.';
+}
+window.addEventListener('media:changed',()=>{listMedia();listArchive();});
+listMedia();listArchive();
+</script>
+<script type="module">const file=document.getElementById('media-file'),kind=document.getElementById('media-kind'),form=document.getElementById('media-form');const openUpload=k=>{if(form.dataset.uploadBusy==='true')return;kind.value=k;file.click()};document.querySelectorAll('.media-target,.media-trigger').forEach(x=>{x.addEventListener('click',e=>{if(e.target.closest('.media-delete'))return;openUpload(x.dataset.kind||'logo')});x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openUpload(x.dataset.kind||'logo')}})});file.addEventListener('change',()=>{if(file.files.length)form.requestSubmit()});</script>
+<script type="module" src="account-company-context.js?v=20260920-11"></script>
+<script defer src="account-mobile-swipe.js?v=6"></script></body>
+</html>
