@@ -58,13 +58,17 @@ el('publish-company').addEventListener('click',async()=>{
   const {data,error}=await client.rpc('request_my_company_publication',{
    p_company_id:activeCompanyId,p_request_id:publicationRequestId
   });
-  if(error||!data)throw Error('Publication request was not confirmed');
+  if(error)throw error;
+  if(!data)throw Error('Publication request was not confirmed');
   publicationRequestId=null;
   text('publication-state','Публикация: в очереди');
   publishing=false;
   await loadPublicationStatus();
- }catch{
-  text('publication-state','Публикация: не удалось подтвердить запрос. Повторите попытку.');
+ }catch(error){
+  let message='Не удалось подтвердить запрос. Повторите попытку.';
+  if(error?.code==='42501')message='Публиковать профиль может только подтверждённый владелец компании.';
+  else if(error?.message==='not publishable')message='Для компании не настроен активный публичный доступ. Обратитесь в поддержку.';
+  text('publication-state','Публикация: '+message);
   el('publish-company').disabled=false;
  }finally{publishing=false}
 });
