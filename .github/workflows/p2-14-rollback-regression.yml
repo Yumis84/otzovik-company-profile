@@ -1,0 +1,25 @@
+name: P2-14 isolated rollback regression
+on:
+  push:
+    branches: [work2/p2-14-rollback-regression]
+    paths: ['.github/workflows/p2-14-rollback-regression.yml', 'tests/p2-14-rollback-regression.sql']
+permissions:
+  contents: read
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name rollback-fixture -e POSTGRES_HOST_AUTH_METHOD=trust --network none -v "$PWD:/fixture:ro" postgres:17
+          trap 'docker rm -f rollback-fixture' EXIT
+          for i in $(seq 1 30); do
+            if docker exec rollback-fixture pg_isready -U postgres; then break; fi
+            sleep 1
+          done
+          docker exec rollback-fixture psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -f /fixture/tests/p2-14-rollback-regression.sql
