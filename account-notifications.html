@@ -16,16 +16,93 @@
     <nav aria-label="Навигация кабинета"><a href="account-home.html">Мои компании</a><a href="account-profile.html">Профиль</a><a href="account-branches.html">Филиалы</a><a href="account-services.html">Услуги</a><a href="account-media.html">Фото</a><a href="account-reviews.html">Отзывы</a><a href="account-qna.html">Вопросы и ответы</a><a href="account-sources.html">Источники рейтингов</a><a href="account-billing.html">Тариф и оплата</a><a href="account-ai-assistant.html">AI-ассистент</a><a class="active" href="#notifications">Уведомления</a><a href="account-analytics.html">Статистика</a></nav>
     <section class="intro"><div><small>СООБЩЕНИЯ ВЛАДЕЛЬЦУ</small><h1>Уведомления</h1><p>События профиля, отзывов, оплаты и AI‑ассистента.</p><p class="company-context" id="company-context">Определяем текущую компанию…</p></div></section>
     <section class="channel-grid"><article><div><small>ОСНОВНОЙ КАНАЛ</small><h2>Электронная почта</h2></div><span id="email-status">ПРОВЕРЯЕМ</span><p id="email-note">Определяем адрес авторизованного аккаунта.</p><button type="button" disabled>Настроить</button></article><article><div><small>ДОПОЛНИТЕЛЬНЫЙ КАНАЛ</small><h2>Telegram</h2></div><span>НЕ ПОДКЛЮЧЁН</span><p>Канал можно будет подключить после появления модели настроек уведомлений и явного согласия владельца.</p><button type="button" disabled>Подключить</button></article></section>
-    <section class="events" id="notifications"><div class="section-head"><div><small>ПЛАНИРУЕМЫЕ СОБЫТИЯ</small><h2>Что должно приходить владельцу</h2></div><b>Настройка пока недоступна</b></div><div class="event-list"><article><span>01</span><div><h3>Изменение профиля</h3><p>Уведомление о важных изменениях данных компании и публикации обновлённой информации.</p></div><em>Будет подключено</em></article><article><span>02</span><div><h3>Новые отзывы</h3><p>Сообщение о новом отзыве и связанных с ним действиях владельца после запуска собственного потока отзывов.</p></div><em>Будет подключено</em></article><article><span>03</span><div><h3>Тариф и оплата</h3><p>Напоминания о сроках подписки, успешной оплате и других подтверждённых событиях биллинга.</p></div><em>Будет подключено</em></article><article><span>04</span><div><h3>Важные системные события</h3><p>Критичные изменения статуса профиля, которые требуют внимания владельца.</p></div><em>Будет подключено</em></article><article><span>05</span><div><h3>AI‑ассистент</h3><p>Новые обращения, ошибки передачи клиенту и предупреждения об остатке или окончании пакета запросов.</p></div><em>Будет подключено</em></article></div></section>
-    <section class="optional"><div><small>НАСТРОЙКИ</small><h2>Какие сообщения получать</h2><p>Персональные настройки частоты, каналов и типов сообщений требуют авторизации и отдельной модели уведомлений. Сейчас они не изменяют реальные данные.</p></div><fieldset disabled><label><input type="checkbox" checked> Изменение профиля</label><label><input type="checkbox" checked> Новые отзывы</label><label><input type="checkbox" checked> Тариф и оплата</label><label><input type="checkbox" checked> Важные системные события</label><label><input type="checkbox" checked> AI‑ассистент и обращения</label></fieldset></section>
+    <section class="events" id="notifications"><div class="section-head"><div><small>ПЛАНИРУЕМЫЕ СОБЫТИЯ</small><h2>Что должно приходить владельцу</h2></div><b>Отправка пока не подключена</b></div><div class="event-list"><article><span>01</span><div><h3>Изменение профиля</h3><p>Уведомление о важных изменениях данных компании и публикации обновлённой информации.</p></div><em>Будет подключено</em></article><article><span>02</span><div><h3>Новые отзывы</h3><p>Сообщение о новом отзыве и связанных с ним действиях владельца после запуска собственного потока отзывов.</p></div><em>Будет подключено</em></article><article><span>03</span><div><h3>Тариф и оплата</h3><p>Напоминания о сроках подписки, успешной оплате и других подтверждённых событиях биллинга.</p></div><em>Будет подключено</em></article><article><span>04</span><div><h3>Важные системные события</h3><p>Критичные изменения статуса профиля, которые требуют внимания владельца.</p></div><em>Будет подключено</em></article><article><span>05</span><div><h3>AI‑ассистент</h3><p>Новые обращения, ошибки передачи клиенту и предупреждения об остатке или окончании пакета запросов.</p></div><em>Будет подключено</em></article></div></section>
+    <section class="optional"><div><small>НАСТРОЙКИ</small><h2>Какие сообщения получать</h2><p>Выберите события для уведомлений. Предпочтения сохраняются для этой компании.</p></div><form id="notification-form"><fieldset id="notification-fields" disabled><label><input type="checkbox" name="profile"> Изменение профиля</label><label><input type="checkbox" name="reviews"> Новые отзывы</label><label><input type="checkbox" name="billing"> Тариф и оплата</label><label><input type="checkbox" name="system"> Важные системные события</label><label><input type="checkbox" name="assistant"> AI‑ассистент и обращения</label></fieldset><button id="notification-save" type="submit" disabled>Сохранить настройки</button><p id="notification-status" role="status"></p></form></section>
     <section class="history"><small>ИСТОРИЯ ДОСТАВКИ</small><h2>Подтверждённых уведомлений пока нет</h2><p>В текущей базе нет записей пользовательских уведомлений или истории их доставки. Внутренние технические события не выдаются здесь как сообщения владельцу.</p></section>
-    <p class="demo" id="data-note">Проверяем авторизацию и текущую компанию. Каналы отправки и сохранение настроек пока не подключены.</p>
+    <p class="demo" id="data-note">Проверяем авторизацию и текущую компанию. Каналы отправки пока не подключены.</p>
   </main>
 <script type="module">
-const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),savedCompanyId=localStorage.getItem('otzovik_active_company_id')||sessionStorage.getItem('otzovik_active_company_id'),requestedCompanyId=urlCompanyId||savedCompanyId;const saveCompanyId=id=>{if(!id)return;localStorage.setItem('otzovik_active_company_id',id);sessionStorage.setItem('otzovik_active_company_id',id)};if(urlCompanyId)saveCompanyId(urlCompanyId);const pickCompanyRow=rows=>{const list=rows||[];if(requestedCompanyId){const found=list.find(row=>row?.company?.id===requestedCompanyId||row?.company_id===requestedCompanyId);if(found)return found}return list[0]||null};const keepCompanyContext=()=>{if(!requestedCompanyId)return;document.querySelectorAll('a[href^="account-"]').forEach(a=>{const raw=a.getAttribute('href');if(!raw||raw.startsWith('account-home.html'))return;const u=new URL(raw,location.href);u.searchParams.set('company_id',requestedCompanyId);a.href=u.pathname.split('/').pop()+u.search})};keepCompanyContext();
+const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),savedCompanyId=localStorage.getItem('otzovik_active_company_id')||sessionStorage.getItem('otzovik_active_company_id'),requestedCompanyId=urlCompanyId||savedCompanyId;const saveCompanyId=id=>{if(!id)return;localStorage.setItem('otzovik_active_company_id',id);sessionStorage.setItem('otzovik_active_company_id',id)};const pickCompanyRow=rows=>{const list=rows||[];if(requestedCompanyId){const found=list.find(row=>row?.company?.id===requestedCompanyId||row?.company_id===requestedCompanyId);if(found)return found;if(params.has('company_id'))return null}return list[0]||null};const keepCompanyContext=()=>{if(!requestedCompanyId)return;document.querySelectorAll('a[href^="account-"]').forEach(a=>{const raw=a.getAttribute('href');if(!raw||raw.startsWith('account-home.html'))return;const u=new URL(raw,location.href);u.searchParams.set('company_id',requestedCompanyId);a.href=u.pathname.split('/').pop()+u.search})};keepCompanyContext();
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
 const s=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');
-try{const result=await s.auth.getSession(),session=result.data.session,user=session?.user;if(!user)throw Error('Сначала войдите в личный кабинет.');const mine=await s.rpc('get_my_companies');if(mine.error)throw mine.error;const rows=mine.data||[],company=pickCompanyRow(rows)?.company;if(!company)throw Error('Компания не найдена.');saveCompanyId(company.id);document.getElementById('company-context').textContent=company.name+(company.city?' · '+company.city:'');document.getElementById('email-status').textContent=user.email_confirmed_at?'ПОДТВЕРЖДЕНА':'НЕ ПОДТВЕРЖДЕНА';document.getElementById('email-note').textContent=user.email?'Адрес аккаунта: '+user.email+'. Отправка уведомлений пока не подключена.':'Email аккаунта не указан.';document.getElementById('data-note').textContent='Показаны настройки компании «'+company.name+'». Каналы отправки и сохранение предпочтений пока не подключены.'}catch(e){document.getElementById('company-context').textContent='Компания не определена';document.getElementById('email-status').textContent='НЕДОСТУПНА';document.getElementById('email-note').textContent=e.message||'Не удалось получить данные аккаунта.';document.getElementById('data-note').textContent='Настройки уведомлений недоступны без выбранной компании и авторизации.'}
+const byId=id=>document.getElementById(id);
+const form=byId('notification-form');
+const fields=byId('notification-fields');
+const submit=byId('notification-save');
+const status=byId('notification-status');
+const inputs=[...fields.querySelectorAll('input')];
+let scope=null;
+let saving=false;
+const render=values=>{
+  if(inputs.some(input=>typeof values?.[input.name]!=='boolean'))throw Error('Invalid preferences');
+  inputs.forEach(input=>{input.checked=values[input.name]});
+};
+function lock(){
+  scope=null;
+  fields.disabled=true;
+  submit.disabled=true;
+  inputs.forEach(input=>{input.checked=false});
+}
+s.auth.onAuthStateChange((event, session)=>{
+  if(event==='SIGNED_OUT'||(scope&&session?.user.id!==scope.userId)){
+    lock();
+    status.textContent='Войдите снова, чтобы изменить настройки.';
+  }
+});
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!scope||saving)return;
+  const target=scope;
+  const preferences=Object.fromEntries(inputs.map(input=>[input.name,input.checked]));
+  saving=true;
+  fields.disabled=submit.disabled=true;
+  status.textContent='Сохраняем…';
+  try{
+    const {data,error}=await s.rpc('my_company_notification_preferences_v1',{p_company_id:target.companyId,p_preferences:preferences});
+    if(scope!==target)return;
+    if(error?.code==='42501'){
+      lock();
+      status.textContent='Право менять настройки компании больше недоступно.';
+      return;
+    }
+    if(error)throw error;
+    render(data);
+    status.textContent='Настройки сохранены.';
+  }catch{
+    if(scope===target)status.textContent='Не удалось сохранить настройки. Повторите попытку.';
+  }finally{
+    saving=false;
+    if(scope===target)fields.disabled=submit.disabled=false;
+  }
+});
+try{
+  const {data:{session}}=await s.auth.getSession();
+  const user=session?.user;
+  if(!user)throw Error('Сначала войдите в личный кабинет.');
+  const mine=await s.rpc('get_my_companies');
+  if(mine.error)throw Error('Не удалось загрузить компании.');
+  const row=pickCompanyRow(mine.data);
+  const company=row?.company;
+  if(!company)throw Error('Нет доступа к выбранной компании.');
+  saveCompanyId(company.id);
+  byId('company-context').textContent=company.name+(company.city?' · '+company.city:'');
+  byId('email-status').textContent=user.email_confirmed_at?'ПОДТВЕРЖДЕНА':'НЕ ПОДТВЕРЖДЕНА';
+  byId('email-note').textContent=user.email?'Адрес аккаунта: '+user.email+'. Отправка уведомлений пока не подключена.':'Email аккаунта не указан.';
+  byId('data-note').textContent='Каналы отправки уведомлений пока не подключены.';
+  if(row.membership?.role!=='owner'||row.membership?.verification_status!=='verified'){
+    status.textContent='Настройки доступны подтверждённому владельцу компании.';
+  }else{
+    const {data,error}=await s.rpc('my_company_notification_preferences_v1',{p_company_id:company.id});
+    const {data:{session:current}}=await s.auth.getSession();
+    if(error||current?.user.id!==user.id)throw Error('Не удалось загрузить настройки.');
+    render(data);
+    scope={companyId:company.id,userId:user.id};
+    fields.disabled=submit.disabled=false;
+  }
+}catch(error){
+  lock();
+  status.textContent=error.message||'Не удалось загрузить настройки.';
+}
 </script>
 <script defer src="account-mobile-swipe.js?v=6"></script></body>
 </html>
