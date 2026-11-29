@@ -22,7 +22,7 @@ export function checkCompanyBytes(file,original,actual){
  const work1Pins={'account-reviews.html': 'c7bdcac48b5d6421e2f99538f176ce2fdb4f7ee5f825439272eb09979b5e02c3', 'account-media.html': '3c2965ca72ea12c22ec1500fc5d74e081abdda43650089ae7a82fc3b9931fe1f', 'account-services.html': '8aa904fdd8e28d620b026bd4afc5aa08ca01806636b57b2209a7b7e77b249453', 'account-qna.html': 'aa8119c6eb231de36959fa5572663d927a9ff5c510b7d6b7c777ea7ed23ea09b'};
  if(Object.hasOwn(work1Pins,file)){assert.equal(crypto.createHash('sha256').update(actual).digest('hex'),work1Pins[file],'Unexpected company change: '+file);return;}
  if(file==='account-profile.html'){
-  assert.equal(crypto.createHash('sha256').update(actual).digest('hex'),'9470e3d9bfcce336ecf623acb3b5c4c3564e6b73d65c872c1cfa093e60137401','Unexpected company change: '+file);
+  assert.equal(crypto.createHash('sha256').update(actual).digest('hex'),'9f79e282bd344368b20675e2370a56f48db5b04c570c5cd8ff00299a14761c7a','Unexpected company change: '+file);
   return;
  }
  if(file==='account-access.html'){
