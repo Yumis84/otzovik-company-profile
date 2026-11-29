@@ -20,6 +20,7 @@
       <article class="media-card"><small>ГАЛЕРЕЯ</small><h2>Фотографии компании</h2><p>Добавьте изображения, которые помогут клиентам узнать компанию.</p><div class="media-fields"><section class="media-field"><h3>Главная фотография</h3><p>Обложка профиля</p><div class="media-target photo-slot" data-kind="cover" role="button" tabindex="0" aria-label="Добавить или заменить: Главная фотография"><svg class="camera-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 19l4-6h16l4 6h8a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V25a6 6 0 0 1 6-6h8Z"/><circle cx="32" cy="37" r="10"/></svg><b>Добавить фотографию</b><small>Нажмите на блок для загрузки</small></div></section><section class="media-field"><h3>Интерьер</h3><p>Помещения и обстановка</p><div class="media-target photo-slot" data-kind="interior" role="button" tabindex="0" aria-label="Добавить или заменить: Интерьер"><svg class="camera-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 19l4-6h16l4 6h8a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V25a6 6 0 0 1 6-6h8Z"/><circle cx="32" cy="37" r="10"/></svg><b>Добавить фотографию</b><small>Нажмите на блок для загрузки</small></div></section><section class="media-field"><h3>Фасад и вход</h3><p>Внешний вид компании</p><div class="media-target photo-slot" data-kind="exterior" role="button" tabindex="0" aria-label="Добавить или заменить: Фасад и вход"><svg class="camera-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 19l4-6h16l4 6h8a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V25a6 6 0 0 1 6-6h8Z"/><circle cx="32" cy="37" r="10"/></svg><b>Добавить фотографию</b><small>Нажмите на блок для загрузки</small></div></section><section class="media-field"><h3>Товары и услуги</h3><p>Продукция и примеры работы</p><div class="media-target photo-slot" data-kind="products" role="button" tabindex="0" aria-label="Добавить или заменить: Товары и услуги"><svg class="camera-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 19l4-6h16l4 6h8a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V25a6 6 0 0 1 6-6h8Z"/><circle cx="32" cy="37" r="10"/></svg><b>Добавить фотографию</b><small>Нажмите на блок для загрузки</small></div></section><section class="media-field"><h3>Команда</h3><p>Сотрудники компании</p><div class="media-target photo-slot" data-kind="team" role="button" tabindex="0" aria-label="Добавить или заменить: Команда"><svg class="camera-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M20 19l4-6h16l4 6h8a6 6 0 0 1 6 6v25a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V25a6 6 0 0 1 6-6h8Z"/><circle cx="32" cy="37" r="10"/></svg><b>Добавить фотографию</b><small>Нажмите на блок для загрузки</small></div></section></div></article>
     </section>
     <section class="rules"><div><h3>Требования к фото</h3><ul><li>изображения принадлежат компании;</li><li>без чужих логотипов и водяных знаков;</li><li>без персональных данных без основания.</li></ul></div><div><h3>Описание изображения</h3><ul><li>понятная подпись;</li><li>альтернативный текст;</li><li>категория и филиал при необходимости.</li></ul></div><div><h3>История изменений</h3><ul><li>фото добавляется автоматически;</li><li>сохраняется автор изменения;</li><li>удаление не стирает журнал.</li></ul></div></section>
+    <section aria-label="Снятые с публикации"><h2>Снятые с публикации</h2><div id="archived-photos"></div></section>
     <p class="demo">Выберите категорию и нажмите на неё, чтобы добавить фотографию. Формат JPG, PNG или WebP, размер до 5 МБ.</p>
   </main>
 <script type="module">
@@ -32,10 +33,58 @@ import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.11
  if(result.error)throw result.error;
  if(result.data?.company_id!==companyId||result.data?.object_name!==path||result.data?.status!=='archived')throw Error('Сервер не подтвердил снятие фотографии.');
  archived=true;state.textContent='Фотография снята с публикации. Файл сохранён.';
- await listMedia();
+ await listMedia();await listArchive();
 }catch(error){state.textContent=archived?'Фотография снята с публикации. Список не обновился.':error?.message||'Не удалось снять фотографию с публикации.';}
 finally{b.disabled=archived;b.textContent='Снять с публикации';}
-});window.addEventListener('media:changed',listMedia);listMedia();
+});const archive=document.getElementById('archived-photos');
+let purgeBusy=false, archiveVersion=0;
+async function listArchive(){
+ const version=++archiveVersion;
+ const membership=await s.rpc('get_my_companies');
+ if(version!==archiveVersion)return;
+ const row=membership.error?null:pickCompanyRow(membership.data);
+ archive.replaceChildren();
+ if(!row?.company||!['owner','admin'].includes(row.membership?.role))return;
+ const companyId=row.company.id;
+ const photos=await s.rpc('list_my_company_photo_archive',{p_company_id:companyId});
+ if(version!==archiveVersion)return;
+ if(photos.error){archive.textContent='Не удалось загрузить архив фотографий.';return;}
+ for(const photo of photos.data||[]){
+  const line=document.createElement('p');
+  const action=document.createElement('button');
+  action.type='button';
+  action.textContent=photo.purge_requested_at?'Проверить или повторить удаление':'Удалить окончательно';
+  const label=document.createElement('span');
+  label.textContent=(photo.media_type||'Фото')+' · '+photo.storage_object_name.split('/').at(-1)+' ';
+  action.onclick=async()=>{
+   if(purgeBusy||version!==archiveVersion||!confirm('Удалить файл окончательно? Это действие нельзя отменить.'))return;
+   purgeBusy=true;action.disabled=true;
+   const state=document.getElementById('media-state');
+   const args={p_company_id:companyId,p_media_id:photo.id};
+   const prepare=async()=>{
+    const {data,error}=await s.rpc('prepare_my_company_photo_purge',args);
+    if(error)throw error;
+    if(data?.object_name!==photo.storage_object_name||typeof data.deleted!=='boolean')throw Error('Удаление не подтверждено.');
+    return data;
+   };
+   try{
+    let result=await prepare();
+    if(!result.deleted){
+     const removal=await s.storage.from('company-media').remove([result.object_name]);
+     result=await prepare();
+     if(!result.deleted)throw removal.error||Error('Storage не подтвердил удаление.');
+    }
+    line.remove();
+    state.textContent='Файл удалён окончательно.';
+   }catch(error){state.textContent=error.code==='PT409'?'Фотография используется в снимке публикации.':error.message||'Удаление не подтверждено. Повторите попытку.';}
+   finally{purgeBusy=false;action.disabled=false;}
+  };
+  line.append(label,action);archive.append(line);
+ }
+ if(!archive.childElementCount)archive.textContent='Снятых фотографий пока нет.';
+}
+window.addEventListener('media:changed',()=>{listMedia();listArchive();});
+listMedia();listArchive();
 </script>
 <script type="module">const file=document.getElementById('media-file'),kind=document.getElementById('media-kind'),form=document.getElementById('media-form');const openUpload=k=>{kind.value=k;file.click()};document.querySelectorAll('.media-target,.media-trigger').forEach(x=>{x.addEventListener('click',e=>{if(e.target.closest('.media-delete'))return;openUpload(x.dataset.kind||'logo')});x.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openUpload(x.dataset.kind||'logo')}})});file.addEventListener('change',()=>{if(file.files.length)form.requestSubmit()});</script>
 <script type="module" src="account-company-context.js?v=20260920-11"></script>
