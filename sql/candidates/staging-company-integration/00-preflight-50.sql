@@ -79,4 +79,17 @@ BEGIN
  END LOOP;
  IF to_regclass('private.public_delivery_routes') IS NULL OR to_regclass('private.public_delivery_receipts') IS NULL THEN RAISE EXCEPTION 'delivery tables absent'; END IF;
 END $catalog$;
+DO $catalog$
+DECLARE f regprocedure;
+BEGIN
+ IF to_regclass('private.company_publication_integrity') IS NOT NULL
+ OR to_regclass('private.company_publication_bootstrap') IS NOT NULL
+ OR to_regprocedure('public.company_publish_worker_claim_one(uuid,uuid)') IS NOT NULL THEN
+ RAISE EXCEPTION 'migration 50 objects already exist'; END IF;
+ FOREACH f IN ARRAY ARRAY['public.company_publish_worker_register(uuid,uuid,jsonb,text)'::regprocedure,'public.resolve_company_public_asset(text,text)'::regprocedure,'public.company_publish_worker_confirm_delivery(uuid,uuid,text,text)'::regprocedure] LOOP
+ IF NOT EXISTS (SELECT FROM pg_proc WHERE oid=f AND prosecdef AND proconfig=ARRAY['search_path=pg_catalog']) OR has_function_privilege('anon',f,'EXECUTE') OR has_function_privilege('authenticated',f,'EXECUTE') OR NOT has_function_privilege('service_role',f,'EXECUTE') THEN
+ RAISE EXCEPTION 'unexpected security metadata: %',f; END IF;
+ END LOOP;
+ IF to_regclass('private.public_delivery_routes') IS NULL OR to_regclass('private.public_delivery_receipts') IS NULL THEN RAISE EXCEPTION 'delivery tables absent'; END IF;
+END $catalog$;
 ROLLBACK;
