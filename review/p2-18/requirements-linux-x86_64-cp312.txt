@@ -1,0 +1,5 @@
+# Review only; CPython 3.12 Linux x86_64 glibc >= 2.27.
+# https://pypi.org/pypi/pillow/12.1.1/json
+# pillow-12.1.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+# Published digest verified; downloaded bytes and offline installation NOT RUN.
+Pillow==12.1.1 --hash=sha256:7aac39bcf8d4770d089588a2e1dd111cbaa42df5a94be3114222057d68336bd0
