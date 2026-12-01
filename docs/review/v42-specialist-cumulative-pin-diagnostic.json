@@ -1,0 +1,30 @@
+{
+  "status": "DIAGNOSTIC_ONLY_NOT_APPROVED",
+  "v42_tree": "b31aaa31ba8afa3e8450e3cf6e3051a6def8f52b",
+  "result_tree": "ad8b22d6f0c1f0120ef5fd7b12d1b706bbdb35a8",
+  "paths": [
+    "account-create-specialist.html",
+    "docs/SPECIALIST_GATEWAY_HASHES_2026-10-27.json"
+  ],
+  "old_manifest_sha256": "91d66c17df9135b85f3aca2e479c33a9b570aef3f0f425fee4356856b212a60f",
+  "proposed_manifest_sha256": "9797d7fa2a1936df530b2f56bf9b6f7bd24d394b8ffcbdaa2ccff1e0d56bbaf2",
+  "only_changed_pin": {
+    "path": "account-create-specialist.html",
+    "before": "49df7e0261c046add17df45dbda76dba41af7807b37529177d871d45e22156bb",
+    "after": "3e89e9e314706481f37a85a0232d97e6989a58e539cd1035be9476c2807d90a4"
+  },
+  "patch": "v42-specialist-cumulative-pin-diagnostic.patch.txt",
+  "patch_sha256": "5796cce271dbca1db6448424e02289b84e8dc55989f8f0430db4fe08f2de6a93",
+  "patch_blob": "164cd0988b74da42b91f7695a654b218aadb59d8",
+  "patch_bytes": 15427,
+  "checks": {
+    "company_integrity": "PASS",
+    "gateway_integrity": "PASS",
+    "old_editor_rejected": "PASS",
+    "guard_tests_and_protected_list_unchanged": true,
+    "exact_apply_reverse": "PASS",
+    "original_archive_source_unchanged": true,
+    "temporary_repo_removed": true
+  },
+  "limits": "Diagnostic disposable tree only. No owner or independent approval. No integration, new release, hosted CI/E2E or runtime changes."
+}
