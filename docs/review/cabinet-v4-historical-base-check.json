@@ -1,0 +1,58 @@
+{
+  "status": "REVIEW ONLY: actual execution of original byte guard historical transformation in V8; no runtime changes",
+  "base": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "basis": "76b3fa7a99df04d320b022a5a777fdbdf897b826",
+  "guardBlob": "596087c4420592abcb0edec50f5276825b245957",
+  "pinsBlob": "463e7c4d177a8704e0c8d4283ad04c1fbe39dd0d",
+  "results": [
+    {
+      "path": "account-home.html",
+      "historicalBlob": "73dc9ab1819464635da9447dd2e282de720638e4",
+      "baseBlob": "81c83cd25e94ec4bdd27c6cb9cd3c2dd40d73299",
+      "previousGuard": "PASS",
+      "exactHistoricalTransform": true
+    },
+    {
+      "path": "account-sources.html",
+      "historicalBlob": "6ada468343aac4badda148026648243deab69366",
+      "baseBlob": "6ada468343aac4badda148026648243deab69366",
+      "previousGuard": "PASS",
+      "exactHistoricalTransform": true
+    },
+    {
+      "path": "account-company-context.js",
+      "historicalBlob": "d00aabf22df98f82db724509e3590afef8b6e420",
+      "baseBlob": "e26b1c4a8c86ce41b5a64a48ecc5054c33a100ec",
+      "previousGuard": "PASS",
+      "exactHistoricalTransform": true
+    },
+    {
+      "path": "account-branches.html",
+      "historicalBlob": "2da18aa4f31e4cbada3004f34dd485bdb176bf41",
+      "baseBlob": "2da18aa4f31e4cbada3004f34dd485bdb176bf41",
+      "previousGuard": "PASS",
+      "exactHistoricalTransform": true
+    },
+    {
+      "path": "account-ai-assistant.html",
+      "historicalBlob": "48beccb61906ff517787fb67e300d2e1e303ec8c",
+      "baseBlob": "48beccb61906ff517787fb67e300d2e1e303ec8c",
+      "previousGuard": "PASS",
+      "exactHistoricalTransform": true
+    },
+    {
+      "path": "account-billing.html",
+      "historicalBlob": "ec575448ff7d989c97ee8cc091c0fdae31e225f6",
+      "baseBlob": "ec575448ff7d989c97ee8cc091c0fdae31e225f6",
+      "previousGuard": "PASS",
+      "exactHistoricalTransform": true
+    },
+    {
+      "path": "account-analytics.html",
+      "historicalBlob": "f43840d5256229fad87d0b7c3ca788a51f367af8",
+      "baseBlob": "f43840d5256229fad87d0b7c3ca788a51f367af8",
+      "previousGuard": "PASS",
+      "exactHistoricalTransform": true
+    }
+  ]
+}
