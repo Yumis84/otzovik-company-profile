@@ -1,0 +1,44 @@
+{
+  "status": "REVIEW_ONLY_NOT_INTEGRATED",
+  "path": "account-create-specialist.html",
+  "base_commit": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "base_blob": "0d42966aa2be1ffd649139ce71da100fa93195f6",
+  "v42_archive_sha256": "b368d0bed44ebf4935c7f46104d613a2f42fe2ea626697cf534cbbf9d4bb8e83",
+  "source_before_sha256": "49df7e0261c046add17df45dbda76dba41af7807b37529177d871d45e22156bb",
+  "source_activity_overlay_sha256": "343101e4b0ae039a5b1805992b6abfb755641ef31527625377b581940411aea9",
+  "source_after_sha256": "3e89e9e314706481f37a85a0232d97e6989a58e539cd1035be9476c2807d90a4",
+  "offline_html_before_sha256": "cc7bace41f7814748b24ed6bcb8e43d055a777a6689440f8f2a38e97de61e1e2",
+  "offline_activity_overlay_sha256": "e6750b5422d30e7de472ba443ac5c27ccd213a14be2b5f77e7b00d87284e4d88",
+  "offline_html_after_sha256": "2775e11f0cf0cfb9bd3a4d2e9770cdc229249858fdca40318356b8d2c60ff2d1",
+  "test_file": "offline-v4.2-specialist-publication-review.mjs",
+  "test_sha256": "b9cf32407879be54e56145f9d1caa552db54a0d45e1cb83557ed006002706aee",
+  "test_blob": "852ccbc79d440bc3a0d884417a202e27498c67ea",
+  "exact_edits": {
+    "previous_activity": 10,
+    "publication_additional": 5
+  },
+  "reverse": "PASS exact raw and offline bytes",
+  "syntax": "PASS",
+  "unchanged_source_endpoint_and_key_tokens": true,
+  "browser": {
+    "pid": 2848,
+    "exit": 0,
+    "baseline_reproductions": 2,
+    "candidate_pass": 13,
+    "external_requests": 0,
+    "backend": "mock contract; not signed hosted E2E"
+  },
+  "server_catalog_verified": [
+    "publish_my_specialist_v1 returns revision_id/source_version/replayed/published; published false only replay path",
+    "publish_my_specialist_details_v1 validates selection against current owner options and replay receipt",
+    "unpublish_my_specialist_v1 returns published false",
+    "get_my_specialist_publication_v1 returns owner state but not revision id"
+  ],
+  "limits": [
+    "V4.2 archive and exact tree unchanged",
+    "no guard or manifest changes",
+    "independent review required",
+    "no live RPC or staging mutations",
+    "readback confirms state, not exact published revision; receipt validates revision id format and source version"
+  ]
+}
