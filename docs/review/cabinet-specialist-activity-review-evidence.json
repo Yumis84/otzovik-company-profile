@@ -1,0 +1,40 @@
+{
+  "status": "REVIEW_ONLY_NOT_INTEGRATED",
+  "path": "account-create-specialist.html",
+  "base_commit": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "base_blob": "0d42966aa2be1ffd649139ce71da100fa93195f6",
+  "v42_archive_sha256": "b368d0bed44ebf4935c7f46104d613a2f42fe2ea626697cf534cbbf9d4bb8e83",
+  "v42_path_previously_changed": false,
+  "source_before_sha256": "49df7e0261c046add17df45dbda76dba41af7807b37529177d871d45e22156bb",
+  "source_after_sha256": "343101e4b0ae039a5b1805992b6abfb755641ef31527625377b581940411aea9",
+  "offline_html_before_sha256": "cc7bace41f7814748b24ed6bcb8e43d055a777a6689440f8f2a38e97de61e1e2",
+  "offline_html_after_sha256": "e6750b5422d30e7de472ba443ac5c27ccd213a14be2b5f77e7b00d87284e4d88",
+  "test_file": "offline-v4.2-specialist-activity-review.mjs",
+  "test_sha256": "adcc546b20b0c89135cf586d6f52d966ef6f05e540ff35a15a4ec3950f733b25",
+  "test_blob": "c1cded6dbb65b238f649dbe1ea8ac85f2ca257e8",
+  "exact_edits": 10,
+  "reverse": "PASS exact raw and offline bytes",
+  "syntax": "PASS",
+  "unchanged_source_endpoint_and_key_tokens": true,
+  "browser": {
+    "pid": 22936,
+    "exit": 0,
+    "baseline_reproductions": 2,
+    "candidate_pass": 7,
+    "external_requests": 0,
+    "backend": "mock contract; not signed hosted E2E"
+  },
+  "server_catalog_verified": [
+    "set_my_specialist_activity_v1 returns specialist_id/is_active and owner locked published profile",
+    "get_my_specialist_publication_v1 returns version/state/is_active/public_enabled/preview, owner-only",
+    "publish_my_specialist_details_v1 calls CAS and replay-protected publication, validates selection",
+    "unpublish_my_specialist_v1 returns published false"
+  ],
+  "limits": [
+    "V4.2 archive and exact tree unchanged",
+    "no guard or manifest changes",
+    "independent review required",
+    "no live RPC or staging mutations",
+    "not a broader publication test suite"
+  ]
+}
