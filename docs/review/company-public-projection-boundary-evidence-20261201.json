@@ -1,0 +1,28 @@
+{
+  "status": "INERT_REVIEW_ONLY_NO_GO",
+  "parent": "b1eebb2d13efeef0e769cf528e1f4565de5c139f",
+  "candidate": "11fbfec709817cd0dc39cc0c5d43cb5cefa3d192",
+  "path": "docs/review/company-public-snapshot-projection.py.txt",
+  "blob": "9f62f9291515521e8f75a4d89e38a105053a77f5",
+  "sha256": "191a3e71c331875627982c628dd96fee7ffbbae264cb6b161789a130958063e5",
+  "baseline": {
+    "pid": 24640,
+    "findings": [
+      "OverflowError huge integer",
+      "TypeError unhashable media type",
+      "surrogate and C1 URL accepted"
+    ]
+  },
+  "candidate_test": {
+    "pid": 4668,
+    "exit": 0,
+    "result": "14/14 PASS",
+    "scope": "exact candidate Git blob verified, synthetic boundary cases and exact renderer integration, five artifacts; temporary files cleaned"
+  },
+  "policy_changes_proposed": [
+    "Numeric magnitude capped at 2^53-1 for interoperable JSON; not an approved business-domain rating/count range.",
+    "Surrogate text rejected/omitted, control/format/whitespace characters disallowed in URL.",
+    "Malformed entries can still produce empty public objects; semantic field requirements and public field policy unresolved."
+  ],
+  "limitations": "No real snapshot, publisher runtime, SQL, ACL, deployment or staging change. No owner approval or independent review."
+}
