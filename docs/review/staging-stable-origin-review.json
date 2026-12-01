@@ -1,0 +1,50 @@
+{
+  "status": "REVIEW_ONLY_NOT_APPROVED_NOT_DEPLOYED",
+  "project": "salmcnhexlftrgtiryyo",
+  "vercelProject": "prj_dLGBZW3STeM5MuDlidpquJ9BpyVe",
+  "currentlyProtected": true,
+  "existingDeployment": "dpl_G6Es8NNnBHmAwKWXFSrRwWrXGtgc",
+  "existingOrigin": "https://otzovik-cabinet-staging-20261130-h0ybsxmwr.vercel.app",
+  "proposedStableOrigin": "https://otzovik-cabinet-staging-20261130.vercel.app",
+  "previousOwnerDecision": "12e9e766-3f29-4f5a-b0e3-0a903e5313b0",
+  "priorPackage": {
+    "commit": "fcf0c5eeb5cd8778758be6ccbf35932dc1b78585",
+    "blob": "7cf0b3cf7c2fb9f544469249986bcdb2d8e19d57"
+  },
+  "changes": [
+    {
+      "slug": "company-access-invite",
+      "installedVersion": 11,
+      "installedBundleSHA256": "1953f53ef7651a4a15c59ab017f705d348e0aa12b0ae0c34cde9364467e776bd",
+      "verify_jwt": true,
+      "entrypoint": "index.ts",
+      "baseSource": "exact equality to prior approved package changes[slug].proposed",
+      "before": "const acceptedOrigins = new Set([cabinetOrigin, \"https://otzovik-pr51-preview-829o75tft-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-kzo4hxmal-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-5q7klqpoj-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-1ryercaud-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-5by1k8kc9-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-gyjuny4y3-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-a5ivg7uf5-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-z61qmxb8z-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-iv2i1kxq5-yumis84-7003s-projects.vercel.app\", \"https://otzovik-cabinet-staging-20261130-h0ybsxmwr.vercel.app\"]);",
+      "after": "const acceptedOrigins = new Set([cabinetOrigin, \"https://otzovik-pr51-preview-829o75tft-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-kzo4hxmal-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-5q7klqpoj-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-1ryercaud-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-5by1k8kc9-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-gyjuny4y3-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-a5ivg7uf5-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-z61qmxb8z-yumis84-7003s-projects.vercel.app\", \"https://otzovik-pr51-preview-iv2i1kxq5-yumis84-7003s-projects.vercel.app\", \"https://otzovik-cabinet-staging-20261130-h0ybsxmwr.vercel.app\", \"https://otzovik-cabinet-staging-20261130.vercel.app\"]);",
+      "otherFiles": [],
+      "validation": "exact single allowlist addition, old origins retained, wrong scheme/lookalike/team alias absent, reverse exact source equality, no other changes; static only"
+    },
+    {
+      "slug": "specialist-media-gateway",
+      "installedVersion": 5,
+      "installedBundleSHA256": "e176427c99962a69d61e09f1e8981c6a27d88da3555ebe03f516304a5444e969",
+      "verify_jwt": true,
+      "entrypoint": "index.ts",
+      "baseSource": "exact equality to prior approved package changes[slug].proposed",
+      "before": "const origins=[\"https://otzovik-pr51-preview-f4umbebw5-yumis84-7003s-projects.vercel.app\",\"https://otzovik-pr51-preview-n99qbj9rv-yumis84-7003s-projects.vercel.app\",\"https://otzovik-pr51-preview-5wmj802wx-yumis84-7003s-projects.vercel.app\",\"https://otzovik-pr51-preview-1lcsimwdp-yumis84-7003s-projects.vercel.app\", \"https://otzovik-cabinet-staging-20261130-h0ybsxmwr.vercel.app\"];",
+      "after": "const origins=[\"https://otzovik-pr51-preview-f4umbebw5-yumis84-7003s-projects.vercel.app\",\"https://otzovik-pr51-preview-n99qbj9rv-yumis84-7003s-projects.vercel.app\",\"https://otzovik-pr51-preview-5wmj802wx-yumis84-7003s-projects.vercel.app\",\"https://otzovik-pr51-preview-1lcsimwdp-yumis84-7003s-projects.vercel.app\", \"https://otzovik-cabinet-staging-20261130-h0ybsxmwr.vercel.app\", \"https://otzovik-cabinet-staging-20261130.vercel.app\"];",
+      "otherFiles": [
+        "specialist-media-gateway.js"
+      ],
+      "validation": "exact single allowlist addition, old origins retained, wrong scheme/lookalike/team alias absent, reverse exact source equality, no other changes; static only"
+    }
+  ],
+  "conditions": [
+    "Independent V4.2 approval and explicit owner GO for this origin change required; no deployment or alias reassignment performed.",
+    "Stable alias follows dedicated staging project deployments; keep SSO deploymentType all, verify project ownership and exact alias assignment before using; no wildcard or team alias.",
+    "Before execution re-fetch exact versions and bundles, compare entrypoint to approved baseline, preserve all other files and verify_jwt true; stop on drift.",
+    "Existing email callback unchanged; no Auth settings, ACL, RLS, SQL, production, project protection or workflow changes.",
+    "After separate approval only: targeted positive/negative OPTIONS and unauthenticated denial probes; verify readback and rollback exact originals if failure. No signed E2E until trusted Auth Admin and verified isolated runner."
+  ],
+  "limits": "Static allowlist/provenance check only. No live OPTIONS or hosted sign-in this turn."
+}
