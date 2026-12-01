@@ -27,7 +27,7 @@ try{
  if(!slug||!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(slug)||slug.includes('--'))throw Error('Адрес профиля указан неверно.');
  const {data,error}=await sb.rpc('get_public_specialist_v1',{p_slug:slug});
  if(error)throw Error('Не удалось загрузить профиль. Обновите страницу.');
- if(!data){status.textContent='Профиль пока недоступен.';}
+ if(!data||data.slug!==slug){status.textContent='Профиль пока недоступен.';}
  else{
  for(const [id,key] of [['name','display_name'],['profession','profession'],['specialization','specialization'],['city','city'],['description','description']])document.getElementById(id).textContent=data[key]??'';document.getElementById('avatar').textContent=(data.display_name||'').slice(0,1);
  const photoTasks=[];
@@ -35,7 +35,7 @@ try{
  if(item?.type==='photo'&&['avatar','portfolio'].includes(item.kind)){photoTasks.push(showPhoto(item));continue;}
  const card=document.createElement('article');
  if(item.type==='service'){card.append(text('h2',item.name),text('p',item.description));if(item.from!=null||item.to!=null)card.append(text('p',[item.from!=null?'от '+item.from:'',item.to!=null?'до '+item.to:'',item.currency].filter(Boolean).join(' ')));}
- else if(item.type==='contact'){try{const url=new URL(item.href);if(!['https:','mailto:','tel:'].includes(url.protocol))continue;const a=text('a',item.label);a.href=url.href;a.rel='noopener noreferrer';card.append(a);}catch{continue;}}
+ else if(item.type==='contact'){try{const url=new URL(item.href);if(!['https:','mailto:','tel:'].includes(url.protocol)||url.username||url.password)continue;const a=text('a',item.label);a.href=url.href;a.rel='noopener noreferrer';card.append(a);}catch{continue;}}
  else continue;
  document.getElementById(item.type==='service'?'service-items':'contact-items').append(card);
  }
