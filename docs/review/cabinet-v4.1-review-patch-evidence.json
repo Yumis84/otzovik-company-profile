@@ -1,0 +1,46 @@
+{
+  "status": "DIAGNOSTIC_REVIEW_ONLY_NO_GO",
+  "base": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "base_tree": "937b4ef1a6c16a21ce7858d8aeff16d6fcf2d45b",
+  "result_tree": "4098958d41e6b53b29bd2295f5316fb7f55e4a2c",
+  "patch": "cabinet-v4.1-DIAGNOSTIC-REVIEW-NOT-APPROVED.patch",
+  "patch_sha256": "2aaf3f0b5e7689d5afa960da84e702105d01213ad3a9b410ae1309f501678c10",
+  "patch_bytes": 172436,
+  "paths": [
+    "account-access.html",
+    "account-ai-assistant.html",
+    "account-analytics.html",
+    "account-billing.html",
+    "account-branches.html",
+    "account-company-context.js",
+    "account-home.html",
+    "account-media.html",
+    "account-notifications.html",
+    "account-profile.html",
+    "account-qna.html",
+    "account-reviews.html",
+    "account-services.html",
+    "account-sources.html",
+    "account-specialist-upload.js",
+    "docs/SPECIALIST_GATEWAY_HASHES_2026-10-27.json",
+    "scripts/company-integrity.mjs",
+    "tests/company-integrity.mjs"
+  ],
+  "manifest_sha256": "4ecf169a61520937f995aae1bcdf40e836c6c2a495c10ef828b8ba5f6f3dc783",
+  "checks": {
+    "apply_check": "PASS",
+    "apply_exact_tree": "PASS",
+    "reverse_exact_base_tree": "PASS",
+    "all_18_bytes": "PASS",
+    "existing_endpoint_and_key_tokens_unchanged": true,
+    "client_initializer_unchanged": true,
+    "source_unchanged": true,
+    "temporary_repo_removed": true
+  },
+  "patch_context_existing_production_url_occurrences": 20,
+  "builder_separate": {
+    "path": "scripts/build-specialist-staging.py",
+    "sha256": "3b42ef8ced09380d9ce6e6b18953094cdef1c6a1e1965ee0bfc5f7685b971d7b"
+  },
+  "approval": "pending independent review of all four pin changes and separate integration GO; do not apply to PR50/main or active source"
+}
