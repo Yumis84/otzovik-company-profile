@@ -1,0 +1,37 @@
+{
+  "status": "REVIEW_ONLY_NOT_INTEGRATED",
+  "path": "account-profile.html",
+  "base_commit": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "v41_archive_sha256": "2bd9656ac6605cf32721b9046ffa2a71d48982e182bb0787b644a893ca6480ef",
+  "source_before_sha256": "f6ea6bca856d9f9aa4b694e6b525796a8e8da7689ed3b3f98337cd9d37d1d643",
+  "source_after_sha256": "a3dbf65cdf0e9934085dc5f447eeb08e908c46f6021d6da4d5d19a10bc3d7288",
+  "offline_html_before_sha256": "354921218055861c947e0cf5102d33863a026553fd40bec5daed9ece991cf8d4",
+  "offline_html_after_sha256": "0825c64f1e4ecc8fd80847e5570f9023101c2e1bbcdd3a2058c3d3efcd1e6371",
+  "test_file": "offline-v4.1-company-activity-review.mjs",
+  "test_sha256": "98db13b8d9b742eb19baad99dd41e89f1d968890d5a80d56f87f4eea821a8b8c",
+  "exact_edits": 11,
+  "reverse": "PASS exact raw and offline bytes",
+  "syntax": "PASS",
+  "unchanged_source_endpoint_and_key_tokens": true,
+  "browser": {
+    "pid": 6056,
+    "exit": 0,
+    "baseline_reproductions": 2,
+    "candidate_pass": 16,
+    "external_requests": 0,
+    "backend": "mock contract; not signed hosted E2E"
+  },
+  "server_catalog_verified": [
+    "request_my_company_publication returns uuid",
+    "set_my_company_activity_v1 returns company_id/slug/is_active",
+    "get_public_company_profile_v2 inactive shell slug/activity",
+    "get_my_company_publication_status may be unknown for inactive"
+  ],
+  "limits": [
+    "V4.1 archive unchanged",
+    "no guard or manifest changes",
+    "independent review required",
+    "inactive public URL itself not probed",
+    "no staging mutations or real Auth"
+  ]
+}
