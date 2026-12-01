@@ -3,6 +3,7 @@
 # Policy: owner approval required for changes to public profile.json fields.
 import re
 import math
+import unicodedata
 from urllib.parse import urlsplit
 
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
@@ -16,14 +17,17 @@ REVIEW = ("author", "published_at", "collected_at", "body", "excerpt", "language
 QA = ("question", "answer", "language", "answered_at", "published_at", "updated_at", "category", "program_label")
 NUMBERS = ("rating", "rating_scale", "rating_count", "review_count")
 
+def valid_text(value):
+    return isinstance(value, str) and not any(unicodedata.category(c) == 'Cs' for c in value)
+
 def fields(obj, names):
-    return {k: obj[k] for k in names if isinstance(obj.get(k), str)}
+    return {k: obj[k] for k in names if valid_text(obj.get(k))}
 
 def numbers(obj, names):
-    return {k: obj[k] for k in names if type(obj.get(k)) in (int, float) and math.isfinite(obj[k])}
+    return {k: obj[k] for k in names if ((type(obj.get(k)) is int and abs(obj[k]) <= 2**53-1) or (type(obj.get(k)) is float and math.isfinite(obj[k]) and abs(obj[k]) <= 2**53-1))}
 
 def safe_url(value, *, http=False):
-    if not isinstance(value, str) or not value or any(ord(c) < 33 or ord(c) == 127 for c in value) or "\\" in value:
+    if not isinstance(value, str) or not value or any(c.isspace() or unicodedata.category(c).startswith('C') for c in value) or "\\" in value:
         return None
     try:
         u = urlsplit(value)
@@ -47,7 +51,7 @@ def entries(obj, key):
 def project_public_snapshot(data, expected_slug):
     if not isinstance(data, dict) or not isinstance(expected_slug, str) or not SLUG.fullmatch(expected_slug) or data.get("slug") != expected_slug:
         raise ValueError("profile slug mismatch")
-    if not isinstance(data.get("name"), str) or not data["name"].strip():
+    if not valid_text(data.get("name")) or not data["name"].strip():
         raise ValueError("profile name missing")
     out = {"slug": expected_slug, **fields(data, TOP)}
     urls(out, data, ("website",), http=True)
@@ -56,7 +60,7 @@ def project_public_snapshot(data, expected_slug):
         row = fields(x, LOCATION)
         urls(row, x, ("official_url", "source_url"))
         hours = x.get("hours")
-        if isinstance(hours, str):
+        if valid_text(hours):
             row["hours"] = hours
         elif isinstance(hours, dict):
             row["hours"] = fields(hours, ("text", "label"))
@@ -70,7 +74,7 @@ def project_public_snapshot(data, expected_slug):
     for x in entries(data, "media"):
         # Exporter provides url; object_name and public_url are never public.
         v = x.get("url")
-        if not isinstance(v, str) or not MEDIA.fullmatch(v) or x.get("type") not in MEDIA_TYPES:
+        if not isinstance(v, str) or not MEDIA.fullmatch(v) or not isinstance(x.get("type"), str) or x.get("type") not in MEDIA_TYPES:
             continue
         row = fields(x, ("type", "alt", "caption", "updated_at"))
         row.update(numbers(x, ("sort_order",)))
@@ -88,7 +92,7 @@ def project_public_snapshot(data, expected_slug):
         if isinstance(x.get("company_response"), dict):
             row["company_response"] = fields(x["company_response"], ("statement", "published_at"))
         out["reviews"].append(row)
-    out["questions_answers"] = [fields(x, QA) for x in entries(data, "questions_answers") if isinstance(x.get("question"), str) and x["question"] and isinstance(x.get("answer"), str) and x["answer"]]
+    out["questions_answers"] = [fields(x, QA) for x in entries(data, "questions_answers") if valid_text(x.get("question")) and x["question"] and valid_text(x.get("answer")) and x["answer"]]
     native = data.get("native_rating")
     out["native_rating"] = numbers(native, ("rating", "rating_scale", "review_count")) if isinstance(native, dict) else {}
     return out
