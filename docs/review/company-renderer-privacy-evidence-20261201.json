@@ -1,0 +1,31 @@
+{
+  "status": "REVIEW_ONLY_NO_GO",
+  "renderer": {
+    "repository": "Yumis84/otzovik-public-profiles",
+    "ref": "e51dfaf4",
+    "path": "scripts/render-profile.py",
+    "blob": "2a7fcc14e1eda8a841d330927cdf765ebc5eb061",
+    "sha256": "9cef1f8ffac19ec9543cccdb4a051a590852c03c588d1c4c5afa2532f85fd2a9",
+    "provenance": "GitHub exact ref fetched; immutable local Git object extracted with git cat-file blob. Not proof of deployed renderer."
+  },
+  "execution": {
+    "device": "Yumis-PC",
+    "pid": 22256,
+    "python": "3.14.7",
+    "exit": 0,
+    "scope": "Temporary directory under existing public SEO sandbox, deleted on exit; synthetic fixture, no network, no publisher run",
+    "pass_groups": [
+      "canonical and five-file artifact set",
+      "company HTML contains selected services, branches, contacts, reviews, responses, ratings, Q&A and photo caption",
+      "HTML escaping and JSON-LD parsed",
+      "JSON roundtrip and canonical Markdown/llms consistency",
+      "mismatched and invalid slug rejection"
+    ],
+    "conditional_findings": [
+      "profile.json serializes entire untrusted input; injected private_email, draft, media.object_name sentinels present in JSON but top-level private and draft sentinels absent from HTML",
+      "Injected public_url overrides local media URL in HTML; existing Claude P2 finding 441318a3 reproduced, not a new finding"
+    ],
+    "limitations": "No actual installed snapshot data read; no live privacy leak proven; no browser photo decoding or company mobile check in this run. Actual renderer deployment provenance remains unverified."
+  },
+  "next": "Request coordinator scope and exact approved public snapshot schema before any projection fix. No publisher/worker changes, no staging SQL, no deploy, no production."
+}
