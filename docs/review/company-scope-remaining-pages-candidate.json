@@ -1,0 +1,96 @@
+{
+  "base": "f55464869144a33e9769a9dae55263b8f40b6160",
+  "scope": "Review-only additional explicit company selection correction; no new business functionality, no runtime changes. Exact source selectors executed in V8 with synthetic company memberships. No real DOM/browser/Auth/RPC. Existing shared context candidate f554648 also required.",
+  "baselineReproductions": 4,
+  "selectorChecks": 28,
+  "files": [
+    {
+      "path": "account-branches.html",
+      "blob": "2da18aa4f31e4cbada3004f34dd485bdb176bf41",
+      "edits": [
+        [
+          "const urlCompanyId=new URLSearchParams(location.search).get('company_id');",
+          "const companyParams=new URLSearchParams(location.search),urlCompanyId=companyParams.get('company_id'),explicitCompanySelection=companyParams.has('company_id');"
+        ],
+        [
+          "const row=found||list[0]||null;",
+          "const row=found||(explicitCompanySelection?null:list[0])||null;"
+        ],
+        [
+          "if(urlCompanyId)saveCompanyId(urlCompanyId);",
+          "/* Company selection is saved only after membership lookup. */"
+        ],
+        [
+          "const requestedCompanyId=urlCompanyId||savedCompanyId;",
+          "const requestedCompanyId=explicitCompanySelection?urlCompanyId:savedCompanyId;"
+        ]
+      ]
+    },
+    {
+      "path": "account-ai-assistant.html",
+      "blob": "48beccb61906ff517787fb67e300d2e1e303ec8c",
+      "edits": [
+        [
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),",
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),explicitCompanySelection=params.has('company_id'),"
+        ],
+        [
+          "requestedCompanyId=urlCompanyId||savedCompanyId;",
+          "requestedCompanyId=explicitCompanySelection?urlCompanyId:savedCompanyId;"
+        ],
+        [
+          "if(found)return found}return list[0]||null};",
+          "if(found)return found}return explicitCompanySelection?null:list[0]||null};"
+        ],
+        [
+          "if(urlCompanyId)saveCompanyId(urlCompanyId);",
+          "/* Company selection is saved only after membership lookup. */"
+        ]
+      ]
+    },
+    {
+      "path": "account-billing.html",
+      "blob": "ec575448ff7d989c97ee8cc091c0fdae31e225f6",
+      "edits": [
+        [
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),",
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),explicitCompanySelection=params.has('company_id'),"
+        ],
+        [
+          "requestedCompanyId=urlCompanyId||savedCompanyId;",
+          "requestedCompanyId=explicitCompanySelection?urlCompanyId:savedCompanyId;"
+        ],
+        [
+          "if(found)return found}return list[0]||null};",
+          "if(found)return found}return explicitCompanySelection?null:list[0]||null};"
+        ],
+        [
+          "if(urlCompanyId)saveCompanyId(urlCompanyId);",
+          "/* Company selection is saved only after membership lookup. */"
+        ]
+      ]
+    },
+    {
+      "path": "account-analytics.html",
+      "blob": "f43840d5256229fad87d0b7c3ca788a51f367af8",
+      "edits": [
+        [
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),",
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),explicitCompanySelection=params.has('company_id'),"
+        ],
+        [
+          "requestedCompanyId=urlCompanyId||savedCompanyId;",
+          "requestedCompanyId=explicitCompanySelection?urlCompanyId:savedCompanyId;"
+        ],
+        [
+          "if(found)return found}return list[0]||null};",
+          "if(found)return found}return explicitCompanySelection?null:list[0]||null};"
+        ],
+        [
+          "if(urlCompanyId)saveCompanyId(urlCompanyId);",
+          "/* Company selection is saved only after membership lookup. */"
+        ]
+      ]
+    }
+  ]
+}
