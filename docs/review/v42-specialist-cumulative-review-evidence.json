@@ -1,0 +1,27 @@
+{
+  "status": "REVIEW_ONLY_PIN_UPDATE_NOT_APPROVED",
+  "v42_tree": "b31aaa31ba8afa3e8450e3cf6e3051a6def8f52b",
+  "delta_tree": "0291577e2a4e0f72e873a83afe87a48ac9cae696",
+  "path": "account-create-specialist.html",
+  "patch": "v42-specialist-cumulative-review.patch.txt",
+  "patch_sha256": "9d5c773395ed6ed402dda0cf4a02d66248f33cde6017bad1d220743e727e59c2",
+  "patch_blob": "9c7211c67417d8a57c4e789766a60acb46f075d9",
+  "patch_bytes": 14799,
+  "regression_script": "offline-v4.2-specialist-cumulative-regression.mjs",
+  "regression_sha256": "fa81d07c5eafcae55a9f4b7a7c008de2bf160795fc7dcd7b102aab1cf4d4bec9",
+  "regression_blob": "2708dc805fec58ff8a434175cd61224edcef1d6d",
+  "exact_source_sha256": "3e89e9e314706481f37a85a0232d97e6989a58e539cd1035be9476c2807d90a4",
+  "exact_offline_html_sha256": "2775e11f0cf0cfb9bd3a4d2e9770cdc229249858fdca40318356b8d2c60ff2d1",
+  "regression": {
+    "pid": 13488,
+    "exit": 0,
+    "pass": 7,
+    "external": 0,
+    "other_13": "PID2848 exact same final HTML, existing evidence; not rerun"
+  },
+  "exact_apply_reverse": "PASS",
+  "unchanged_manifest_sha256": "91d66c17df9135b85f3aca2e479c33a9b570aef3f0f425fee4356856b212a60f",
+  "old_gateway_pin": "49df7e0261c046add17df45dbda76dba41af7807b37529177d871d45e22156bb",
+  "new_source_sha256": "3e89e9e314706481f37a85a0232d97e6989a58e539cd1035be9476c2807d90a4",
+  "limits": "Gateway manifest still pins old bytes; this delta intentionally not integrated, requires exact independent approval and separate pin update. No full integrity CI or hosted E2E run. No new release. No source or original archive changed."
+}
