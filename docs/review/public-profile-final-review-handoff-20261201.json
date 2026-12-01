@@ -1,0 +1,88 @@
+{
+  "status": "PUBLIC_PROFILE_OFFLINE_REVIEW_COMPLETE_RELEASE_NO_GO",
+  "scope_request": "45972eaa-2131-4a70-ae46-a2a8f480ec82",
+  "base": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "review_branch": "review/chat2-public-profile-validation-20261201",
+  "pre_summary_head": "5947e27138f70a149be7862d971d7d23f38fced5",
+  "diff_verified": {
+    "ahead": 14,
+    "behind": 0,
+    "paths": 11,
+    "modified_runtime_candidates": [
+      "specialist-public.js",
+      "supabase/functions/company-public-profile/staging-company-public-profile.js"
+    ],
+    "modified_test": "tests/specialist-public-browser.mjs",
+    "added_review_files": 8,
+    "changes_to_cabinet_sql_acl_ci_manifest": 0
+  },
+  "specialist": {
+    "candidate": "7e407160606f3f67aab96eea95de73630cd3772e",
+    "blob": "add51b95a73ce99747c8430d611149ba991b4835",
+    "sha256": "bebab6c7d730d0e673e9e6c49cb23d5d8440be32a9b1639351a89632d85bbb93",
+    "test_blob": "24489610b2d434d0ab475e5ee56f193a7ca368d2",
+    "test": "Yumis-PC PID8140, 10/10 Chromium scenarios, exit0; selected media, safe contacts, 5 viewports, photo404, inactive/wrong/empty/null; no unexpected requests/page errors",
+    "activity": "14/14 conditions on earlier exact 80fd2ec, evidence c5c36ecb; same local URL, not hosted HTTP proof",
+    "independent_review": "Claude e3510b2c conditional PASS P3 limited to earlier 71dbaa1 two fixes; subsequent mailto/activity and full final candidate still need review"
+  },
+  "company_delivery": {
+    "candidate": "2cb4e966f5473806edf5d2f99dcc5872650e8c3f",
+    "blob": "8212703810488b363260866a2ae4ba4af572f94d",
+    "sha256": "7b7c2e87507a2c683fd7c432b7f4cf813bed52fd3d7dc8fde89501bb658b354d",
+    "test": "29/29 twice PID4920/8312, exit0; exact two-key inactive shell only after null resolver on root/index.html, GET/HEAD 200, no-store/noindex, no Storage; existing artifact checks retained",
+    "evidence": "5442c1bb5ff1cd97ff47cf33ca6eb23aeee97e18",
+    "contract_from_coordinator": [
+      "05cec5db",
+      "0c675604"
+    ],
+    "live_http": "NOT RUN"
+  },
+  "renderer": {
+    "repo": "Yumis84/otzovik-public-profiles",
+    "ref": "e51dfaf4",
+    "blob": "2a7fcc14e1eda8a841d330927cdf765ebc5eb061",
+    "sha256": "9cef1f8ffac19ec9543cccdb4a051a590852c03c588d1c4c5afa2532f85fd2a9",
+    "tests": "5/5 positive groups PID22256 and 7/7 actual Chromium PID8952; injected raw JSON fields and public_url override reproduced conditionally; no real leak or deployed provenance established",
+    "evidence": [
+      "2ee94356bbdaedb59f14cafe4d0b00ccf01d52f2",
+      "2e32d81d41594708955d7046a90bf7064b1dbce5"
+    ]
+  },
+  "projection": {
+    "candidate": "11fbfec709817cd0dc39cc0c5d43cb5cefa3d192",
+    "path": "docs/review/company-public-snapshot-projection.py.txt",
+    "blob": "9f62f9291515521e8f75a4d89e38a105053a77f5",
+    "sha256": "191a3e71c331875627982c628dd96fee7ffbbae264cb6b161789a130958063e5",
+    "test": "PID24640 baseline OverflowError/TypeError and invalid URL accepted; PID4668 corrected 14/14 exit0 includes numeric/malformed nested types, Unicode, URL, identity, all five output artifacts",
+    "evidence": "5947e27138f70a149be7862d971d7d23f38fced5",
+    "integration": "INERT ONLY, not wired to publisher; field policy pending"
+  },
+  "documented_contract": {
+    "repo": "Yumis84/otzovik-public-profiles",
+    "ref": "e51dfaf4",
+    "documents": {
+      "profiles/README.md": "92411494cd9adae65a9b0421a4b55425954e6c9b",
+      "docs/MEDIA_PUBLICATION_CONTRACT.md": "7fb1a5e46e5dc5c12abc3f8bc53e1649bf0be9ef",
+      "deploy/README.md": "1e24d01f42224596c8ebec6119cb85f0b2977a4e",
+      "deploy/nginx/otzovik-profiles.conf.example": "16481299d345b12113c2dab58bb87acf09530c7a"
+    },
+    "conclusion": "Required public artifacts and privacy prohibitions established; no mandatory public internal ID/provenance schema located in reviewed docs. Historical media contract allows avif; current staging exporter/adapter allow png/jpg/jpeg/webp. No real profiles inspected."
+  },
+  "policy_decision": {
+    "recommended": "A: minimized public projection; omit internal IDs/provenance/object_name/public_url, retain documented public content and source links; hours text/label; current staging local media formats only. Approve explicit schema before integration.",
+    "alternative": "B: preserve individually documented external-consumer identifiers and additional structured hours fields only after exact field-level schema and privacy review; no arbitrary nested objects or direct storage URLs. Do not retain opaque raw snapshot wholesale.",
+    "note": "Projection does not validate confidentiality of text values or prove selected bytes; publisher gates remain authoritative. Empty malformed entries and business numeric bounds remain semantic policy questions."
+  },
+  "stable_specialist_host": {
+    "status": "BLOCKED_PROVENANCE",
+    "evidence": "Documented nginx example is static company slug directory mapping, no TLS, no specialist dynamic handler. Coordinator 0c675604: no specialist HTML Edge function; static staging preview only. Existing sandbox specialist.mjs has no established deploy provenance. Local e51dfaf4 commit tree unavailable (blob accessible). Need exact existing deployed route source and authorized isolated HTTPS test; no new infrastructure or actual host access."
+  },
+  "release_blockers": [
+    "Owner public JSON field policy",
+    "Independent review of final specialist, company delivery and projection",
+    "Exact stable specialist host provenance",
+    "Authorized actual HTTPS lifecycle and publication/storage tests",
+    "Publisher launch gate remains NO-GO; no bypass"
+  ],
+  "constraints": "No runtime deployment, hosted SQL/RPC, ACL, workflow, production or staging writes, cabinet changes or repeated successful tests. Claude quota unavailable: queue only; no repeat wake."
+}
