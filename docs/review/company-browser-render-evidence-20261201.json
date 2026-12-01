@@ -1,0 +1,27 @@
+{
+  "status": "REVIEW_ONLY_NO_GO",
+  "renderer": {
+    "repository": "Yumis84/otzovik-public-profiles",
+    "ref": "e51dfaf4",
+    "blob": "2a7fcc14e1eda8a841d330927cdf765ebc5eb061",
+    "sha256": "9cef1f8ffac19ec9543cccdb4a051a590852c03c588d1c4c5afa2532f85fd2a9"
+  },
+  "execution": {
+    "device": "Yumis-PC",
+    "pid": 8952,
+    "node_exit": 0,
+    "tests": "7/7 PASS",
+    "viewports": [
+      320,
+      390,
+      768,
+      1280,
+      1440
+    ],
+    "checks": "published text, two decoded synthetic images, no horizontal overflow; lightbox open/next/ArrowLeft/Escape; canonical and JSON/MD/llms links",
+    "page_errors": 0,
+    "unexpected_requests": 0,
+    "transport": "Exact immutable renderer executed with Python on synthetic fixture; generated HTML/CSS and synthetic PNG bytes served through Playwright route interception, no live requests. Temporary directory removed."
+  },
+  "limitations": "Synthetic image bytes rather than actual storage/export pipeline; no hosted HTTPS or deployed renderer provenance. Prior conditional privacy findings unresolved; no publisher edits."
+}
