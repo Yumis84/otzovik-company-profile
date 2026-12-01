@@ -1,0 +1,315 @@
+{
+  "status": "REVIEW ONLY; no actual runtime changes",
+  "base": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "priorCandidates": [
+    "2ccafd4d636cbe388895fe1d0c271d68444213dc",
+    "34090f9e7cc2bf2ac238ca259dd2e172e993b1c4"
+  ],
+  "files": [
+    {
+      "path": "account-reviews.html",
+      "baseBlob": "8cd62f94e18907c36a2f7a46cc258952d507d1d7",
+      "edits": [
+        [
+          "if(urlCompanyId)saveCompanyId(urlCompanyId);",
+          "/* Company selection is saved only after membership lookup. */"
+        ],
+        [
+          "if(found)return found}return list[0]||null};",
+          "if(found)return found}return urlCompanyId?null:list[0]||null};"
+        ],
+        [
+          "const activeCompanyId=localStorage.getItem('otzovik_active_company_id')||sessionStorage.getItem('otzovik_active_company_id')||requestedCompanyId;",
+          "const activeCompanyId=requestedCompanyId;"
+        ],
+        [
+          "let context=null;",
+          "let context=null,responseBusy=false,responseUncertain=false;\nconst validContentId=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);\nconst confirmedRejection=e=>['42501','22023','P0002','23505','23514','23502','40001'].includes(e?.code);"
+        ],
+        [
+          "allowed=context?.canRespond&&reviewId&&!publishedResponse&&!pending;textarea.disabled=!allowed;button.disabled=!allowed;",
+          "allowed=context?.canRespond&&reviewId&&!publishedResponse&&!pending&&!responseBusy&&!responseUncertain;select.disabled=responseBusy||responseUncertain||!context?.published?.length;textarea.disabled=!allowed;button.disabled=!allowed;"
+        ],
+        [
+          "if(!context?.canRespond)text('response-state'",
+          "if(responseUncertain)return;if(!context?.canRespond)text('response-state'"
+        ],
+        [
+          "const canRespond=['owner','admin','manager'].includes(clientContent.data.role);",
+          "const canRespond=current?.membership?.verification_status==='verified'&&['owner','admin','manager'].includes(clientContent.data.role)&&current.membership.role===clientContent.data.role;"
+        ],
+        [
+          "select.addEventListener('change',()=>{el('response-text').value='';syncResponseForm()});",
+          "select.addEventListener('change',()=>{if(responseBusy||responseUncertain)return;el('response-text').value='';syncResponseForm()});"
+        ],
+        [
+          "el('response-submit').addEventListener('click',async()=>{if(!context?.canRespond)return;const reviewId=el('review-select').value,statement=el('response-text').value.trim(),button=el('response-submit');if(!reviewId)return text('response-state','Выберите отзыв.');if(statement.length<10)return text('response-state','Ответ должен содержать не менее 10 символов.');button.disabled=true;button.textContent='Отправляем…';text('response-state','Сохраняем официальный ответ…');const result=await s.rpc('respond_to_my_company_review',{p_company_id:context.company.id,p_review_id:reviewId,p_statement:statement});button.textContent='Отправить ответ';if(result.error){text('response-state',result.error.message||'Не удалось отправить ответ.');syncResponseForm();return}context.statements.push({review_id:reviewId,status:'published'});const review=context.published.find(x=>String(x.id)===String(reviewId));if(review)review.company_response={statement,updated_at:new Date().toISOString()};el('response-text').value='';text('response-state','Официальный ответ опубликован.');const state=el('review-state');if(state?.classList.contains('review-list'))state.innerHTML=context.published.map(renderReview).join('');syncResponseForm()});\n",
+          "el('response-submit').addEventListener('click',async()=>{\n if(!context?.canRespond||responseBusy||responseUncertain)return;\n const reviewId=el('review-select').value,statement=el('response-text').value.trim(),button=el('response-submit'),review=context.published.find(x=>String(x.id)===reviewId);\n if(!review||responseOf(review)||context.statements.some(x=>String(x.review_id)===reviewId&&x.status!=='rejected'))return;\n if(statement.length<10)return text('response-state','Ответ должен содержать не менее 10 символов.');\n responseBusy=true;syncResponseForm();button.textContent='Отправляем…';text('response-state','Сохраняем официальный ответ…');\n let notice='';\n try{\n  const result=await s.rpc('respond_to_my_company_review',{p_company_id:context.company.id,p_review_id:reviewId,p_statement:statement});\n  if(result?.error)throw result.error;\n  if(!validContentId(result?.data?.id)||result.data.review_id!==reviewId||result.data.status!=='published'||!['owner','admin','manager'].includes(result.data.role))throw Error('Unconfirmed review response');\n  context.statements.push({review_id:reviewId,status:'published'});review.company_response={statement,updated_at:new Date().toISOString()};\n  if(el('review-select').value===reviewId&&el('response-text').value.trim()===statement)el('response-text').value='';\n  const state=el('review-state');if(state?.classList.contains('review-list'))state.innerHTML=context.published.map(renderReview).join('');\n  const answered=context.published.filter(r=>responseOf(r)).length;text('answer-count',answered);text('pending-count',context.published.length-answered);\n  notice='Официальный ответ сохранён.';\n }catch(error){if(!confirmedRejection(error)){responseUncertain=true;notice='Результат отправки не подтверждён. Обновите страницу перед повтором.';}else notice=error.message||'Не удалось отправить ответ.';}\n finally{responseBusy=false;button.textContent='Отправить ответ';syncResponseForm();if(notice)text('response-state',notice);}\n});\n"
+        ],
+        [
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),",
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),explicitCompanySelection=params.has('company_id'),"
+        ],
+        [
+          "requestedCompanyId=urlCompanyId||savedCompanyId;",
+          "requestedCompanyId=explicitCompanySelection?urlCompanyId:savedCompanyId;"
+        ],
+        [
+          "return urlCompanyId?null:list[0]||null};",
+          "return explicitCompanySelection?null:list[0]||null};"
+        ]
+      ],
+      "selection": "explicit presence used for requested ID and fallback"
+    },
+    {
+      "path": "account-qna.html",
+      "baseBlob": "1c173254463cb3e583da88796e287bab9b2d078b",
+      "edits": [
+        [
+          "let company=null,items=[],canWrite=false,saving=false;",
+          "let company=null,items=[],canWrite=false,saving=false,ready=false,uncertain=false;\nconst validContentId=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);\nconst confirmedRejection=e=>['42501','22023','P0002','23505','23514','23502','40001'].includes(e?.code);\nfunction syncQna(){for(const id of ['q','a','cat','program','publish','save'])$(id).disabled=saving||!ready||!canWrite||uncertain;}syncQna();"
+        ],
+        [
+          "async function load(){const session=",
+          "async function load(){ready=false;syncQna();const session="
+        ],
+        [
+          "$('save').disabled=saving||!canWrite;",
+          "syncQna();"
+        ],
+        [
+          "items=Array.isArray(c.data?.questions_answers)?c.data.questions_answers:[];render()",
+          "if(!Array.isArray(c.data?.questions_answers))throw Error('Список Q&A не подтверждён.');canWrite=canWrite&&c.data.role===row.membership.role;items=c.data.questions_answers;render();ready=true;syncQna()"
+        ],
+        [
+          "if(!company||!canWrite||saving)return;",
+          "if(!company||!canWrite||saving||!ready||uncertain)return;"
+        ],
+        [
+          "$('save').disabled=true;\n $('state').textContent='Сохраняем…';",
+          "syncQna();\n $('state').textContent='Сохраняем…';"
+        ],
+        [
+          "if(r.error)throw r.error;\n  const message=publish?",
+          "if(r?.error)throw r.error;\n  if(!validContentId(r?.data?.id)||r.data.status!==(publish?'published':'draft')||!['owner','admin','manager'].includes(r.data.role))throw Error('Unconfirmed Q&A result');\n  const message=publish?"
+        ],
+        [
+          "$('state').textContent=message+' Список не обновился. Откройте раздел заново.';",
+          "uncertain=true;$('state').textContent=message+' Список не обновился. Откройте раздел заново.';"
+        ],
+        [
+          "$('state').textContent=error?.message||'Ошибка сохранения.';",
+          "if(!confirmedRejection(error)){uncertain=true;$('state').textContent='Результат сохранения не подтверждён. Обновите страницу перед повтором.';}else $('state').textContent=error?.message||'Ошибка сохранения.';"
+        ],
+        [
+          "$('save').disabled=!canWrite;",
+          "syncQna();"
+        ],
+        [
+          "const explicitCompanyId=new URLSearchParams(location.search).get('company_id');",
+          "const companyParams=new URLSearchParams(location.search),explicitCompanyId=companyParams.get('company_id'),explicitCompanySelection=companyParams.has('company_id');"
+        ],
+        [
+          "const requested=explicitCompanyId||localStorage.getItem('otzovik_active_company_id')||sessionStorage.getItem('otzovik_active_company_id');",
+          "const requested=explicitCompanySelection?explicitCompanyId:(localStorage.getItem('otzovik_active_company_id')||sessionStorage.getItem('otzovik_active_company_id'));"
+        ],
+        [
+          "||(explicitCompanyId?null:rows[0]);",
+          "||(explicitCompanySelection?null:rows[0]);"
+        ]
+      ],
+      "selection": "explicit presence used for requested ID and fallback"
+    },
+    {
+      "path": "account-sources.html",
+      "baseBlob": "6ada468343aac4badda148026648243deab69366",
+      "edits": [
+        [
+          "if(urlCompanyId)saveCompanyId(urlCompanyId);",
+          "/* Company selection is saved only after membership lookup. */"
+        ],
+        [
+          "if(found)return found}return list[0]||null};",
+          "if(found)return found}return urlCompanyId?null:list[0]||null};"
+        ],
+        [
+          "let company=null;",
+          "let company=null,sourceBusy=false,sourceReady=false,sourceUncertain=false,canWrite=false;\nconst validContentId=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);\nconst confirmedRejection=e=>['42501','22023','P0002','23505','23514','23502','40001'].includes(e?.code);\nconst sourceState=()=>document.getElementById('form-state');\nfunction syncSources(){const locked=sourceBusy||!sourceReady||!canWrite||sourceUncertain;for(const e of document.querySelectorAll('#source-form input,#source-form select,#source-form button,[data-remove]'))e.disabled=locked;}\nsyncSources();"
+        ],
+        [
+          "async function load(){const session=",
+          "async function load(){sourceReady=false;syncSources();const session="
+        ],
+        [
+          "company=pickCompanyRow(rows)?.company;if(!company)",
+          "const row=pickCompanyRow(rows);company=row?.company;canWrite=row?.membership?.verification_status==='verified'&&['owner','admin'].includes(row?.membership?.role);if(!company)"
+        ],
+        [
+          "render(Array.isArray(res.data)?res.data:[])",
+          "if(!Array.isArray(res.data)||res.data.some(x=>x.company_id!==company.id))throw Error('Список источников не подтверждён.');render(res.data);sourceReady=true;syncSources()"
+        ],
+        [
+          "const esc=v=>",
+          "const safeSourceHref=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'#'}catch{return '#'}};const esc=v=>"
+        ],
+        [
+          "<a href=\"${esc(x.profile_url)}\" target=\"_blank\"",
+          "<a href=\"${esc(safeSourceHref(x.profile_url))}\" target=\"_blank\""
+        ],
+        [
+          "async function archiveSource(id){if(!company)return;if(!confirm('Отключить этот источник? Он перестанет использоваться после обновления данных.'))return;const r=await s.rpc('archive_my_company_review_source',{p_company_id:company.id,p_source_id:id});if(r.error){document.getElementById('form-state').textContent=r.error.message;return}document.getElementById('form-state').textContent='Источник отключён.';await load()}\nconst form=document.getElementById('source-form');form.addEventListener('submit',async e=>{e.preventDefault();const state=document.getElementById('form-state'),button=e.submitter;if(!company){state.textContent='Компания не выбрана.';return}const sourceUrl=document.getElementById('source-url').value.trim(),selectedName=document.getElementById('source-name').value;let detectedName=selectedName;try{const host=new URL(sourceUrl).hostname.toLowerCase();if(host==='yandex.ru'||host.endsWith('.yandex.ru')||host==='ya.ru'||host.endsWith('.ya.ru'))detectedName='Яндекс Карты';else if(host==='2gis.ru'||host.endsWith('.2gis.ru'))detectedName='2ГИС';else if(host.includes('google.')||host==='goo.gl'||host.endsWith('.goo.gl'))detectedName='Google Maps'}catch{}button.disabled=true;state.textContent='Сохраняем источник…';let r;try{r=await s.rpc('add_my_company_review_source',{p_company_id:company.id,p_name:detectedName,p_profile_url:sourceUrl,p_location_id:null})}catch(error){state.textContent=error?.message||'Не удалось сохранить источник.';return}finally{button.disabled=false}if(r.error){state.textContent=r.error.message;return}if(r.data?.duplicate){if(r.data?.duplicate_kind==='listing_id'){state.textContent=r.data?.status==='published'?'Эта карточка площадки уже подключена.':'Эта карточка площадки уже добавлена и ожидает обновления.'}else{state.textContent=r.data?.status==='published'?'Этот источник уже подключён.':'Этот URL уже добавлен и ожидает обновления.'}return}form.reset();state.textContent=r.data?.reactivated?'Источник снова включён и ожидает обновления.':'Источник сохранён и ожидает обновления.';await load()});\n",
+          "async function archiveSource(id){\n if(!company||!canWrite||!sourceReady||sourceBusy||sourceUncertain||!validContentId(id))return;\n if(!confirm('Отключить этот источник? Он перестанет использоваться после обновления данных.'))return;\n sourceBusy=true;syncSources();let acknowledged=false;\n try{\n  const r=await s.rpc('archive_my_company_review_source',{p_company_id:company.id,p_source_id:id});\n  if(r?.error)throw r.error;\n  if(r?.data?.id!==id||r.data.company_id!==company.id||r.data.status!=='archived')throw Error('Unconfirmed archive result');\n  acknowledged=true;sourceState().textContent='Источник отключён.';await load();\n }catch(error){if(acknowledged){sourceUncertain=true;sourceState().textContent='Источник отключён. Список не обновился. Откройте раздел заново.';}else if(!confirmedRejection(error)){sourceUncertain=true;sourceState().textContent='Результат отключения не подтверждён. Обновите страницу перед повтором.';}else sourceState().textContent=error.message||'Не удалось отключить источник.';}\n finally{sourceBusy=false;syncSources();}\n}\nconst form=document.getElementById('source-form');\nform.addEventListener('submit',async e=>{\n e.preventDefault();if(!company||!canWrite||!sourceReady||sourceBusy||sourceUncertain)return;\n const sourceUrl=document.getElementById('source-url').value.trim(),selectedName=document.getElementById('source-name').value;\n let detectedName=selectedName;\n try{const u=new URL(sourceUrl);if(u.protocol!=='https:'||u.username||u.password||sourceUrl.length>2048||/[\\x00-\\x20\\x7f]/.test(sourceUrl))throw Error();const host=u.hostname.toLowerCase();if(host==='yandex.ru'||host.endsWith('.yandex.ru')||host==='ya.ru'||host.endsWith('.ya.ru'))detectedName='Яндекс Карты';else if(host==='2gis.ru'||host.endsWith('.2gis.ru'))detectedName='2ГИС';else if(host.includes('google.')||host==='goo.gl'||host.endsWith('.goo.gl'))detectedName='Google Maps';}\n catch{sourceState().textContent='Укажите прямую HTTPS-ссылку на карточку компании.';return;}\n sourceBusy=true;syncSources();sourceState().textContent='Сохраняем источник…';let acknowledged=false,notice='';\n try{\n  const r=await s.rpc('add_my_company_review_source',{p_company_id:company.id,p_name:detectedName,p_profile_url:sourceUrl,p_location_id:null});\n  if(r?.error)throw r.error;\n  const d=r?.data;\n  if(!validContentId(d?.id)||d.company_id!==company.id||typeof d.duplicate!=='boolean'||typeof d.reactivated!=='boolean'||typeof d.status!=='string'||!d.status||d.status==='archived')throw Error('Unconfirmed source result');\n  acknowledged=true;\n  if(d.duplicate)notice=d.duplicate_kind==='listing_id'?(d.status==='published'?'Эта карточка площадки уже подключена.':'Эта карточка площадки уже добавлена и ожидает обновления.'):(d.status==='published'?'Этот источник уже подключён.':'Этот URL уже добавлен и ожидает обновления.');\n  else{form.reset();notice=d.reactivated?'Источник снова включён и ожидает обновления.':'Источник сохранён и ожидает обновления.';}\n  sourceState().textContent=notice;await load();\n }catch(error){if(acknowledged){sourceUncertain=true;sourceState().textContent=notice+' Список не обновился. Откройте раздел заново.';}else if(!confirmedRejection(error)){sourceUncertain=true;sourceState().textContent='Результат сохранения не подтверждён. Обновите страницу перед повтором.';}else sourceState().textContent=error.message||'Не удалось сохранить источник.';}\n finally{sourceBusy=false;syncSources();}\n});\n"
+        ],
+        [
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),",
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),explicitCompanySelection=params.has('company_id'),"
+        ],
+        [
+          "requestedCompanyId=urlCompanyId||savedCompanyId;",
+          "requestedCompanyId=explicitCompanySelection?urlCompanyId:savedCompanyId;"
+        ],
+        [
+          "return urlCompanyId?null:list[0]||null};",
+          "return explicitCompanySelection?null:list[0]||null};"
+        ]
+      ],
+      "selection": "explicit presence used for requested ID and fallback"
+    },
+    {
+      "path": "account-company-context.js",
+      "baseBlob": "e26b1c4a8c86ce41b5a64a48ecc5054c33a100ec",
+      "edits": [
+        [
+          "if(urlCompanyId){localStorage.setItem('otzovik_active_company_id',urlCompanyId);sessionStorage.setItem('otzovik_active_company_id',urlCompanyId)}",
+          "// Explicit selection is persisted only after authenticated membership lookup."
+        ],
+        [
+          "if(!row&&rows.length)row=rows[0];",
+          "if(!row&&!urlCompanyId&&rows.length)row=rows[0];"
+        ],
+        [
+          "const membership=row?.membership||{};applyRoleAccess(membership.role);",
+          "const membership=row?.membership||{};if(urlCompanyId&&!company){nameEl.textContent='Нет доступа к выбранной компании';avatar.textContent='К';applyRoleAccess('analyst');return;}applyRoleAccess(membership.role);if(company?.id){localStorage.setItem('otzovik_active_company_id',company.id);sessionStorage.setItem('otzovik_active_company_id',company.id);}"
+        ],
+        [
+          "const urlCompanyId=params.get('company_id');",
+          "const urlCompanyId=params.get('company_id'),explicitCompanySelection=params.has('company_id');"
+        ],
+        [
+          "let requestedCompanyId=urlCompanyId||savedCompanyId;",
+          "let requestedCompanyId=explicitCompanySelection?urlCompanyId:savedCompanyId;"
+        ],
+        [
+          "if(!row&&!urlCompanyId&&rows.length)",
+          "if(!row&&!explicitCompanySelection&&rows.length)"
+        ],
+        [
+          "if(urlCompanyId&&!company)",
+          "if(explicitCompanySelection&&!company)"
+        ],
+        [
+          "function keepContext(){if(!requestedCompanyId)return;",
+          "function keepContext(){if(!explicitCompanySelection&&!requestedCompanyId)return;"
+        ]
+      ],
+      "selection": "shared context; full DOM regression pending"
+    },
+    {
+      "path": "account-branches.html",
+      "baseBlob": "2da18aa4f31e4cbada3004f34dd485bdb176bf41",
+      "edits": [
+        [
+          "const urlCompanyId=new URLSearchParams(location.search).get('company_id');",
+          "const companyParams=new URLSearchParams(location.search),urlCompanyId=companyParams.get('company_id'),explicitCompanySelection=companyParams.has('company_id');"
+        ],
+        [
+          "const row=found||list[0]||null;",
+          "const row=found||(explicitCompanySelection?null:list[0])||null;"
+        ],
+        [
+          "if(urlCompanyId)saveCompanyId(urlCompanyId);",
+          "/* Company selection is saved only after membership lookup. */"
+        ],
+        [
+          "const requestedCompanyId=urlCompanyId||savedCompanyId;",
+          "const requestedCompanyId=explicitCompanySelection?urlCompanyId:savedCompanyId;"
+        ]
+      ],
+      "selection": "explicit presence used for requested ID and fallback"
+    },
+    {
+      "path": "account-ai-assistant.html",
+      "baseBlob": "48beccb61906ff517787fb67e300d2e1e303ec8c",
+      "edits": [
+        [
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),",
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),explicitCompanySelection=params.has('company_id'),"
+        ],
+        [
+          "requestedCompanyId=urlCompanyId||savedCompanyId;",
+          "requestedCompanyId=explicitCompanySelection?urlCompanyId:savedCompanyId;"
+        ],
+        [
+          "if(found)return found}return list[0]||null};",
+          "if(found)return found}return explicitCompanySelection?null:list[0]||null};"
+        ],
+        [
+          "if(urlCompanyId)saveCompanyId(urlCompanyId);",
+          "/* Company selection is saved only after membership lookup. */"
+        ]
+      ],
+      "selection": "explicit presence used for requested ID and fallback"
+    },
+    {
+      "path": "account-billing.html",
+      "baseBlob": "ec575448ff7d989c97ee8cc091c0fdae31e225f6",
+      "edits": [
+        [
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),",
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),explicitCompanySelection=params.has('company_id'),"
+        ],
+        [
+          "requestedCompanyId=urlCompanyId||savedCompanyId;",
+          "requestedCompanyId=explicitCompanySelection?urlCompanyId:savedCompanyId;"
+        ],
+        [
+          "if(found)return found}return list[0]||null};",
+          "if(found)return found}return explicitCompanySelection?null:list[0]||null};"
+        ],
+        [
+          "if(urlCompanyId)saveCompanyId(urlCompanyId);",
+          "/* Company selection is saved only after membership lookup. */"
+        ]
+      ],
+      "selection": "explicit presence used for requested ID and fallback"
+    },
+    {
+      "path": "account-analytics.html",
+      "baseBlob": "f43840d5256229fad87d0b7c3ca788a51f367af8",
+      "edits": [
+        [
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),",
+          "const params=new URLSearchParams(location.search),urlCompanyId=params.get('company_id'),explicitCompanySelection=params.has('company_id'),"
+        ],
+        [
+          "requestedCompanyId=urlCompanyId||savedCompanyId;",
+          "requestedCompanyId=explicitCompanySelection?urlCompanyId:savedCompanyId;"
+        ],
+        [
+          "if(found)return found}return list[0]||null};",
+          "if(found)return found}return explicitCompanySelection?null:list[0]||null};"
+        ],
+        [
+          "if(urlCompanyId)saveCompanyId(urlCompanyId);",
+          "/* Company selection is saved only after membership lookup. */"
+        ]
+      ],
+      "selection": "explicit presence used for requested ID and fallback"
+    }
+  ],
+  "validation": {
+    "exactSourceFiles": 8,
+    "scriptSyntax": 8,
+    "behavior": "Prior synthetic evidence retained; new explicit-empty and shared-navigation behavior not browser tested"
+  }
+}
