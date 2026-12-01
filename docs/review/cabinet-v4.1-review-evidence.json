@@ -1,0 +1,43 @@
+{
+  "status": "REVIEW_ONLY_NO_GO",
+  "base": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "parent_archive_sha256": "6e14922d6073645d2ebeebbeef48dfd2cddf61c2d1393622f492d600389f3468",
+  "archive": "cabinet-combined-v4.1-PT409-REVIEW-OFFLINE-ONLY.zip",
+  "archive_sha256": "2bd9656ac6605cf32721b9046ffa2a71d48982e182bb0787b644a893ca6480ef",
+  "exact_patch": {
+    "path": "account-specialist-upload.js",
+    "base_blob": "6b404697eedefee8b864afeba105ad8821e3d893",
+    "before_sha256": "62c322e16f125785ddcf50e45c65b7672c2309ef4071ad275cd359c4a0271c7d",
+    "after_sha256": "0b972b7e2805276a87490b1d94d5c32cd20a4ee4700e7170b7056d165bf6b602",
+    "anchor": "{reservationReleased:detail?.reservation_released===true}",
+    "replacement": "{reservationReleased:detail?.reservation_released===true,code:typeof detail?.code==='string'?detail.code:undefined}"
+  },
+  "manifest_proposed_additional_changes": [
+    {
+      "file": "account-specialist-upload.js",
+      "from": "62c322e16f125785ddcf50e45c65b7672c2309ef4071ad275cd359c4a0271c7d",
+      "to": "0b972b7e2805276a87490b1d94d5c32cd20a4ee4700e7170b7056d165bf6b602",
+      "reason": "preserve structured gateway error code; verified exact browser overlay"
+    },
+    {
+      "file": "account-specialist-media.js",
+      "from": "3ead676865b1dc8630a517b3cfab5dd3c611cf2a0ea19c9754678e0519bf7437",
+      "to": "b9784267b90e3fed6597f3c165ca4d9d4d4cd84fc1e3c7d37424cf686d402f20",
+      "reason": "historical drift, requires independent review; NOT applied"
+    }
+  ],
+  "validation": {
+    "assets": 50,
+    "manifest_digests": 49,
+    "unchanged_assets_excluding_manifest": 48,
+    "changed_assets": [
+      "account-specialist-upload.js"
+    ],
+    "syntax": "PASS",
+    "both_zip_crc": "PASS",
+    "previous_browser_evidence": "exact tested wrapper overlay; previous archive tests remain applicable to unchanged bytes; no new browser execution",
+    "full_hosted_CI": "NOT_RUN",
+    "signed_E2E": "NOT_RUN",
+    "independent_review": "PENDING"
+  }
+}
