@@ -1,0 +1,36 @@
+{
+  "status": "INERT_REVIEW_ONLY_NO_GO",
+  "scope": "Coordinator f63c5d3c authorizes inert projection only; field policy not owner-approved",
+  "proposal": {
+    "commit": "b1eebb2d13efeef0e769cf528e1f4565de5c139f",
+    "path": "docs/review/company-public-snapshot-projection.py.txt",
+    "blob": "886bbfb124964d606f5504c1035e024a63cf9392",
+    "sha256": "9fc55304edec1f8000652db7ad9db8d3cac0cb5059409049f9df657072978d24"
+  },
+  "test": {
+    "device": "Yumis-PC",
+    "pid": 4916,
+    "python_exit": 0,
+    "groups": "7/7",
+    "checks": [
+      "nested/top-level injected fields removed",
+      "exported relative media only",
+      "nested public hours and response retained",
+      "idempotent projection",
+      "unsafe URL rejection",
+      "invalid identity rejection",
+      "exact renderer emits five artifacts without injected sentinels while retaining selected public content"
+    ],
+    "renderer_blob": "2a7fcc14e1eda8a841d330927cdf765ebc5eb061",
+    "scope": "synthetic post-export fixture; exact proposal readback and Git blob verified; temporary output cleaned; no network"
+  },
+  "policy_review": [
+    "Proposal omits company and nested entity IDs, source_review_id, question_id and provenance; this is a public JSON contract change, not approved for integration.",
+    "Structured hours retain text/label only; other schedule formats require policy review.",
+    "Only staging exported local media paths and documented types are retained; avif and historical external media not supported by this staging proposal.",
+    "Preserves producer website/phone, public source/review URLs, textual public fields; arbitrary private content inside an otherwise allowed text field is not detected.",
+    "Does not establish that relative image bytes are verified or that source records are published; existing publisher/receipt/export gates must remain authoritative.",
+    "Numeric and malformed nested types need further boundary tests before integration."
+  ],
+  "remaining": "Owner field policy and independent review, permanent host delivery provenance and live HTTPS E2E; no publisher/worker/workflow/SQL/ACL/deploy changes."
+}
