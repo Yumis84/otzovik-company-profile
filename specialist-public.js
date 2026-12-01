@@ -37,7 +37,7 @@ try{
  if(item?.type==='photo'&&['avatar','portfolio'].includes(item.kind)){photoTasks.push(showPhoto(item));continue;}
  const card=document.createElement('article');
  if(item.type==='service'){card.append(text('h2',item.name),text('p',item.description));if(item.from!=null||item.to!=null)card.append(text('p',[item.from!=null?'от '+item.from:'',item.to!=null?'до '+item.to:'',item.currency].filter(Boolean).join(' ')));}
- else if(item.type==='contact'){try{const url=new URL(item.href);if(!['https:','mailto:','tel:'].includes(url.protocol)||url.username||url.password)continue;const a=text('a',item.label);a.href=url.href;a.rel='noopener noreferrer';card.append(a);}catch{continue;}}
+ else if(item.type==='contact'){try{const url=new URL(item.href);if(!['https:','mailto:','tel:'].includes(url.protocol)||url.username||url.password||(url.protocol==='mailto:'&&(url.href.includes('?')||url.href.includes('#'))))continue;const a=text('a',item.label);a.href=url.href;a.rel='noopener noreferrer';card.append(a);}catch{continue;}}
  else continue;
  document.getElementById(item.type==='service'?'service-items':'contact-items').append(card);
  }
