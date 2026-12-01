@@ -1,0 +1,58 @@
+{
+  "status": "REVIEW_ONLY_NO_GO",
+  "base": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "candidate": "80fd2ec88ffe85351355271aed230ba570e6af17",
+  "specialist": {
+    "path": "specialist-public.js",
+    "blob": "1f5177e8ff97ececc0de3c3f1da2241c7974fcd8",
+    "sha256": "23713aaad1aafa15c2b28fe9b0d885d81784be729c50ad72786ea0b8aeaf0441",
+    "contract_source": "sql/candidates/staging-cabinet-visibility/02-specialist-activity-apply.sql",
+    "contract_blob": "d61796dd929afd4b1dda1e3076773b8c41a7ffc1",
+    "coordinator_request": "428d6fa3-c3cd-4f5a-8e71-29d530f12f97",
+    "correction": "Inactive eligible response is {slug,is_active:false}, not null. Prior null mock is unavailable only. Client now exits before rendering inactive or missing identity. Earlier slug and URL userinfo checks retained.",
+    "browser": {
+      "task": "tsk_2df49fda1a2ad4efc3d01b37e24195e6",
+      "status": "completed/outcome_verified",
+      "checks": "14/14 conditions",
+      "sequence": [
+        "active: name/service/contact",
+        "inactive: neutral message, no name/service/contact",
+        "reactivated: name/service/contact, no inactive message",
+        "malformed identity: unavailable, no name/contact"
+      ],
+      "same_url": "http://127.0.0.1:18766/?slug=test-profile",
+      "source_verified_before_sdk_mock": true,
+      "server_pid": 19516,
+      "network": "loopback only; mocked SDK; CSP connect-src none",
+      "failed_setup": "PID20900 exact blob mismatch due unsuccessful text anchor transformation; exited before serving, then exact GitHub source transferred and verified"
+    },
+    "previous_fix_browser": "tsk_c436dfc5a510493bbed37e69f56febc9; 10/10 on parent 71dbaa1c, not rerun here",
+    "remaining": "Actual specialist delivery route provenance, HTTP semantics and real HTTPS not established; old delivery null/404 is not inactive verification. Existing Playwright fixture missing slug; photo/mobile unverified."
+  },
+  "company": {
+    "path": "supabase/functions/company-public-profile/staging-company-public-profile.js",
+    "blob": "c407ccd8d956ce5a86333452c331f2cb4b9701ad",
+    "sha256": "41fdcf7c173014576de6fa94dbbf4b598f2988804192bdaae8c9a5085772310b",
+    "pid": 22276,
+    "node_exit": 0,
+    "tests": [
+      "active GET 200",
+      "active HEAD 200",
+      "null 404",
+      "resolver error 503",
+      "resolver throw 503",
+      "wrong bucket 503",
+      "wrong object 503",
+      "digest mismatch 503",
+      "storage missing 503",
+      "query rejection 404",
+      "invalid method 405",
+      "hypothetical inactive shape as resolver 503"
+    ],
+    "all_no_store_noindex": true,
+    "network": "exact source imported from data URL; injected fetch returns synthetic RPC/storage; no actual network",
+    "result": "11 expected adapter behaviors + 1 diagnostic hypothetical shape, all assertions pass; inactive lifecycle NOT VERIFIED. get_public_company_profile_v2 inactive shape is not proven resolve_company_public_asset response.",
+    "remaining": "Exact installed resolve_company_public_asset inactive contract and published rendering incl reviews/ratings/photos; real HTTPS not tested."
+  },
+  "constraints": "No merge, deploy, SQL, ACL, workflow, production or staging writes. No cabinet/publisher/sitemap changes."
+}
