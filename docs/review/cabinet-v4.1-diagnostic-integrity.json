@@ -1,0 +1,51 @@
+{
+  "status": "DIAGNOSTIC_ONLY_NO_GO",
+  "archive_sha256": "2bd9656ac6605cf32721b9046ffa2a71d48982e182bb0787b644a893ca6480ef",
+  "base": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "temporary_commit": "eec411491107d540b772591b12212adaa4579ae6",
+  "tree": "4098958d41e6b53b29bd2295f5316fb7f55e4a2c",
+  "diff_paths": [
+    "account-access.html",
+    "account-ai-assistant.html",
+    "account-analytics.html",
+    "account-billing.html",
+    "account-branches.html",
+    "account-company-context.js",
+    "account-home.html",
+    "account-media.html",
+    "account-notifications.html",
+    "account-profile.html",
+    "account-qna.html",
+    "account-reviews.html",
+    "account-services.html",
+    "account-sources.html",
+    "account-specialist-upload.js",
+    "docs/SPECIALIST_GATEWAY_HASHES_2026-10-27.json",
+    "scripts/company-integrity.mjs",
+    "tests/company-integrity.mjs"
+  ],
+  "manifest_sha256": "4ecf169a61520937f995aae1bcdf40e836c6c2a495c10ef828b8ba5f6f3dc783",
+  "manifest_additional_pins": [
+    {
+      "file": "account-specialist-upload.js",
+      "from": "62c322e16f125785ddcf50e45c65b7672c2309ef4071ad275cd359c4a0271c7d",
+      "to": "0b972b7e2805276a87490b1d94d5c32cd20a4ee4700e7170b7056d165bf6b602",
+      "reason": "preserve structured gateway error code; verified exact browser overlay"
+    },
+    {
+      "file": "account-specialist-media.js",
+      "from": "3ead676865b1dc8630a517b3cfab5dd3c611cf2a0ea19c9754678e0519bf7437",
+      "to": "b9784267b90e3fed6597f3c165ca4d9d4d4cd84fc1e3c7d37424cf686d402f20",
+      "reason": "historical drift, requires independent review; NOT applied"
+    }
+  ],
+  "checks": {
+    "company_integrity": "PASS 33 protected files",
+    "gateway_integrity": "PASS 65 canonical hashes / 33 company blobs / no automatic migrations",
+    "wrapper_tamper": "REJECTED",
+    "hosted_ci": "NOT RUN",
+    "independent_review": "PENDING",
+    "signed_E2E": "NOT RUN"
+  },
+  "temporary_repo_removed": true
+}
