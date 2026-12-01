@@ -1,0 +1,28 @@
+{
+  "status": "REVIEW_ONLY_NO_GO",
+  "base": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "contract_evidence": [
+    "05cec5db-8674-40e0-b62d-56ae03a1dfb3",
+    "0c675604-1a3e-432d-86f5-0b043cd43395"
+  ],
+  "contract_scope": "Coordinator verified installed catalog and deployed v2 byte equality; this agent did not run live SQL/RPC/HTTP.",
+  "candidate": "2cb4e966f5473806edf5d2f99dcc5872650e8c3f",
+  "path": "supabase/functions/company-public-profile/staging-company-public-profile.js",
+  "base_blob": "c407ccd8d956ce5a86333452c331f2cb4b9701ad",
+  "blob": "8212703810488b363260866a2ae4ba4af572f94d",
+  "sha256": "7b7c2e87507a2c683fd7c432b7f4cf813bed52fd3d7dc8fde89501bb658b354d",
+  "test": {
+    "commit": "7f32f848295dd527e7b2371dd3bd779756c76744",
+    "path": "docs/review/offline-company-public-activity-review.mjs",
+    "blob": "59ec2cfce27d6e3c2e184c2cb16fd848e35bbd1e",
+    "pids": [
+      4920,
+      8312
+    ],
+    "result": "29/29 PASS both runs, Node exit 0",
+    "execution": "Exact blobs verified; saved test executed with in-memory source substitution instead of filesystem read; injected synthetic fetch only."
+  },
+  "behavior": "Fallback only resolver JSON null and index.html, exact same-slug two-key inactive shell, constant neutral HTML GET/HEAD 200 with no-store/noindex/no external content. Assets and unknown/malformed/active-unverified 404, errors 503. Active digest and storage gates unchanged.",
+  "race": "Null resolver followed by inactive getter can transiently return neutral shell after reactivation; no content disclosure, no-store. Null then active remains 404 rather than bypass receipt. Existing active resolver-to-storage race is unchanged and not established by synthetic tests.",
+  "remaining": "Independent review, actual installed HTTP lifecycle and permanent host mapping not run; company published content renderer provenance still open, specialist permanent HTML delivery not established. No SQL/ACL/hosted/deploy/production change."
+}
