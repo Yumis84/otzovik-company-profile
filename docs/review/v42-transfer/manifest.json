@@ -1,0 +1,62 @@
+{
+  "status": "INERT_REVIEW_ONLY_NO_GO",
+  "base": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "base_tree": "937b4ef1a6c16a21ce7858d8aeff16d6fcf2d45b",
+  "result_tree": "b31aaa31ba8afa3e8450e3cf6e3051a6def8f52b",
+  "source_evidence_commit": "59666d0c58a3d2c7090e455c84efcba4d05c6b5a",
+  "transfer_commit": "d57336daaf433fde56dd1277c54ac7a32f14e7ed",
+  "patch_sha256": "987b0018cd42f8f0f9e0c790e580e633dd4e80bfe9bd0425e41302f3d5b4dea9",
+  "patch_bytes": 189715,
+  "gzip_sha256": "305fbdc13e5877a25a0512636d6b24b514d3c3313f2b64e83a6dfd671a59446a",
+  "gzip_bytes": 36929,
+  "encoding": "concatenate five text parts in numerical order, ignore LF, base64 decode, verify gzip digest, gzip decompress, verify exact patch digest",
+  "parts": [
+    {
+      "path": "docs/review/v42-transfer/v42-review-patch-part-01.b64.txt",
+      "sha256": "e6ef2bd33f0c1b30e5ff480c3bdfecf8e91d9f0d0c8b7612b440383fc4ea2069",
+      "blob": "42d1e27a94f2907ff407e07bac78f7faecddb69b",
+      "base64_chars": 10000
+    },
+    {
+      "path": "docs/review/v42-transfer/v42-review-patch-part-02.b64.txt",
+      "sha256": "c24e8779541d2a77e3d089dac5983d79799f7472965f36611c812f9dd3d9f8f4",
+      "blob": "4ca796fe2d000fb14842f53ded4cd9899ee907a6",
+      "base64_chars": 10000
+    },
+    {
+      "path": "docs/review/v42-transfer/v42-review-patch-part-03.b64.txt",
+      "sha256": "235258f6e3b5ac96fba61a7cecb7f1a6417fea215741ff40583929c9e0af3363",
+      "blob": "fef3973ede15b93c62e35758cab0a551abae409b",
+      "base64_chars": 10000
+    },
+    {
+      "path": "docs/review/v42-transfer/v42-review-patch-part-04.b64.txt",
+      "sha256": "f953181fd0a617b7133e63162e7c13194b77f06f14ce632ff7198340744d1235",
+      "blob": "901327b7fa526b39c536454941f16c46f6cea440",
+      "base64_chars": 10000
+    },
+    {
+      "path": "docs/review/v42-transfer/v42-review-patch-part-05.b64.txt",
+      "sha256": "ca6428c6081cab88828a2fbc47da41a5aafd873fd025aee49f91bef6b194bbf1",
+      "blob": "76a335489b7b334c741a45dffa175fd81b799bbf",
+      "base64_chars": 9240
+    }
+  ],
+  "reconstruction_python": [
+    "import pathlib, subprocess, hashlib, base64, gzip, json",
+    "m = json.loads(subprocess.check_output(['git','show','REVIEW_MANIFEST_COMMIT:docs/review/v42-transfer/manifest.json']))",
+    "sha = lambda b: hashlib.sha256(b).hexdigest()",
+    "chunks = []",
+    "for p in m['parts']:",
+    "    b = subprocess.check_output(['git','show',m['transfer_commit']+':'+p['path']])",
+    "    assert sha(b) == p['sha256']",
+    "    chunks.append(b.strip())",
+    "z = base64.b64decode(b''.join(chunks), validate=True)",
+    "assert len(z) == m['gzip_bytes'] and sha(z) == m['gzip_sha256']",
+    "patch = gzip.decompress(z)",
+    "assert len(patch) == m['patch_bytes'] and sha(patch) == m['patch_sha256']",
+    "with pathlib.Path('v42-review-only.patch').open('xb') as f: f.write(patch)"
+  ],
+  "review_instructions": "Replace REVIEW_MANIFEST_COMMIT with the commit that contains this manifest. Decode in an empty temporary directory using the existing authorized repository. In a separate disposable Git repo or isolated temporary index AND object store, read-tree exact base, git apply --cached --check then --cached, verify git write-tree equals result_tree and git diff --cached --name-only base contains exactly 18 paths. Do not execute or deploy patched code, change real branches/worktree/index, contact production or use live credentials. Review semantics and compare exact previous versions; the patch is source code, not a hosted staging build. Prior SHA256 of offline archive b368d0bed44ebf4935c7f46104d613a2f42fe2ea626697cf534cbbf9d4bb8e83 remains local evidence only, archive not transferred here.",
+  "verification": "All five GitHub blob IDs and byte text readbacks equal local source parts; source patch SHA checked and gzip decompression roundtrip on Yumis-PC. No tree ref or runtime file changes."
+}
