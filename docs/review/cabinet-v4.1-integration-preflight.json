@@ -1,0 +1,513 @@
+{
+  "status": "READ_ONLY_INTEGRATION_PREFLIGHT_NO_GO",
+  "asOf": "2026-12-01",
+  "repository": "Yumis84/otzovik-company-profile",
+  "pr50": {
+    "head": "2fb2fb9c56e43acebdc752cafbf75dc8fe086553",
+    "branch": "work/specialist-contact-uuid-20261104",
+    "base": "work/integrated-nav-guard-20261028",
+    "draft": true,
+    "state": "open"
+  },
+  "v41": {
+    "base": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+    "archiveSHA256": "2bd9656ac6605cf32721b9046ffa2a71d48982e182bb0787b644a893ca6480ef",
+    "diagnosticTree": "4098958d41e6b53b29bd2295f5316fb7f55e4a2c",
+    "manifestSHA256": "4ecf169a61520937f995aae1bcdf40e836c6c2a495c10ef828b8ba5f6f3dc783",
+    "diagnosticDiffPaths": [
+      "account-access.html",
+      "account-ai-assistant.html",
+      "account-analytics.html",
+      "account-billing.html",
+      "account-branches.html",
+      "account-company-context.js",
+      "account-home.html",
+      "account-media.html",
+      "account-notifications.html",
+      "account-profile.html",
+      "account-qna.html",
+      "account-reviews.html",
+      "account-services.html",
+      "account-sources.html",
+      "account-specialist-upload.js",
+      "docs/SPECIALIST_GATEWAY_HASHES_2026-10-27.json",
+      "scripts/company-integrity.mjs",
+      "tests/company-integrity.mjs"
+    ],
+    "reviewEvidenceCommit": "a2bfe561bc1a1b3772aa0dc2523cebd71c7675a5"
+  },
+  "pr50ToCandidateBase": {
+    "ahead": 60,
+    "behind": 0,
+    "mergeBase": "2fb2fb9c56e43acebdc752cafbf75dc8fe086553",
+    "paths": [
+      {
+        "path": "account-access.html",
+        "status": "modified",
+        "category": "cabinet"
+      },
+      {
+        "path": "account-create-specialist.html",
+        "status": "modified",
+        "category": "cabinet"
+      },
+      {
+        "path": "account-media.html",
+        "status": "modified",
+        "category": "cabinet"
+      },
+      {
+        "path": "account-notifications.html",
+        "status": "modified",
+        "category": "cabinet"
+      },
+      {
+        "path": "account-profile.html",
+        "status": "modified",
+        "category": "cabinet"
+      },
+      {
+        "path": "account-qna.html",
+        "status": "modified",
+        "category": "cabinet"
+      },
+      {
+        "path": "account-reviews.html",
+        "status": "modified",
+        "category": "cabinet"
+      },
+      {
+        "path": "account-services.html",
+        "status": "modified",
+        "category": "cabinet"
+      },
+      {
+        "path": "account-specialist-media.js",
+        "status": "modified",
+        "category": "cabinet"
+      },
+      {
+        "path": "deploy/candidates/work1-sitemap/README.md",
+        "status": "added",
+        "category": "public/edge/deploy"
+      },
+      {
+        "path": "deploy/candidates/work1-sitemap/deploy/apex-sitemap.conf.example",
+        "status": "added",
+        "category": "public/edge/deploy"
+      },
+      {
+        "path": "deploy/candidates/work1-sitemap/scripts/publisher-with-sitemap.sh",
+        "status": "added",
+        "category": "public/edge/deploy"
+      },
+      {
+        "path": "deploy/candidates/work1-sitemap/scripts/reconcile-sitemap.mjs",
+        "status": "added",
+        "category": "public/edge/deploy"
+      },
+      {
+        "path": "deploy/candidates/work1-sitemap/sitemap-company-input.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "deploy/candidates/work1-sitemap/sitemap-company-staging-input.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "deploy/candidates/work1-sitemap/sitemap-specialist-input.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "docs/SPECIALIST_GATEWAY_HASHES_2026-10-27.json",
+        "status": "modified",
+        "category": "integrity"
+      },
+      {
+        "path": "docs/review/account-media-upload-guard-candidate.html.txt",
+        "status": "added",
+        "category": "review"
+      },
+      {
+        "path": "docs/review/company-media-register-20261129.md",
+        "status": "added",
+        "category": "review"
+      },
+      {
+        "path": "docs/review/company-media-register-acceptance-20261129.md",
+        "status": "added",
+        "category": "review"
+      },
+      {
+        "path": "docs/review/company-media-register-atomic-20261129.md",
+        "status": "added",
+        "category": "review"
+      },
+      {
+        "path": "docs/review/company-media-register-concurrent-test-20261129.md",
+        "status": "added",
+        "category": "review"
+      },
+      {
+        "path": "docs/review/company-media-register-index-test-20261129.md",
+        "status": "added",
+        "category": "review"
+      },
+      {
+        "path": "docs/review/company-media-register-pg17-evidence-20261129.md",
+        "status": "added",
+        "category": "review"
+      },
+      {
+        "path": "docs/review/company-media-register-static-20261129.md",
+        "status": "added",
+        "category": "review"
+      },
+      {
+        "path": "docs/review/sql/51-company-media-register-review.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "docs/review/sql/51-company-media-register-rollback-review.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "scripts/build-specialist-staging.py",
+        "status": "modified",
+        "category": "builder"
+      },
+      {
+        "path": "scripts/company-integrity.mjs",
+        "status": "modified",
+        "category": "integrity"
+      },
+      {
+        "path": "sql/candidates/staging-cabinet-visibility/01-company-photo-apply.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-cabinet-visibility/02-specialist-activity-apply.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-cabinet-visibility/91-company-photo-rollback.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-cabinet-visibility/92-specialist-activity-rollback.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-cabinet-visibility/README.md",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/00-preflight-after-specialist-activity.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/00-preflight-readonly.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/10-canonical-missing-modules.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/20-publisher-integration.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/30-private-artifact-delivery.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/40-company-delivery-routes.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/41-company-delivery-verification.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/42-company-inactive-shell.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/43-company-activity.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/44-staging-verified-company-url.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/45-company-notification-preferences.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/46-company-activity-authorization-before-lock.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/47-company-delivery-receipt.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/48-company-media-purge.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/49-company-media-purge-cascade.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/50-company-publication-integrity-gate.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/51-company-media-register-guard.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/90-rollback.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/DELIVERY-RECONSTRUCTION.md",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/RUNBOOK.md",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/SHA256SUMS",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/VALIDATION.md",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/baseline-fingerprint-query.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/build-step10-for-staging.py",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/canonical-catalog.json",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/canonical-migration-lineage.json",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/clone-auxiliary-catalog.json",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/delta-manifest.json",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-integration/staging-catalog.json",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-service-edit/01-apply.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-service-edit/90-rollback.sql",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "sql/candidates/staging-company-service-edit/README.md",
+        "status": "added",
+        "category": "SQL-related"
+      },
+      {
+        "path": "staging/specialist/public.html",
+        "status": "modified",
+        "category": "public/edge/deploy"
+      },
+      {
+        "path": "supabase/functions/company-access-invite/index.ts",
+        "status": "added",
+        "category": "public/edge/deploy"
+      },
+      {
+        "path": "supabase/functions/company-public-profile/index.ts",
+        "status": "added",
+        "category": "public/edge/deploy"
+      },
+      {
+        "path": "supabase/functions/company-public-profile/staging-company-public-profile.js",
+        "status": "added",
+        "category": "public/edge/deploy"
+      },
+      {
+        "path": "tests/company-integrity.mjs",
+        "status": "modified",
+        "category": "integrity"
+      }
+    ]
+  },
+  "baseToReviewBranch": {
+    "ahead": 25,
+    "behind": 0,
+    "paths": [
+      {
+        "path": "docs/review/cabinet-v4-generated-integrity.json",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/cabinet-v4-historical-base-check.json",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/cabinet-v4-source-pins.json",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/cabinet-v4.1-diagnostic-integrity.json",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/cabinet-v4.1-review-evidence.json",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/combined-cabinet-release-review-v4.mjs",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/combined-company-integrity-candidate-v3.mjs",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/combined-company-integrity-candidate.mjs",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/company-content-guards-candidate.json",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/company-content-scope-review.md",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/company-content-scope-v4.json",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/company-forms-guard-review-candidate.mjs",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/company-scope-remaining-pages-candidate.json",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/invitation-action-guard-candidate.mjs",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/offline-company-forms-browser-review-6a55e05d.mjs",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/offline-invitation-browser-review-6a55e05d.mjs",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/offline-media-browser-review-6a55e05d.mjs",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/offline-specialist-forms-browser-review-6a55e05d.mjs",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/offline-specialist-media-browser-review-6a55e05d.mjs",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/offline-v4-content-scope-browser-review-v2.mjs",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/offline-v4-specialist-error-code-review.mjs",
+        "status": "added"
+      },
+      {
+        "path": "docs/review/staging-20261130-origin-update.json",
+        "status": "added"
+      },
+      {
+        "path": "scripts/build-specialist-staging.py",
+        "status": "modified"
+      }
+    ],
+    "onlyNonReviewChange": {
+      "path": "scripts/build-specialist-staging.py",
+      "baseBlob": "6b00f6a495c612efe879b64577a6c7b3813b753d",
+      "reviewBlob": "801c85fed8b5f0540320e2f98ce862aeae9de15a",
+      "previouslyTestedBuilderCommit": "aac0252bb0da241b152212af4c1202abd2997410"
+    }
+  },
+  "gates": [
+    "Do not fast-forward or merge PR50 to the V4.1 base/review branch automatically: 60 ancestor commits cover 71 files, including unrelated SQL, public and Edge/deploy work. Local 18-path V4.1 diagnostic is only the delta from 45faea04.",
+    "Keep existing closed staging preview and previous known artifact unchanged until separate GO. For UI acceptance, use only the exact reviewed candidate cabinet artifact with real staging publishable configuration; do not upload offline synthetic SDK/key build as a hosted release.",
+    "Independent Claude semantic review of V4.1 and four manifest pin changes; assess earlier runtime differences on selected release path. ChatGPT2 public render evidence separate; no blind inclusion of its branch.",
+    "After explicit approval, integrate only agreed exact scope in designated branch; compare exact file/tree hashes, run required CI, no automatic migrations or workflow changes; no main merge.",
+    "Only after approval and verified isolation/trusted Auth Admin: staging signed E2E with four disposable identities, cleanup, and approved deployment. No real accounts or production."
+  ],
+  "validation": "GitHub metadata and compare API checked; no runtime/SQL/ACL/workflow/PR changes. No tests rerun. No claim of independent approval."
+}
