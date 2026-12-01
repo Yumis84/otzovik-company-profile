@@ -28,6 +28,8 @@ try{
  const {data,error}=await sb.rpc('get_public_specialist_v1',{p_slug:slug});
  if(error)throw Error('Не удалось загрузить профиль. Обновите страницу.');
  if(!data||data.slug!==slug){status.textContent='Профиль пока недоступен.';}
+ else if(data.is_active===false){status.textContent='Профиль временно деактивирован.';}
+ else if(typeof data.display_name!=='string'||!data.display_name.trim()){status.textContent='Профиль пока недоступен.';}
  else{
  for(const [id,key] of [['name','display_name'],['profession','profession'],['specialization','specialization'],['city','city'],['description','description']])document.getElementById(id).textContent=data[key]??'';document.getElementById('avatar').textContent=(data.display_name||'').slice(0,1);
  const photoTasks=[];
