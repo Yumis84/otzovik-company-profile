@@ -1,0 +1,61 @@
+{
+  "status": "STAGING_INTEGRATION_PATCH_PREPARED_OFFLINE_ONLY_RELEASE_NO_GO",
+  "owner_decision": "a1afe677-e66b-458c-86af-b2e6f02e3fe9",
+  "frozen_public_branch_head": "d099a34a0497aa3bdba6d8d1b9141e63821b49c0",
+  "candidate": {
+    "patch_commit": "dd43ed52292f57c7fc59a65292e30467d69be926",
+    "path": "docs/review/staging-public-projection-integration.patch.txt",
+    "blob": "b7ef27b296a88bf2a5717337c9ad0d57e54ece6b",
+    "sha256": "46c4af3785be43844dff0e61bb03c220b89286a072516712218a7bee806a411b",
+    "target_repo": "Yumis84/otzovik-public-profiles",
+    "target_base": "ba7f396ea24f0d2c561a2f5dfda6670349e5d292",
+    "target_files": [
+      {
+        "path": "scripts/company-publication-staging.py",
+        "base_blob": "1505eb86e02b452771489762710da28e7ec74fb6",
+        "candidate_blob": "a8bdc4706248207ff3f04ac51bddf5445b920f0a",
+        "candidate_sha256": "85e36c3b03c93b0498fbb6b5efcfbb501e1f96d517ee3f5f31b2e5e49fd348db"
+      },
+      {
+        "path": "scripts/company-public-snapshot-projection.py",
+        "candidate_blob": "9f62f9291515521e8f75a4d89e38a105053a77f5",
+        "candidate_sha256": "191a3e71c331875627982c628dd96fee7ffbbae264cb6b161789a130958063e5"
+      }
+    ],
+    "unchanged_renderer_blob": "2a7fcc14e1eda8a841d330927cdf765ebc5eb061",
+    "unchanged_worker_blob": "093d28c6f831ac1cbf08dd557d059cf3a82ce739"
+  },
+  "implementation": "Apply approved projection after media export to copied render payload only. Require projected media count to match original snapshot and exact exported file names. Existing rendered JSON equality now checks projected payload; artifact manifest, digest, upload/readback and registration logic unchanged. Raw claimed snapshot and SQL/receipt contract unchanged. Legacy renderer and local worker remain untouched; local resolve_local expects internal id and is deliberately NOT a consumer of projected staging artifacts.",
+  "tests": [
+    {
+      "device": "Yumis-PC",
+      "pid": 4816,
+      "exit": 1,
+      "passed_before_final_assertion": [
+        "exact patch applies and reverse check passes",
+        "no-media projected render and manifest/register",
+        "exported media projection and artifact digest",
+        "malformed media type fails closed before upload",
+        "unknown media type fails closed before upload",
+        "renderer payload mismatch rejected before upload",
+        "artifact readback mismatch rejected before registration"
+      ],
+      "failed": "Final byte-exact reverse restoration assertion failed; cause not conclusively diagnosed. No shared source altered.",
+      "transport": "Synthetic injected staging transport, live HTTP method overridden to raise; mock media exporter with synthetic bytes, exact pinned renderer and worker manifest/digest; no actual Supabase/Pillow/SQL."
+    },
+    {
+      "device": "Yumis-PC",
+      "pid": 11788,
+      "exit": 0,
+      "result": "Exact apply and reverse restoration PASS in fresh temporary directory with explicit core.autocrlf=false. Original 7209 bytes restored, projection file absent. Original test failure not retroactively called a pass."
+    }
+  ],
+  "limitations": [
+    "Independent review still required, no deployment authorization.",
+    "No real media bytes, real Auth, actual worker lease or database registration, hosted HTTPS or runner isolation tested.",
+    "Existing P2-18 decoder/dependency/egress/dispatch/noindex gates remain; do not activate workflow.",
+    "Permanent specialist route provenance still unresolved.",
+    "Patch is inert .txt, not applied to publisher repository; frozen original branch preserved."
+  ],
+  "next": "Coordinator/Claude review exact patch and base, verify staging-only integration with other publisher fixes; no deployment/merge until separate approval."
+}
