@@ -1,0 +1,90 @@
+// Offline specialist page lifetime fence. Synthetic identities only.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+const inputs=resolve(process.argv[2]||'.');
+const root='C:\\Users\\Yumis\\otzovik-preview-build-45faea04';
+const zip=root+'\\cabinet-combined-v4.2-ACTIVITY-REVIEW-OFFLINE-ONLY.zip';
+const sha=s=>createHash('sha256').update(s).digest('hex');
+const blob=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+assert.equal(sha(readFileSync(zip)),'b368d0bed44ebf4935c7f46104d613a2f42fe2ea626697cf534cbbf9d4bb8e83');
+const assets=JSON.parse(execFileSync('python',['-c','import zipfile,base64,json,sys; z=zipfile.ZipFile(sys.argv[1]); print(json.dumps({n:base64.b64encode(z.read(n)).decode() for n in z.namelist()}))',zip],{maxBuffer:4000000}).toString());
+const patch=readFileSync(resolve(inputs,'cumulative.patch'),'utf8');
+const overlayRaw=readFileSync(resolve(inputs,'overlay-v2.json'),'utf8');
+const dependency=readFileSync(resolve(inputs,'company-session-fence.mjs'),'utf8');
+assert.equal(blob(patch),'164cd0988b74da42b91f7695a654b218aadb59d8');
+assert.equal(blob(overlayRaw),'2bce6b49a152ee03ba46e8a848c18a5de9ad8d2b');
+assert.equal(blob(dependency),'f4758bc7b638d12c214bc835e9b26874cd0aaa15');
+const overlay=JSON.parse(overlayRaw);
+let page=Buffer.from(assets['account-create-specialist.html'],'base64').toString('utf8');
+let before=[],after=[];
+function flush(){if(!before.length)return;const b=before.join('\n'),a=after.join('\n');assert.equal(page.split(b).length-1,1,'patch anchor');page=page.replace(b,a);before=[];after=[];}
+for(const l of patch.split('diff --git a/docs/')[0].split('\n')){if(l.startsWith('@@ ')){flush();continue;}if(l.startsWith('diff ')||l.startsWith('index ')||l.startsWith('--- ')||l.startsWith('+++ ')||l==='')continue;if(l[0]===' '||l[0]==='-')before.push(l.slice(1));if(l[0]===' '||l[0]==='+')after.push(l.slice(1));}flush();
+assert.equal(sha(page),overlay.baseline.offline_sha256);
+
+for(const e of overlay.edits){assert.equal(page.split(e.before).length-1,e.count,e.before);page=page.split(e.before).join(e.after);}
+assert.ok(page.includes('sb_publishable_OFFLINE_REVIEW_SYNTHETIC_NOT_A_REAL_KEY'));
+const previous=page.replace('if(note.isConnected)failLoad','if(fence.current()||fence.anonymous())failLoad');assert.equal(sha(previous),'06f7cf0f74d03a296af968136fe519bf8dba67254ab3661c98d8c4697127a759');
+assets['account-create-specialist.html']=Buffer.from(page).toString('base64');
+assets['company-session-fence.mjs']=Buffer.from(dependency).toString('base64');
+const {chromium}=createRequire(root+'\\source\\package.json')('playwright');
+const origin='https://otzovik-review.invalid';
+const sdk=`
+const A='00000000-0000-4000-8000-000000000001',U='00000000-0000-4000-8000-000000000003',V='00000000-0000-4000-8000-000000000004',R='00000000-0000-4000-8000-000000000005';
+const st=window.__authfixture={user:U,sid:'session-A',calls:[],listeners:[],state:'published',active:true,preview:{display_name:'PRIVATE_A_DRAFT',profession:'Repair',specialization:'Test',city:'Synthetic',description:'PRIVATE_A_DESCRIPTION'}};
+const ok=data=>({data:structuredClone(data),error:null}),err=()=>({data:null,error:{code:'42501',message:'fixture denied'}});
+const session=()=>st.user?{user:{id:st.user},access_token:'synthetic.'+btoa(JSON.stringify({sub:st.user,session_id:st.sid}))+'.unsigned'}:null;
+window.__switchSession=(user,sid,event)=>{st.user=user;st.sid=sid;for(const cb of st.listeners)cb(event||(user?'SIGNED_IN':'SIGNED_OUT'),session());};
+export function createClient(url,key){
+ if(url!=='https://salmcnhexlftrgtiryyo.supabase.co'||key!=='sb_publishable_OFFLINE_REVIEW_SYNTHETIC_NOT_A_REAL_KEY')throw Error('wrong synthetic target');
+ return{auth:{getSession:async()=>{const initial=session();if(window.__authMode==='reject')throw Error('fixture auth startup rejection');if(window.__authMode==='error-result')return err();if(window.__authMode==='hold')await new Promise((resolve,reject)=>window.__releaseAuth=fail=>fail?reject(Error('fixture held rejection')):resolve());return ok({session:initial});},onAuthStateChange:cb=>{st.listeners.push(cb);return{data:{subscription:{unsubscribe(){}}}}}},rpc:async(name,args)=>{
+  const user=st.user;st.calls.push({name,user});
+  if(user!==U)return err();
+  if(name==='get_my_specialists'){
+   if(window.__holdInitial)await new Promise(r=>window.__releaseInitial=r);
+   return ok([{id:A,slug:'synthetic-specialist',profile_status:'draft',...st.preview}]);
+  }
+  if(name==='get_my_specialist_publication_v1')return ok({version:1,state:st.state,is_active:st.active,public_enabled:true,preview:st.preview});
+  if(['get_my_specialist_services','get_my_specialist_media','get_my_specialist_public_options_v1'].includes(name))return ok([]);
+  if(name==='get_my_specialist_settings')return ok({version:1});
+  if(name==='list_my_specialist_channels')return ok({version:1,channels:[]});
+  if(name==='update_my_specialist_draft'){if(window.__holdSave)await new Promise(r=>window.__releaseSave=r);return ok({id:A,profile_status:'draft'});}
+  if(name==='publish_my_specialist_details_v1'){if(window.__holdPublish)await new Promise(r=>window.__releasePublish=r);return ok({published:true,replayed:false,source_version:1,revision_id:R});}
+  if(name==='set_my_specialist_activity_v1'){st.active=args.p_is_active;return ok({specialist_id:A,is_active:st.active});}
+  if(name==='unpublish_my_specialist_v1'){st.state='unpublished';return ok({published:false});}
+  throw Error('unexpected RPC '+name);
+ }};
+}
+`;
+const browser=await chromium.launch({headless:true,args:['--disable-background-networking','--disable-sync','--no-first-run','--proxy-server=http://127.0.0.1:9','--host-resolver-rules=MAP * ~NOTFOUND']});
+const external=[];
+const U='00000000-0000-4000-8000-000000000003',V='00000000-0000-4000-8000-000000000004',id='00000000-0000-4000-8000-000000000001';
+let passed=0;
+async function scenario(mode,run,{old=false}={}){
+ const ctx=await browser.newContext({viewport:{width:390,height:844},offline:true,serviceWorkers:'block',acceptDownloads:false});
+ try{
+  await ctx.addInitScript(mode=>{window.__authMode=mode;},mode);
+  await ctx.route('**/*',async r=>{const url=new URL(r.request().url());if(url.origin!==origin){external.push(url.origin);return r.abort('blockedbyclient')}const n=url.pathname.slice(1);if(n==='staging-sdk.js')return r.fulfill({status:200,contentType:'text/javascript',body:sdk});if(!Object.hasOwn(assets,n))return r.fulfill({status:404,body:'not found'});const mime=n.endsWith('.html')?'text/html; charset=utf-8':n.endsWith('.css')?'text/css; charset=utf-8':/\.(m?js)$/.test(n)?'text/javascript; charset=utf-8':'text/plain';return r.fulfill({status:200,contentType:mime,body:old&&n==='account-create-specialist.html'?previous:Buffer.from(assets[n],'base64')});});
+  const p=await ctx.newPage(),errors=[];p.setDefaultTimeout(5000);p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(origin+'/account-create-specialist.html?id='+id);await run(p);assert.deepEqual(errors,[]);
+  passed++;console.log('PASS '+(old?'BASELINE REPRO ':'')+mode);
+ }finally{await ctx.close();}
+}
+const loaded=async p=>{await p.waitForFunction(()=>document.querySelector('[name=description]')?.value==='PRIVATE_A_DESCRIPTION'&&!document.querySelector('#save').disabled&&!document.querySelector('#publication-unpublish').disabled);};
+const clean=async p=>{await p.waitForFunction(()=>!document.querySelector('#preview'));assert.equal(await p.locator('main').getByText('PRIVATE_A_DRAFT',{exact:false}).count(),0);assert.equal(await p.locator('[name=description]').count(),0);};
+const switchB=p=>p.evaluate(v=>window.__switchSession(v,'session-B'),V);
+const noBCalls=async p=>assert.equal(await p.evaluate(v=>window.__authfixture.calls.filter(x=>x.user===v).length,V),0);
+const startupError=async p=>{await p.waitForFunction(()=>document.querySelector('#save-note')?.textContent.includes('\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0437\u0430\u0433\u0440\u0443\u0437\u0438\u0442\u044c \u043f\u0440\u043e\u0444\u0438\u043b\u044c'),null,{timeout:12000});assert.equal(await p.locator('#save').isDisabled(),true);assert.equal(await p.evaluate(()=>window.__authfixture.calls.length),0);};
+const noRpc=async p=>assert.equal(await p.evaluate(()=>window.__authfixture.calls.length),0);
+try{
+ await scenario('reject',async p=>{await p.waitForTimeout(100);assert.ok((await p.locator('#save-note').textContent()).includes('\u0417\u0430\u0433\u0440\u0443\u0436\u0430\u0435\u043c'));assert.equal(await p.locator('#save').isDisabled(),true);await noRpc(p);},{old:true});
+ await scenario('reject',async p=>{await startupError(p);});
+ await scenario('error-result',async p=>{await startupError(p);});
+ await scenario('hold',async p=>{await p.waitForFunction(()=>typeof window.__releaseAuth==='function');await startupError(p);await p.evaluate(()=>window.__releaseAuth(false));await p.waitForTimeout(100);await startupError(p);});
+ for(const fail of [true,false])await scenario('hold',async p=>{await p.waitForFunction(()=>typeof window.__releaseAuth==='function');await p.evaluate(()=>window.__switchSession(null,null,'SIGNED_OUT'));await clean(p);await p.evaluate(fail=>window.__releaseAuth(fail),fail);await p.waitForTimeout(100);await clean(p);await noRpc(p);});
+ await scenario('normal',async p=>{await loaded(p);await p.evaluate(u=>window.__switchSession(u,'session-A','TOKEN_REFRESHED'),U);await loaded(p);await switchB(p);await clean(p);await noBCalls(p);});
+ assert.deepEqual(external,[]);console.log('TOTAL '+passed+'/7; prior candidate reproduction 1; corrected candidate 6; external 0; candidate SHA256 '+sha(page)+' blob '+blob(page));
+}finally{await browser.close();}
