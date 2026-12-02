@@ -1,0 +1,180 @@
+{
+  "status": "INERT_SECTIONS_REVIEW_CANDIDATE_14_OF_14_PASS_NOT_INTEGRATED",
+  "authorization": [
+    "d23f26ea-3bb6-4ba7-b9ef-29ab717d953a",
+    "d293bb38-b04c-4361-9f71-174e71238240"
+  ],
+  "overlay": {
+    "commit": "637faf25843f5dc11a4b1e89d56b8f3db84b7eb4",
+    "blob": "e49b5476e69dfd5540e33af43dd3ae93d3fb5082",
+    "sha256": "d10c19ac811857f5a495731c4651be3ba795cb853b1a97699c7916e225fe28e9",
+    "anchors": [
+      {
+        "path": "account-specialist-api.js",
+        "edits": 7
+      },
+      {
+        "path": "account-specialist-services.js",
+        "edits": 13
+      },
+      {
+        "path": "account-specialist-media.js",
+        "edits": 18
+      },
+      {
+        "path": "account-specialist-upload.js",
+        "edits": 5
+      },
+      {
+        "path": "account-specialist-contacts.js",
+        "edits": 16
+      },
+      {
+        "path": "account-specialist-channels.js",
+        "edits": 11
+      }
+    ]
+  },
+  "base_archive_sha256": "b368d0bed44ebf4935c7f46104d613a2f42fe2ea626697cf534cbbf9d4bb8e83",
+  "canonical_dependency": {
+    "blob": "f4758bc7b638d12c214bc835e9b26874cd0aaa15",
+    "sha256": "5170da5d2c501a0c6753256c09eedff6f0927ec6da39f5a4654ad50c71830ab1"
+  },
+  "pins": [
+    {
+      "path": "account-specialist-api.js",
+      "base_blob": "fd06dbd36a39a6f36385fb78acff78d4c9e3cac3",
+      "base_sha256": "296d8dae2f4100de93ec7ceb8dd3817df32bc6e0fe33577792b03f390177907a",
+      "raw_blob": "fc8edb6585fec0e4e87233d532fa5a56270342b7",
+      "raw_sha256": "8785fa116c7edc4dbff32e66cb371521d82b96cc81ad115b969872434f1cf094",
+      "offline_blob": "3a5188b963c1bb3377bc85565f2ccc048da9ca2c",
+      "offline_sha256": "daa24512ed22a742d47c5193c95ca3137b48b8d2fb8b47822c2fc0b59004d1ec"
+    },
+    {
+      "path": "account-specialist-services.js",
+      "base_blob": "480a4eae9dd5db2f6c13828ae29604388a3f6867",
+      "base_sha256": "f34a377f9872304262e7b2939191a7d843f28609bf1259d1578246fd4083adb2",
+      "raw_blob": "f56e5bc79451a39ffb3b4b965048db3a8e782cf1",
+      "raw_sha256": "b1d4624e8e5c23faefddc804bbee926b4690893aa72d0696e52815f66250bda5",
+      "offline_blob": "f56e5bc79451a39ffb3b4b965048db3a8e782cf1",
+      "offline_sha256": "b1d4624e8e5c23faefddc804bbee926b4690893aa72d0696e52815f66250bda5"
+    },
+    {
+      "path": "account-specialist-media.js",
+      "base_blob": "a401cf4d802c013ee4744552649d50cad24a3b34",
+      "base_sha256": "b9784267b90e3fed6597f3c165ca4d9d4d4cd84fc1e3c7d37424cf686d402f20",
+      "raw_blob": "1a946efb11897f8a3d4756064535523833dff633",
+      "raw_sha256": "5c70a392fa146ad5a366c2ac3d952f7196a514daebe2d8c342f52443cb699339",
+      "offline_blob": "1a946efb11897f8a3d4756064535523833dff633",
+      "offline_sha256": "5c70a392fa146ad5a366c2ac3d952f7196a514daebe2d8c342f52443cb699339"
+    },
+    {
+      "path": "account-specialist-upload.js",
+      "base_blob": "f24c5a10f410745acc1d12c5af4639ef50fc52ed",
+      "base_sha256": "0b972b7e2805276a87490b1d94d5c32cd20a4ee4700e7170b7056d165bf6b602",
+      "raw_blob": "e603208a296c99d0e16f28e4bc99297fddfc1ad2",
+      "raw_sha256": "0f71442bad29736ed4b93de69bfe2f9b4fa3bf5795bdfa0e18a275c365b841ef",
+      "offline_blob": "e603208a296c99d0e16f28e4bc99297fddfc1ad2",
+      "offline_sha256": "0f71442bad29736ed4b93de69bfe2f9b4fa3bf5795bdfa0e18a275c365b841ef"
+    },
+    {
+      "path": "account-specialist-contacts.js",
+      "base_blob": "0440aceb411adbeb35431a0b3c0cb1bc4efb47c6",
+      "base_sha256": "34c06dbada2722005f4ae2ab27958d4e3372f41a956396363235138d5ba79b66",
+      "raw_blob": "38efbfb43f77176cab89e05f166bcf00814c0448",
+      "raw_sha256": "5397e8f81b4bef14b69ef92046d885d8fce7000ab2fbb70d110b6259d6c70576",
+      "offline_blob": "38efbfb43f77176cab89e05f166bcf00814c0448",
+      "offline_sha256": "5397e8f81b4bef14b69ef92046d885d8fce7000ab2fbb70d110b6259d6c70576"
+    },
+    {
+      "path": "account-specialist-channels.js",
+      "base_blob": "ce866201006368fd87964a4d0b1991fed5b76060",
+      "base_sha256": "377f5647a5d730a3ea7437df9ece466e5c455f2b1aed7f983f248e79f09cf64b",
+      "raw_blob": "fabe62915aeeb077dea3d848fb5ada7161aefd55",
+      "raw_sha256": "8861ae405931059370c4e3d1cdff6a269365ac3983839f0f3da4cf3149da84f2",
+      "offline_blob": "fabe62915aeeb077dea3d848fb5ada7161aefd55",
+      "offline_sha256": "8861ae405931059370c4e3d1cdff6a269365ac3983839f0f3da4cf3149da84f2"
+    }
+  ],
+  "test": {
+    "commit": "31bf08538730c9a6974274d236070c40b9be9027",
+    "blob": "fd9e56a465159d9610a2526fed57cd5f3a39fb55",
+    "sha256": "972965071feae3fe748914f0a00e3de6aa4ed80199005fb5622b8ba7c8fd3a9c",
+    "device": "Yumis-PC",
+    "pid": 8664,
+    "exit": 0,
+    "passed": 14,
+    "external_requests": 0,
+    "scenarios": [
+      "services loaded A -> B",
+      "services delayed list",
+      "media loaded A -> B; object URL revoked",
+      "media delayed list",
+      "contacts loaded A -> B",
+      "contacts delayed settings",
+      "services delayed save",
+      "contacts delayed settings save",
+      "media delayed FileReader",
+      "media delayed download; no late URL",
+      "media delayed upload acknowledgement; one original invoke",
+      "media delayed delete acknowledgement; one original invoke",
+      "services same-session refresh and normal save dispatch",
+      "contacts simulated pagehide"
+    ],
+    "raw_check": {
+      "pid": 2280,
+      "exit": 0,
+      "checks": "Six exact base blobs, raw candidate byte digests, Node syntax, reverse to original bytes; createClient initializer unchanged. Upload uses V4.2 archive bytes, not old base."
+    }
+  },
+  "manifest_proposal": {
+    "status": "STRUCTURAL_DELTA_ONLY_NO_PIN_WRITES",
+    "target": "COORD prior proposed combined 66-entry manifest SHA256 36f91528d47b999eb771fc8bd93c0b462e0fdb9388ca6a477faccaa2cc2b61ef (event b6f21bde/db4cdafc; reported by COORD, full manifest not read here)",
+    "entries": [
+      {
+        "file": "account-specialist-api.js",
+        "operation": "add_new_pin_if_absent",
+        "expected_source_sha256": "296d8dae2f4100de93ec7ceb8dd3817df32bc6e0fe33577792b03f390177907a",
+        "sha256": "8785fa116c7edc4dbff32e66cb371521d82b96cc81ad115b969872434f1cf094"
+      },
+      {
+        "file": "account-specialist-services.js",
+        "operation": "add_new_pin_if_absent",
+        "expected_source_sha256": "f34a377f9872304262e7b2939191a7d843f28609bf1259d1578246fd4083adb2",
+        "sha256": "b1d4624e8e5c23faefddc804bbee926b4690893aa72d0696e52815f66250bda5"
+      },
+      {
+        "file": "account-specialist-media.js",
+        "operation": "replace_existing_pin",
+        "expected_source_sha256": "b9784267b90e3fed6597f3c165ca4d9d4d4cd84fc1e3c7d37424cf686d402f20",
+        "sha256": "5c70a392fa146ad5a366c2ac3d952f7196a514daebe2d8c342f52443cb699339"
+      },
+      {
+        "file": "account-specialist-upload.js",
+        "operation": "replace_existing_pin",
+        "expected_source_sha256": "0b972b7e2805276a87490b1d94d5c32cd20a4ee4700e7170b7056d165bf6b602",
+        "sha256": "0f71442bad29736ed4b93de69bfe2f9b4fa3bf5795bdfa0e18a275c365b841ef"
+      },
+      {
+        "file": "account-specialist-contacts.js",
+        "operation": "add_new_pin_if_absent",
+        "expected_source_sha256": "34c06dbada2722005f4ae2ab27958d4e3372f41a956396363235138d5ba79b66",
+        "sha256": "5397e8f81b4bef14b69ef92046d885d8fce7000ab2fbb70d110b6259d6c70576"
+      },
+      {
+        "file": "account-specialist-channels.js",
+        "operation": "add_new_pin_if_absent",
+        "expected_source_sha256": "377f5647a5d730a3ea7437df9ece466e5c455f2b1aed7f983f248e79f09cf64b",
+        "sha256": "8861ae405931059370c4e3d1cdff6a269365ac3983839f0f3da4cf3149da84f2"
+      }
+    ],
+    "expected_count": 70,
+    "note": "2 existing media/upload pins updated from exact V4.2 bytes; 4 additional API/services/contacts/channels entries proposed to cover all changed modules. Validate against exact combined manifest before application; reject drift/duplicates; preserve companySource and unrelated metadata. 66-entry proof not valid for this future proposal."
+  },
+  "limits": [
+    "Existing exact canonical fence only; no protected source or manifest edits, no runtime branch, no CI/hosted/SQL/Storage/production access.",
+    "Synthetic intercepted Auth/RPC/gateway only; no server authorization or already-dispatched write cancellation proven. The test confirms no further B dispatch and UI cleanup, not real hosted session behavior.",
+    "Same-session refresh positive test confirms normal service save dispatch, not full production mutation acknowledgement; full hosted and independent review remain required.",
+    "First overlay authoring attempt stopped at ambiguous channel catch anchor before commit; corrected exact anchor, final tests passed. No change to frozen V2 or packaging candidate."
+  ]
+}
