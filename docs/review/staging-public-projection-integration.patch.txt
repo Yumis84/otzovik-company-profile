@@ -1,0 +1,118 @@
+diff --git a/scripts/company-public-snapshot-projection.py b/scripts/company-public-snapshot-projection.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/company-public-snapshot-projection.py
+@@ -0,0 +1,98 @@
++# REVIEW ONLY. Not wired to renderer, publisher or workflow.
++# Proposed projection of the staging post-export company snapshot.
++# Policy: owner approval required for changes to public profile.json fields.
++import re
++import math
++import unicodedata
++from urllib.parse import urlsplit
++
++SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,62}")
++MEDIA = re.compile(r"media/[A-Za-z0-9_-]+\.(?:png|jpg|jpeg|webp)")
++MEDIA_TYPES = {"logo", "cover", "interior", "exterior", "products", "team", "gallery"}
++TOP = ("name", "description", "legal_name", "phone", "city", "profile_status", "updated_at")
++LOCATION = ("name", "relationship_type", "address", "city", "phone", "verified_at")
++SERVICE = ("name", "category", "description", "verified_at")
++SOURCE = ("name", "checked_at")
++REVIEW = ("author", "published_at", "collected_at", "body", "excerpt", "language")
++QA = ("question", "answer", "language", "answered_at", "published_at", "updated_at", "category", "program_label")
++NUMBERS = ("rating", "rating_scale", "rating_count", "review_count")
++
++def valid_text(value):
++    return isinstance(value, str) and not any(unicodedata.category(c) == 'Cs' for c in value)
++
++def fields(obj, names):
++    return {k: obj[k] for k in names if valid_text(obj.get(k))}
++
++def numbers(obj, names):
++    return {k: obj[k] for k in names if ((type(obj.get(k)) is int and abs(obj[k]) <= 2**53-1) or (type(obj.get(k)) is float and math.isfinite(obj[k]) and abs(obj[k]) <= 2**53-1))}
++
++def safe_url(value, *, http=False):
++    if not isinstance(value, str) or not value or any(c.isspace() or unicodedata.category(c).startswith('C') for c in value) or "\\" in value:
++        return None
++    try:
++        u = urlsplit(value)
++        if u.scheme not in (("http", "https") if http else ("https",)) or not u.hostname or u.username is not None or u.password is not None:
++            return None
++        _ = u.port
++        return value
++    except ValueError:
++        return None
++
++def urls(out, obj, names, *, http=False):
++    for k in names:
++        v = safe_url(obj.get(k), http=http)
++        if v is not None:
++            out[k] = v
++
++def entries(obj, key):
++    value = obj.get(key)
++    return [x for x in value if isinstance(x, dict)] if isinstance(value, list) else []
++
++def project_public_snapshot(data, expected_slug):
++    if not isinstance(data, dict) or not isinstance(expected_slug, str) or not SLUG.fullmatch(expected_slug) or data.get("slug") != expected_slug:
++        raise ValueError("profile slug mismatch")
++    if not valid_text(data.get("name")) or not data["name"].strip():
++        raise ValueError("profile name missing")
++    out = {"slug": expected_slug, **fields(data, TOP)}
++    urls(out, data, ("website",), http=True)
++    out["locations"] = []
++    for x in entries(data, "locations"):
++        row = fields(x, LOCATION)
++        urls(row, x, ("official_url", "source_url"))
++        hours = x.get("hours")
++        if valid_text(hours):
++            row["hours"] = hours
++        elif isinstance(hours, dict):
++            row["hours"] = fields(hours, ("text", "label"))
++        out["locations"].append(row)
++    out["services"] = []
++    for x in entries(data, "services"):
++        row = fields(x, SERVICE)
++        urls(row, x, ("official_url", "source_url"))
++        out["services"].append(row)
++    out["media"] = []
++    for x in entries(data, "media"):
++        # Exporter provides url; object_name and public_url are never public.
++        v = x.get("url")
++        if not isinstance(v, str) or not MEDIA.fullmatch(v) or not isinstance(x.get("type"), str) or x.get("type") not in MEDIA_TYPES:
++            continue
++        row = fields(x, ("type", "alt", "caption", "updated_at"))
++        row.update(numbers(x, ("sort_order",)))
++        row["url"] = v
++        out["media"].append(row)
++    out["sources"] = []
++    for x in entries(data, "sources"):
++        row = {**fields(x, SOURCE), **numbers(x, NUMBERS)}
++        urls(row, x, ("url",))
++        out["sources"].append(row)
++    out["reviews"] = []
++    for x in entries(data, "reviews"):
++        row = {**fields(x, REVIEW), **numbers(x, ("rating", "rating_scale"))}
++        urls(row, x, ("source_url",))
++        if isinstance(x.get("company_response"), dict):
++            row["company_response"] = fields(x["company_response"], ("statement", "published_at"))
++        out["reviews"].append(row)
++    out["questions_answers"] = [fields(x, QA) for x in entries(data, "questions_answers") if valid_text(x.get("question")) and x["question"] and valid_text(x.get("answer")) and x["answer"]]
++    native = data.get("native_rating")
++    out["native_rating"] = numbers(native, ("rating", "rating_scale", "review_count")) if isinstance(native, dict) else {}
++    return out
+diff --git a/scripts/company-publication-staging.py b/scripts/company-publication-staging.py
+--- a/scripts/company-publication-staging.py
++++ b/scripts/company-publication-staging.py
+@@ -51,6 +51,11 @@
+      heartbeat();status,body=self.request(ORIGIN+'/storage/v1/object/authenticated/company-media/'+urllib.parse.quote(obj,safe='/'))
+      if status!=200:raise ValueError('source image unavailable')
+      return body
+     if payload['media']:self.media.export_media(payload,root/'media',fetch=fetch_image)
++    # Project only the post-export render payload; keep the claimed snapshot untouched.
++    payload=load_module('company-public-snapshot-projection.py').project_public_snapshot(payload,job['slug'])
++    expected_media=[m['url'] for m in payload['media']]
++    exported_media=sorted('media/'+p.name for p in (root/'media').iterdir()) if (root/'media').exists() else []
++    if len(expected_media)!=len(snapshot['media']) or sorted(expected_media)!=exported_media:raise ValueError('public media projection mismatch')
+     src=root/'input.json';src.write_text(json.dumps(payload,ensure_ascii=False),encoding='utf-8')
+     heartbeat();subprocess.run([sys.executable,str(renderer or pathlib.Path(__file__).with_name('render-profile.py')),'--slug',payload['slug'],'--data',str(src),'--output',str(root/'render')],check=True,capture_output=True,env={k:v for k,v in os.environ.items() if k!='OTZOVIK_STAGING_SERVICE_KEY'})
