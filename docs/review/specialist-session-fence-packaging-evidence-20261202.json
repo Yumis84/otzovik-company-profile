@@ -1,0 +1,54 @@
+{
+  "status": "DEPENDENCY_PACKAGING_BLOCKER_CONFIRMED_PROSPECTIVE_FIX_TESTED_NOT_APPLIED",
+  "related": "session fence V2 HANDOFF436f99a7; coordinator161a pending review; dependency packaging/integrity outstanding",
+  "sources": {
+    "staging_builder": {
+      "ref": "aac0252",
+      "path": "scripts/build-specialist-staging.py",
+      "blob": "801c85fed8b5f0540320e2f98ce862aeae9de15a"
+    },
+    "pages_builder": {
+      "ref": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+      "path": "scripts/build-pages.mjs",
+      "blob": "ae33c76086bf05fab4fcfd8d15a81073b18703f7"
+    },
+    "dependency": {
+      "ref": "52952997bb4188e0b6bc7b157cb19a41ee6ad97b",
+      "path": "company-session-fence.mjs",
+      "blob": "f4758bc7b638d12c214bc835e9b26874cd0aaa15",
+      "sha256": "5170da5d2c501a0c6753256c09eedff6f0927ec6da39f5a4654ad50c71830ab1"
+    },
+    "gateway_integrity": {
+      "ref": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+      "blob": "f30d10349d3ced4cadfa796ac657fbb713e79f4d",
+      "note": "checks entries from gateway manifest; existing exact base manifest lacks company-session-fence.mjs; protected repin needs approval"
+    }
+  },
+  "findings": [
+    "Pinned staging builder enumerates account-* with .html/.js/.css only; dependency omitted and absent from archive SHA256SUMS.",
+    "Pinned Pages builder strips inline scripts during static dependency validation; missing import still builds successfully.",
+    "Explicit Pages manifest entry company-session-fence.mjs is rejected by path allowlist."
+  ],
+  "test": {
+    "commit": "3a113dc23faeecf0631166f02c093726b4b2e0ad",
+    "blob": "190dac4707ada03b67ebb4f78bfc93608120a222",
+    "sha256": "268be6d9b9ebf05764be601fe283a0575cf760e1d3c60cf4ce3c25a5c26e55b6",
+    "device": "Yumis-PC",
+    "pid": 9660,
+    "exit": 0,
+    "passed": 5,
+    "reproductions": 3,
+    "prospective_checks": 2,
+    "scope": "Exact builders executed against synthetic minimal source; SDK bundling replaced by fake stub, no real npm/install/network/auth/config; temporary files cleaned."
+  },
+  "proposal": [
+    "Retain one canonical company-session-fence.mjs file byte-exact from accepted source; do not duplicate or rename logic.",
+    "Staging builder explicitly includes only this named regular non-symlink module before SHA256SUMS; preserve other archive bytes. Prospective test passed.",
+    "Pages builder allows only exact name company-session-fence.mjs, not arbitrary .mjs; add exact entry to pages-files.json. Prospective test passed, unrelated .mjs rejected.",
+    "Require exact dependency and hash in approved gateway manifest plus check for editor import closure; no protected repin until approval. Generic inline import validation is not covered by the prospective allowlist check."
+  ],
+  "limits": [
+    "No actual staging artifact or real SDK generated; no full-tree build, browser delivery, real Auth, hosted MIME verification, independent audit or release GO.",
+    "Proposals only in test; protected builder, manifests and source remain unchanged. Need explicit integration authority and coordination before applying."
+  ]
+}
