@@ -1,0 +1,82 @@
+// Read-only synthetic browser reproduction; exact existing offline archive.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+const root='C:\\Users\\Yumis\\otzovik-preview-build-45faea04';
+const zip=root+'\\cabinet-combined-v4.2-ACTIVITY-REVIEW-OFFLINE-ONLY.zip';
+const sha=s=>createHash('sha256').update(s).digest('hex');
+const blob=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+assert.equal(sha(readFileSync(zip)),'b368d0bed44ebf4935c7f46104d613a2f42fe2ea626697cf534cbbf9d4bb8e83');
+const assets=JSON.parse(execFileSync('python',['-c','import zipfile,base64,json,sys; z=zipfile.ZipFile(sys.argv[1]); print(json.dumps({n:base64.b64encode(z.read(n)).decode() for n in z.namelist()}))',zip],{maxBuffer:4000000}).toString());
+for(const [name,expected] of Object.entries({'account-specialist-services.js':'480a4eae9dd5db2f6c13828ae29604388a3f6867','account-specialist-media.js':'a401cf4d802c013ee4744552649d50cad24a3b34','account-specialist-contacts.js':'0440aceb411adbeb35431a0b3c0cb1bc4efb47c6','account-specialist-channels.js':'ce866201006368fd87964a4d0b1991fed5b76060'})){assert.equal(blob(Buffer.from(assets[name],'base64').toString('utf8')),expected,name);}
+const api=Buffer.from(assets['account-specialist-api.js'],'base64').toString('utf8');
+assert.ok(api.includes('sb_publishable_OFFLINE_REVIEW_SYNTHETIC_NOT_A_REAL_KEY'));
+assert.ok(!api.includes('rzhlcszqtuhkhfibygnk'));
+console.log('PIN exact offline archive and four unchanged section modules, api SHA256 '+sha(api));
+const {chromium}=createRequire(root+'\\source\\package.json')('playwright');
+const origin='https://otzovik-review.invalid';
+const sdk=`
+const A='00000000-0000-4000-8000-000000000001',U='00000000-0000-4000-8000-000000000003',V='00000000-0000-4000-8000-000000000004',R='00000000-0000-4000-8000-000000000005';
+const st=window.__fixture={user:U,calls:[],listeners:[],released:false};
+const ok=data=>({data:structuredClone(data),error:null}),err=()=>({data:null,error:{code:'42501',message:'fixture denied'}});
+const session=()=>st.user?{user:{id:st.user},access_token:'synthetic.'+btoa(JSON.stringify({sub:st.user,session_id:st.user===U?'fixture-A':'fixture-B'}))+'.unsigned'}:null;
+window.__switch=(user,event)=>{st.user=user;for(const cb of st.listeners)cb(event,session());};
+export function createClient(url,key){
+ if(url!=='https://salmcnhexlftrgtiryyo.supabase.co'||key!=='sb_publishable_OFFLINE_REVIEW_SYNTHETIC_NOT_A_REAL_KEY')throw Error('wrong synthetic target');
+ return{auth:{getSession:async()=>ok({session:session()}),onAuthStateChange:cb=>{st.listeners.push(cb);return{data:{subscription:{unsubscribe(){}}}}}},storage:{from:()=>({
+ download:async name=>{st.calls.push({name:'fixture_download',user:st.user});if(st.user!==U)return err();return{data:new Blob([new Uint8Array([137,80,78,71])],{type:'image/png'}),error:null};},
+ list:async()=>{st.calls.push({name:'fixture_list',user:st.user});return st.user===U?ok([]):err();}
+ })},rpc:async(name,args)=>{
+  const user=st.user;st.calls.push({name,user});
+  if(user!==U)return err();
+  if(name===window.__holdRpc)await new Promise(r=>window.__releaseRead=()=>{st.released=true;r();});
+  if(name==='get_my_specialists')return ok([{id:A,slug:'synthetic-specialist',profile_status:'draft',display_name:'PRIVATE_A_NAME'}]);
+  if(name==='get_my_specialist_services')return ok([{id:R,name:'PRIVATE_A_SERVICE',description:'PRIVATE_A_SERVICE_DESCRIPTION',price_from:100,currency:'RUB',version:1,is_active:true}]);
+  if(name==='get_my_specialist_media')return ok([{id:R,kind:'portfolio',caption:'PRIVATE_A_PHOTO',object_name:A+'/portfolio/fixture.png'}]);
+  if(name==='get_my_specialist_upload_capability')return ok({protocol:1,enabled:false,deletions_enabled:false});
+  if(name==='get_my_specialist_settings')return ok({version:1,phone:'+79990000000',email:'private-a@example.invalid',website:'',service_area:'PRIVATE_A_AREA',qualifications:'PRIVATE_A_QUALIFICATIONS',work_formats:['online']});
+  if(name==='list_my_specialist_channels')return ok({version:1,channels:[]});
+  throw Error('unexpected fixture RPC '+name);
+ }};
+}
+`;
+const browser=await chromium.launch({headless:true,args:['--disable-background-networking','--disable-sync','--no-first-run','--proxy-server=http://127.0.0.1:9','--host-resolver-rules=MAP * ~NOTFOUND']});
+const external=[];
+const V='00000000-0000-4000-8000-000000000004',id='00000000-0000-4000-8000-000000000001';
+let passed=0;
+async function scenario(section,hold,run){
+ const ctx=await browser.newContext({viewport:{width:390,height:844},offline:true,serviceWorkers:'block',acceptDownloads:false});
+ try{
+  await ctx.addInitScript(hold=>{window.__holdRpc=hold},hold);
+  await ctx.route('**/*',async r=>{const url=new URL(r.request().url());if(url.origin!==origin){external.push(url.origin);return r.abort('blockedbyclient')}const n=url.pathname.slice(1);if(n==='staging-sdk.js')return r.fulfill({status:200,contentType:'text/javascript',body:sdk});if(!Object.hasOwn(assets,n))return r.fulfill({status:404,body:'not found'});const mime=n.endsWith('.html')?'text/html; charset=utf-8':n.endsWith('.css')?'text/css; charset=utf-8':/\.(m?js)$/.test(n)?'text/javascript; charset=utf-8':'text/plain';return r.fulfill({status:200,contentType:mime,body:Buffer.from(assets[n],'base64')});});
+  const p=await ctx.newPage(),errors=[];p.setDefaultTimeout(5000);p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(origin+'/account-specialist-'+section+'.html?id='+id);await run(p);assert.deepEqual(errors,[]);
+  passed++;console.log('REPRO '+section+' '+(hold?'late '+hold:'loaded A -> B'));
+ }finally{await ctx.close();}
+}
+const seen=async(p,section)=>{
+ if(section==='contacts'){await p.waitForFunction(()=>document.querySelector('#email')?.value==='private-a@example.invalid');assert.equal(await p.locator('#email').inputValue(),'private-a@example.invalid');}
+ else {const token=section==='services'?'PRIVATE_A_SERVICE':'PRIVATE_A_PHOTO';await p.waitForFunction(t=>document.querySelector('#items')?.textContent.includes(t),token);}
+};
+const switchB=async p=>{await p.evaluate(v=>{window.__switch(null,'SIGNED_OUT');window.__switch(v,'SIGNED_IN');},V);};
+try{
+ for(const section of ['services','media','contacts']){
+  await scenario(section,'',async p=>{
+   await seen(p,section);
+   await p.waitForFunction(()=>!document.querySelector('#status').textContent.includes('\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430'));
+   await switchB(p);await seen(p,section);
+   assert.equal(await p.locator('#profile-name').textContent(),'PRIVATE_A_NAME');
+   assert.equal(await p.evaluate(()=>window.__fixture.listeners.length),0);
+   if(section!=='media')assert.equal(await p.locator('#save').isEnabled(),true);
+  });
+  const held={services:'get_my_specialist_services',media:'get_my_specialist_media',contacts:'get_my_specialist_settings'}[section];
+  await scenario(section,held,async p=>{
+   await p.waitForFunction(()=>typeof window.__releaseRead==='function');
+   await switchB(p);await p.evaluate(()=>window.__releaseRead());await seen(p,section);
+   assert.equal(await p.evaluate(()=>window.__fixture.user),V);
+  });
+ }
+ assert.deepEqual(external,[]);console.log('TOTAL '+passed+'/6 conditional client reproductions; no real user/Auth/Storage or mutations; external 0');
+}finally{await browser.close();}
