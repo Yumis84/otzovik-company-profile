@@ -78,7 +78,7 @@ const switchB=p=>p.evaluate(v=>window.__switchSession(v,'session-B'),V);
 const noBCalls=async p=>assert.equal(await p.evaluate(v=>window.__authfixture.calls.filter(x=>x.user===v).length,V),0);
 try{
  await scenario('loaded',async p=>{await loaded(p);await switchB(p);assert.equal(await p.locator('[name=description]').inputValue(),'PRIVATE_A_DESCRIPTION');assert.equal(await p.locator('#save').isEnabled(),true);},{old:true});
- await scenario('pending',async p=>{await p.waitForFunction(()=>typeof window.__releaseInitial==='function');await switchB(p);await p.evaluate(()=>window.__releaseInitial());await loaded(p);},{old:true});
+ await scenario('pending',async p=>{await p.waitForFunction(()=>typeof window.__releaseInitial==='function');await switchB(p);await p.evaluate(()=>window.__releaseInitial());await p.waitForFunction(()=>document.querySelector('[name=description]')?.value==='PRIVATE_A_DESCRIPTION'&&!document.querySelector('#save').disabled);},{old:true});
  await scenario('loaded',async p=>{await loaded(p);await switchB(p);await clean(p);await noBCalls(p);});
  await scenario('pending',async p=>{await p.waitForFunction(()=>typeof window.__releaseInitial==='function');await switchB(p);await clean(p);await p.evaluate(()=>window.__releaseInitial());await p.waitForTimeout(100);await clean(p);await noBCalls(p);});
  await scenario('refresh',async p=>{await loaded(p);await p.evaluate(u=>window.__switchSession(u,'session-A','TOKEN_REFRESHED'),U);await loaded(p);await p.locator('#save').click();await p.waitForFunction(()=>window.__authfixture.calls.some(x=>x.name==='update_my_specialist_draft'));await loaded(p);});
