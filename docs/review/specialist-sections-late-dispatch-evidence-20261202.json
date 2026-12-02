@@ -1,0 +1,54 @@
+{
+  "status": "CONDITIONAL_POST_SWITCH_DISPATCH_REPRODUCED_REVIEW_ONLY",
+  "related": [
+    "a9044215-4d07-42d1-b348-5021e956aa89",
+    "da44971d-011b-4c18-a438-6e3296306f6c"
+  ],
+  "scope": "Follow-up to six stale-DOM reproductions; no live data or mutations, no runtime candidate or protected edits.",
+  "archive_sha256": "b368d0bed44ebf4935c7f46104d613a2f42fe2ea626697cf534cbbf9d4bb8e83",
+  "exact_upload": {
+    "archive_blob": "f24c5a10f410745acc1d12c5af4639ef50fc52ed",
+    "sha256": "0b972b7e2805276a87490b1d94d5c32cd20a4ee4700e7170b7056d165bf6b602",
+    "base_blob": "6b404697eedefee8b864afeba105ad8821e3d893",
+    "difference": "V4.2 gateway error preserves detail.code; must not regress. Use exact cumulative upload helper, not original base."
+  },
+  "test": {
+    "commit": "b90c3034b131e4c13a5d11a40caa9015b1f9e69b",
+    "path": "docs/review/specialist-sections-late-dispatch-diagnostic-20261202.mjs.txt",
+    "blob": "c8e09aea1e8754e3451377aff27c29fe74822444",
+    "sha256": "482d5ca08e05b65e70dc422afd73925834fe41a9e5df571e299bf093bfe4e95a",
+    "device": "Yumis-PC",
+    "pid": 13620,
+    "exit": 0,
+    "conditional_reproductions": 3,
+    "external_requests": 0,
+    "scenarios": [
+      "A's synthetic service save pending; switch to B; old continuation dispatches get_my_specialist_services as B",
+      "A's synthetic settings save pending; switch to B; old continuation dispatches save_my_specialist_channels as B",
+      "A's synthetic image optimized then FileReader held; switch to B; old continuation dispatches gateway upload as B"
+    ],
+    "fixture": "All RPCs, auth events, storage and function invocation intercepted locally; generated 2x2 synthetic PNG; B operations refused by stub; actual requests to service endpoints zero."
+  },
+  "consumer_scan": {
+    "pid": 24840,
+    "exit": 0,
+    "consumers": [
+      "account-specialist-channels.js",
+      "account-specialist-contacts.js",
+      "account-specialist-media.js",
+      "account-specialist-services.js",
+      "account-specialist-upload.js"
+    ],
+    "note": "Scan of exact offline archive for direct imports of shared API/upload module; does not establish consumers outside archive."
+  },
+  "implementation_proposal": {
+    "status": "DESIGN_ONLY_AWAIT_COORDINATION",
+    "shared": "One existing canonical createPageSessionFence per document; attach before startup read, require current before/after each async operation, irreversible invalidation and neutral main replacement; no new parallel identity implementation.",
+    "api": "Guard shared context and RPC dispatch/settlement. Distinguish anonymous startup redirect, invalidation and connected-page startup failure. After invalidation no new RPC or DOM updates. Do not remove server authorization.",
+    "services": "Guard mutation/readback and lock/refresh callbacks; preserve stale and busy behavior, draft UUID and version semantics.",
+    "contacts": "Guard both settings and channel save, reconciliation and readback steps; preserve partial-save messaging and uncertainty locks when current. Stop remaining steps on invalidation.",
+    "media": "Guard capability, storage download/list, gateway reconcile/recover/upload/delete dispatch and settlement. Guard after image optimization and FileReader before gateway dispatch. Revoke existing object URLs on invalidation/pagehide and never create late URLs; clear pending image references and private form/display. Preserve V4.2 detail.code, request ID, reservation release semantics and permanent-delete rules.",
+    "test_gate": "Reproduce original six stale DOM plus three late dispatch failures against exact base; candidate must reject post-switch dispatch, late DOM and URL creation, retain same-session refresh and normal actions, startup errors, repeated/uncertain operations, pagehide. Synthetic fixture first; hosted auth and server-side authorization independent.",
+    "limitations": "Client guards cannot cancel writes already sent; do not infer server authorization bypass from these fixtures. No integration/repin/CI/deploy/live Auth/SQL/production approval."
+  }
+}
