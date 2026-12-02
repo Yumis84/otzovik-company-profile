@@ -1,0 +1,57 @@
+{
+  "status": "OFFLINE_STARTUP_REGRESSION_PASS_NOT_INTEGRATED",
+  "request": "33ac341b-ce0c-49c9-b03c-bbc6bdc8bfe0",
+  "change": "One startup catch condition: fence.current() || fence.anonymous() -> note.isConnected. Report initialization failure if the original editor is still connected; never write into or revive an invalidated editor.",
+  "overlay": {
+    "commit": "407a276b02e0b035ad4a5f3233fa9a7e1366bcd4",
+    "blob": "2bce6b49a152ee03ba46e8a848c18a5de9ad8d2b",
+    "sha256": "8756400f2bc4c1be79d53b7eb9c6555aaf44ea39cfc70bba39ae0f742215d866",
+    "supersedes": "3f4096f1ce74cffc0174c94af05f5ef696b8aa25",
+    "anchors": 25
+  },
+  "candidate": {
+    "raw_blob": "e8b72fa1c81093bd33b7dda3949c7e5bd245a1a2",
+    "raw_sha256": "b3aa5d811c7e877bc1349314ac54db5f0a925ace15d855672783761b4ea29249",
+    "raw_bytes": 24957,
+    "offline_blob": "4f30ca02897e67d77f77c17bc5a31f00d0a4b5eb",
+    "offline_sha256": "314612a8390043949fbdb3b5d7fe9ea4e78cd890dabb9fb4c5ee535c798985b6",
+    "dependency_blob": "f4758bc7b638d12c214bc835e9b26874cd0aaa15"
+  },
+  "tests": {
+    "device": "Yumis-PC",
+    "pid": 9884,
+    "exit": 0,
+    "baseline_repro": 1,
+    "candidate_pass": 6,
+    "total": 7,
+    "external_requests": 0,
+    "test_commit": "35afd15d63abdefac650e2fc078e52f2938b925a",
+    "test_blob": "18aa006101d53d81e3a3c0ceb58c2f8a84905127",
+    "test_sha256": "c21698057bce0d72e85a8d22d23d679c47b3469c70363971286a4d26d00235f3",
+    "scenarios": [
+      "prior overlay leaves loading note on rejected getSession",
+      "rejected getSession shows error",
+      "error result shows error",
+      "actual 8-second fixture timeout followed by late success leaves save disabled; no RPC",
+      "signout during startup followed by rejection cannot revive editor",
+      "signout during startup followed by success cannot revive editor",
+      "normal start, same-session refresh and switch B"
+    ],
+    "raw_diagnostic": {
+      "pid": 13448,
+      "exit": 0,
+      "checks": [
+        "exact pinned input blobs",
+        "only one exact catch-condition delta relative to v1",
+        "Node syntax",
+        "unchanged createClient endpoint/key tokens",
+        "reverse all 25 anchors restores exact cumulative bytes"
+      ]
+    }
+  },
+  "previous": "Preserve v1 8/8 candidate evidence (897f6b2d), not claimed as a fresh full rerun on v2. Relevant startup/invalidation scenarios rerun.",
+  "limits": [
+    "Synthetic Auth and intercepted fixture RPC only; no real user/Auth/hosted proof.",
+    "No protected source or manifest changes, no CI/deploy/SQL/ACL or production. Dependency packaging/integrity and independent review remain required."
+  ]
+}
