@@ -1,0 +1,42 @@
+{
+  "status": "CONDITIONAL_CLIENT_SESSION_ISOLATION_DEFECT_REPRODUCED_REVIEW_ONLY",
+  "scope": "Owner continuation after proposed remaining specialist sections; coordinator notified a9044215-4d07-42d1-b348-5021e956aa89. No new runtime candidate until coordinated.",
+  "base": {
+    "ref": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+    "offline_archive_sha256": "b368d0bed44ebf4935c7f46104d613a2f42fe2ea626697cf534cbbf9d4bb8e83",
+    "api_blob": "fd06dbd36a39a6f36385fb78acff78d4c9e3cac3",
+    "offline_api_sha256": "314f39f5d8643c0e4b23408f170d0b207b9be6b6834e9fa997e3c216a3c3a25e",
+    "exact_archive_module_blobs": {
+      "account-specialist-services.js": "480a4eae9dd5db2f6c13828ae29604388a3f6867",
+      "account-specialist-media.js": "a401cf4d802c013ee4744552649d50cad24a3b34",
+      "account-specialist-contacts.js": "0440aceb411adbeb35431a0b3c0cb1bc4efb47c6",
+      "account-specialist-channels.js": "ce866201006368fd87964a4d0b1991fed5b76060"
+    }
+  },
+  "test": {
+    "commit": "ec398099e0334fdc2bb70e9a87b5c365ed974707",
+    "blob": "484580cf53bfdde535832b4f8dedaa5828b7198a",
+    "sha256": "2f0bfbed72f70b2f47860be7ec8f8423a2da27ef887357ca3cae6b2dd59f623d",
+    "device": "Yumis-PC",
+    "pid": 9172,
+    "exit": 0,
+    "conditional_reproductions": 6,
+    "external_requests": 0,
+    "scenarios": [
+      "services loaded A then simulated logout/login B retains private row and name, save enabled",
+      "services late A list settles after switch B and renders A row",
+      "media loaded A then B retains private caption and name; uploads/deletions disabled fixture",
+      "media late A media list settles after switch B and renders A caption; no claim photo decoded",
+      "contacts loaded A then B retains A email/name, save enabled",
+      "contacts late A settings settles after switch B and fills A email"
+    ],
+    "fixture": "Synthetic auth event source, intercepted SDK/storage reads, fake media blob not valid complete PNG, no real signed session, user data, network or mutations. Zero onAuthStateChange listeners in each loaded section."
+  },
+  "static_root_cause": "Shared account-specialist-api.js context checks getSession only at startup and obtains rows through unguarded rpc. Section modules keep state and render late results; media pagehide only revokes existing URLs. A session switch is not observed. Browser reproduction conditional on mock events; actual hosted exposure and server bypass not proven.",
+  "recommendation": "One shared page lifetime fence in existing specialist API, using already proposed exact canonical company-session-fence.mjs dependency, with explicit per-section invalidation and guards for asynchronous read/write/UI and direct storage/gateway paths. Do not assume wrapping RPC alone covers media. Coordinate scope before code; preserve V2 audit and protected pins. Review affected API and upload gateway integration separately.",
+  "limits": [
+    "No actual photo decode asserted; media caption reproduced.",
+    "No production/auth/SQL/storage/workflow or protected source changes. Review branch contains only test and evidence.",
+    "No release or independent review verdict."
+  ]
+}
