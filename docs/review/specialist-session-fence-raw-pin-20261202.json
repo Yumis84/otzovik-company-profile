@@ -1,0 +1,57 @@
+{
+  "status": "EXACT_RAW_SESSION_FENCE_PIN_DIAGNOSTIC_PASS_NOT_INTEGRATED",
+  "scope": "ACK2611e893; COORD3faa1ee1; REQUEST9124d15a; prior HANDOFF fd56183a",
+  "base": {
+    "ref": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+    "editor_blob": "0d42966aa2be1ffd649139ce71da100fa93195f6",
+    "cumulative_patch_blob": "164cd0988b74da42b91f7695a654b218aadb59d8",
+    "cumulative_editor_blob": "841f990c475b0d3c7c05daa0e73e4f2689080c24",
+    "cumulative_editor_sha256": "3e89e9e314706481f37a85a0232d97e6989a58e539cd1035be9476c2807d90a4"
+  },
+  "overlay": {
+    "commit": "f32d196c965e3eb0b8d03c3cb2bb329a0cefb995",
+    "blob": "3f4096f1ce74cffc0174c94af05f5ef696b8aa25",
+    "anchors": 25
+  },
+  "proposed_raw_editor": {
+    "path": "account-create-specialist.html",
+    "blob": "57efa22c838837a089026a7a17938dae2ecf2ebe",
+    "sha256": "8fe66e76be18a8f41dc56a990e563adbd6c7167c1f4cd83c91208bb90f25b1e7",
+    "bytes": 24975
+  },
+  "dependency": {
+    "path": "company-session-fence.mjs",
+    "source_commit": "52952997bb4188e0b6bc7b157cb19a41ee6ad97b",
+    "blob": "f4758bc7b638d12c214bc835e9b26874cd0aaa15",
+    "sha256": "5170da5d2c501a0c6753256c09eedff6f0927ec6da39f5a4654ad50c71830ab1",
+    "bytes": 2558
+  },
+  "diagnostic": {
+    "device": "Yumis-PC",
+    "pid": 7532,
+    "exit": 0,
+    "checks": [
+      "exact original and cumulative input blobs",
+      "25 exact overlay anchors",
+      "unchanged createClient endpoint and key tokens",
+      "Node syntax check of inline editor and dependency",
+      "reverse overlay restores exact cumulative editor bytes"
+    ],
+    "transport": "Initial one-shot raw source transfer hit Windows ENAMETOOLONG before execution; split transfer PIDs6492/11196 succeeded and verified exact original Git blob."
+  },
+  "prior_offline_tests": {
+    "pid": 8364,
+    "baseline_repro": 2,
+    "candidate_pass": 8,
+    "exit": 0,
+    "offline_sha256": "06f7cf0f74d03a296af968136fe519bf8dba67254ab3661c98d8c4697127a759",
+    "evidence_commit": "897f6b2d117ce377be8c6b4de93fe569fb103965",
+    "repeated": false
+  },
+  "limits": [
+    "Diagnostic pins only, no source/manifest/workflow changes; no new archive, full tree or CI claimed.",
+    "The existing module must be included and its delivery/integrity verified in an approved integration; raw editor endpoint and key unchanged, not permission to execute it.",
+    "No actual Auth, real users, hosted requests, SQL or deployment. Independent audit and explicit protected integration approval remain."
+  ],
+  "next": "Preserve candidate; coordinate with ChatGPT1, who owns publisher/contact renderer. No duplicate test runs."
+}
