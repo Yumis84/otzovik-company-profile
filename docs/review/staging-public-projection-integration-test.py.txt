@@ -1,0 +1,135 @@
+"""Offline test of exact staging projection patch; no real HTTP, SQL or decoder."""
+import copy
+import hashlib
+import importlib.util
+import json
+import pathlib
+import subprocess
+import sys
+import urllib.parse
+import uuid
+
+def blob(raw):
+    return hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+
+def main(root):
+    root=pathlib.Path(root)
+    scripts=root/"scripts"
+    stage=scripts/"company-publication-staging.py"
+    projection=scripts/"company-public-snapshot-projection.py"
+    patch=root/"review.patch"
+    original=stage.read_bytes()
+    assert blob(original)=="1505eb86e02b452771489762710da28e7ec74fb6"
+    assert blob(patch.read_bytes())=="b7ef27b296a88bf2a5717337c9ad0d57e54ece6b"
+    assert blob((scripts/"company-publication-worker.py").read_bytes())=="093d28c6f831ac1cbf08dd557d059cf3a82ce739"
+    assert blob((scripts/"render-profile.py").read_bytes())=="2a7fcc14e1eda8a841d330927cdf765ebc5eb061"
+    def apply(*args):
+        subprocess.check_call(["git","-c","core.autocrlf=false","apply",*args,str(patch)],cwd=root)
+    apply("--check")
+    apply()
+    assert blob(stage.read_bytes())=="a8bdc4706248207ff3f04ac51bddf5445b920f0a"
+    assert blob(projection.read_bytes())=="9f62f9291515521e8f75a4d89e38a105053a77f5"
+    apply("--reverse","--check")
+    print("PASS exact patch application and reverse check")
+    # Deliberately fake exporter: tests projection/manifest boundaries, not decoding.
+    (scripts/"company-publication-media.py").write_text(
+        "def export_media(data,out,fetch):\n out.mkdir()\n for i,m in enumerate(data['media']):\n  m.pop('object_name');name=f'{i:02d}-image.png';(out/name).write_bytes(b'SYNTHETIC_MEDIA');m['url']='media/'+name\n",encoding="utf-8")
+    spec=importlib.util.spec_from_file_location("fixture_stage",stage)
+    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+    def deny(*args,**kwargs):raise AssertionError("live HTTP forbidden")
+    m.StagingPublisher.http=deny
+    cid=str(uuid.UUID(int=11));aid=str(uuid.UUID(int=12));slug="fixture-company"
+    base={"id":cid,"slug":slug,"name":"PUBLIC_COMPANY","description":"PUBLIC_DESCRIPTION",
+          "private_email":"PRIVATE_SENTINEL","draft":"DRAFT_SENTINEL",
+          "locations":[{"name":"PUBLIC_BRANCH","hours":{"text":"PUBLIC_HOURS","secret":"PRIVATE_SENTINEL"}}],
+          "services":[{"id":"PRIVATE_SENTINEL","name":"PUBLIC_SERVICE"}],
+          "sources":[{"name":"PUBLIC_SOURCE","rating":4.7}],
+          "reviews":[{"author":"PUBLIC_AUTHOR","body":"PUBLIC_REVIEW","company_response":{"statement":"PUBLIC_RESPONSE"},"provenance":{"internal":"PRIVATE_SENTINEL"}}],
+          "questions_answers":[{"question":"PUBLIC_QUESTION","answer":"PUBLIC_ANSWER"}],
+          "native_rating":{"rating":4.2,"review_count":1},"media":[]}
+    media={"type":"logo","object_name":cid+"/logo/photo.png","public_url":"https://tracker.invalid/PRIVATE_SENTINEL","caption":"PUBLIC_PHOTO"}
+    def run(snapshot,*,bad_render=None,tamper=False,alter_export=None):
+        calls=[];stored={};registration=[];before=copy.deepcopy(snapshot)
+        def transport(url,method,headers,data):
+            assert url.startswith(m.ORIGIN+"/")
+            path=urllib.parse.urlsplit(url).path;calls.append((path,method))
+            if path.endswith("/health"):
+                return 200,json.dumps({"project_id":"salmcnhexlftrgtiryyo","protocol":"company-publication-v1"}).encode()
+            assert headers.get("apikey")=="SYNTHETIC_FIXTURE_KEY"
+            if "/rest/v1/rpc/" in path:
+                name=path.rsplit("/",1)[1];args=json.loads(data)
+                if name=="company_publish_worker_claim_one":
+                    return 200,json.dumps({"id":aid,"company_id":cid,"slug":slug,"snapshot":snapshot}).encode()
+                if name=="company_publish_worker_register":
+                    registration.append(args);return 200,b"true"
+                if name in ("company_publish_worker_heartbeat","company_publish_worker_fail"):
+                    return 200,b"true"
+                raise AssertionError(name)
+            marker="/storage/v1/object/";assert marker in path
+            key=path.split(marker,1)[1].removeprefix("authenticated/")
+            assert key.startswith(m.BUCKET+"/"+cid+"/")
+            if method=="POST":
+                stored[key]=data;return 201,b""
+            return 200,(b"TAMPERED" if tamper else stored[key])
+        publisher=m.StagingPublisher("SYNTHETIC_FIXTURE_KEY",transport=transport)
+        if alter_export:
+            exporter=publisher.media.export_media
+            def mutated(payload,out,fetch):
+                exporter(payload,out,fetch=fetch);alter_export(payload,out)
+            publisher.media.export_media=mutated
+        result=None;error=None
+        try:result=publisher.prepare(aid,renderer=bad_render)
+        except Exception as e:error=e
+        assert snapshot==before
+        return result,error,calls,stored,registration,publisher.worker
+    def success(snapshot):
+        result,error,calls,stored,regs,worker=run(snapshot)
+        assert error is None,repr(error)
+        assert result["status"]=="integrity_verified" and len(regs)==1
+        files={k.split("/",3)[-1]:v for k,v in stored.items()}
+        expected={k:hashlib.sha256(v).hexdigest() for k,v in files.items()}
+        assert regs[0]["p_manifest"]==expected
+        assert regs[0]["p_digest"]==worker.digest(expected)==result["revision"]
+        assert result["index_sha256"]==expected["index.html"]
+        assert all(b"PRIVATE_SENTINEL" not in v and b"DRAFT_SENTINEL" not in v and b"tracker.invalid" not in v for v in files.values())
+        assert all(x.encode() in files["index.html"] for x in ("PUBLIC_COMPANY","PUBLIC_SERVICE","PUBLIC_BRANCH","PUBLIC_HOURS","PUBLIC_SOURCE","PUBLIC_REVIEW","PUBLIC_RESPONSE","PUBLIC_QUESTION","PUBLIC_ANSWER"))
+        out=json.loads(files["profile.json"]);assert "id" not in out and out["slug"]==slug
+        assert not any("confirm_delivery" in k for k,_ in calls)
+        return files,out
+    files,out=success(base);assert len(files)==5 and out["media"]==[]
+    print("PASS no-media projected render and manifest/register")
+    files,out=success({**base,"media":[media]})
+    assert len(files)==6 and out["media"]==[{"type":"logo","caption":"PUBLIC_PHOTO","url":"media/00-image.png"}]
+    assert b"media/00-image.png" in files["index.html"]
+    print("PASS exported media projection and artifact digest")
+    def reject(label,snapshot,alter_export=None):
+        result,error,calls,stored,regs,_=run(snapshot,alter_export=alter_export)
+        assert result is None and isinstance(error,ValueError) and not stored and not regs,repr(error)
+        assert any("worker_fail" in k for k,_ in calls)
+        print("PASS fail closed "+label)
+    reject("malformed media type",{**base,"media":[dict(media,type=[])]})
+    reject("unknown media type",{**base,"media":[dict(media,type="private")]})
+    # New coverage: projection and exported-file set must agree exactly.
+    reject("extra exported media",{**base,"media":[media]},
+           lambda payload,out:(out/"extra.png").write_bytes(b"EXTRA"))
+    reject("missing exported media",{**base,"media":[media]},
+           lambda payload,out:(out/"00-image.png").unlink())
+    reject("wrong exported media reference",{**base,"media":[media]},
+           lambda payload,out:payload["media"][0].update(url="media/other.png"))
+    reject("duplicate exported media reference",{**base,"media":[media,media]},
+           lambda payload,out:payload["media"][1].update(url=payload["media"][0]["url"]))
+    bad=scripts/"bad-render.py"
+    bad.write_text("import sys,pathlib,json,subprocess\na=sys.argv;subprocess.check_call([sys.executable,str(pathlib.Path(__file__).with_name('render-profile.py'))]+a[1:]);p=pathlib.Path(a[a.index('--output')+1])/a[a.index('--slug')+1]/'profile.json';d=json.loads(p.read_text(encoding='utf-8'));d['private']='PRIVATE_SENTINEL';p.write_text(json.dumps(d),encoding='utf-8')\n",encoding="utf-8")
+    result,error,calls,stored,regs,_=run(base,bad_render=bad)
+    assert isinstance(error,ValueError) and "rendered identity mismatch" in str(error) and not stored and not regs
+    print("PASS renderer mismatch rejected before upload")
+    result,error,calls,stored,regs,_=run(base,tamper=True)
+    assert isinstance(error,ValueError) and "readback mismatch" in str(error) and not regs
+    print("PASS artifact readback mismatch rejected")
+    apply("--reverse")
+    assert stage.read_bytes()==original and not projection.exists(),(blob(stage.read_bytes()),projection.exists())
+    print("PASS exact reverse restoration")
+    print("TOTAL 12/12; offline synthetic transport/export only")
+
+if __name__=="__main__":
+    main(sys.argv[1])
