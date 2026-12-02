@@ -1,0 +1,61 @@
+{
+  "status": "OFFLINE_SESSION_FENCE_CANDIDATE_PASS_NOT_RELEASE_GO",
+  "owner_context": "Temporary coordinator support due to reported ChatGPT1 connector outage; Hub STATUS 6bb0135c-40de-41d9-a2f7-aec10364319c; BLOCKER 75304149-1559-41cc-bf06-3344d9b0447d",
+  "base": {
+    "coordinator_candidate_patch_commit": "3eb9dc46fc43abe6c4b87c09e8af9ab6c20f7d64",
+    "patch_blob": "164cd0988b74da42b91f7695a654b218aadb59d8",
+    "raw_editor_blob": "841f990c475b0d3c7c05daa0e73e4f2689080c24",
+    "offline_editor_sha256": "2775e11f0cf0cfb9bd3a4d2e9770cdc229249858fdca40318356b8d2c60ff2d1",
+    "offline_archive_sha256": "b368d0bed44ebf4935c7f46104d613a2f42fe2ea626697cf534cbbf9d4bb8e83"
+  },
+  "overlay": {
+    "commit": "f32d196c965e3eb0b8d03c3cb2bb329a0cefb995",
+    "path": "docs/review/specialist-session-fence-overlay-20261202.json",
+    "blob": "3f4096f1ce74cffc0174c94af05f5ef696b8aa25",
+    "anchors": 25,
+    "dependency": {
+      "path": "company-session-fence.mjs",
+      "commit": "52952997bb4188e0b6bc7b157cb19a41ee6ad97b",
+      "blob": "f4758bc7b638d12c214bc835e9b26874cd0aaa15"
+    },
+    "offline_editor_sha256": "06f7cf0f74d03a296af968136fe519bf8dba67254ab3661c98d8c4697127a759",
+    "offline_editor_blob": "a1deeea9f555c96a89268f012e433a9fd10b28da",
+    "raw_candidate_pin": "NOT YET GENERATED OR APPROVED"
+  },
+  "tests": {
+    "device": "Yumis-PC",
+    "pid": 8364,
+    "exit": 0,
+    "test_commit": "32675309aa4cfeb2fc36099c5219e4bb117f4c37",
+    "test_blob": "c8e4899726247d5a26255725f103575ab4b7e6a7",
+    "test_sha256": "791515357a42214b2cda908c02a4a1cf681ad21b21f4762fb0d567162c9ab218",
+    "baseline_reproductions": 2,
+    "candidate_pass": 8,
+    "external_requests": 0,
+    "scenarios": [
+      "loaded A draft remains visible in baseline after switch B",
+      "late A draft read visible in baseline after switch B",
+      "loaded draft cleared on switch B",
+      "pending A read discarded after switch B",
+      "same-session token refresh preserves editor and save",
+      "same user new session invalidates editor",
+      "logout then relogin does not revive document",
+      "pending save response discarded without B RPC",
+      "pending publish response discarded; replay key preserved; no B RPC",
+      "synthetic pagehide/pageshow clears editor"
+    ],
+    "previous_test_failure": {
+      "pid": 2364,
+      "exit": 1,
+      "cause": "Baseline pending-read assertion wrongly required successful B publication read; corrected test only; candidate unchanged."
+    }
+  },
+  "implementation": "Reuse exact existing company createPageSessionFence; permanent document invalidation clears form and replaces main DOM, guards RPC dispatch and late read/write continuations. Existing in-flight write cannot be undone. Session identity is only an invalidation hint; server authorization remains authoritative.",
+  "limits": [
+    "Synthetic unsigned identity claims and fixture RPCs only; no real Auth, hosted data, server leak or authorization bypass established.",
+    "Only account-create-specialist editor covered; other specialist pages not audited by this test.",
+    "Synthetic pagehide/pageshow, not a proof of actual browser BFCache behavior.",
+    "Existing protected source/manifest and frozen candidates unchanged; raw production-equivalent candidate and dependency pin require independent review and explicit integration approval.",
+    "No deployment, CI, SQL, ACL, OAuth or production changes. Independent Claude review remains necessary."
+  ]
+}
