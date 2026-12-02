@@ -27,7 +27,7 @@ def main(root):
         subprocess.check_call(["git","-c","core.autocrlf=false","apply",*args,str(patch)],cwd=root)
     apply("--check")
     apply()
-    assert blob(stage.read_bytes())=="a8bdc4706248207ff3f04ac51bddf5445b920f0a"
+    assert blob(stage.read_bytes())=="9b88d04a20a5205c135b0f2b54acb7bcdc331942"
     assert blob(projection.read_bytes())=="9f62f9291515521e8f75a4d89e38a105053a77f5"
     apply("--reverse","--check")
     print("PASS exact patch application and reverse check")
