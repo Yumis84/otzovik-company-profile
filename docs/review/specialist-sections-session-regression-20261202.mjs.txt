@@ -1,0 +1,98 @@
+// Read-only synthetic browser reproduction of delayed section mutations and media continuations.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import path from 'node:path';
+const root='C:\\Users\\Yumis\\otzovik-preview-build-45faea04';
+const zip=root+'\\cabinet-combined-v4.2-ACTIVITY-REVIEW-OFFLINE-ONLY.zip';
+const sha=s=>createHash('sha256').update(s).digest('hex');
+const blob=s=>createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
+assert.equal(sha(readFileSync(zip)),'b368d0bed44ebf4935c7f46104d613a2f42fe2ea626697cf534cbbf9d4bb8e83');
+const assets=JSON.parse(execFileSync('python',['-c','import zipfile,base64,json,sys; z=zipfile.ZipFile(sys.argv[1]); print(json.dumps({n:base64.b64encode(z.read(n)).decode() for n in z.namelist()}))',zip],{maxBuffer:4000000}).toString());
+for(const [name,expected] of Object.entries({'account-specialist-services.js':'480a4eae9dd5db2f6c13828ae29604388a3f6867','account-specialist-media.js':'a401cf4d802c013ee4744552649d50cad24a3b34','account-specialist-contacts.js':'0440aceb411adbeb35431a0b3c0cb1bc4efb47c6','account-specialist-channels.js':'ce866201006368fd87964a4d0b1991fed5b76060'})){assert.equal(blob(Buffer.from(assets[name],'base64').toString('utf8')),expected,name);}
+const api=Buffer.from(assets['account-specialist-api.js'],'base64').toString('utf8');
+assert.ok(api.includes('sb_publishable_OFFLINE_REVIEW_SYNTHETIC_NOT_A_REAL_KEY'));
+assert.ok(!api.includes('rzhlcszqtuhkhfibygnk'));
+assert.equal(blob(Buffer.from(assets['account-specialist-upload.js'],'base64').toString('utf8')),'f24c5a10f410745acc1d12c5af4639ef50fc52ed');
+const inputs=process.argv[2];const overlayRaw=readFileSync(path.join(inputs,'sections-overlay.json'));assert.equal(blob(overlayRaw),'e49b5476e69dfd5540e33af43dd3ae93d3fb5082');
+const spec=JSON.parse(overlayRaw),dep=readFileSync(path.join(inputs,'company-session-fence.mjs'));assert.equal(blob(dep),spec.dependency.blob);assets[spec.dependency.path]=dep.toString('base64');
+for(const item of spec.files){
+ const original=Buffer.from(assets[item.path],'base64').toString('utf8');if(item.path==='account-specialist-api.js')assert.equal(sha(original),'314f39f5d8643c0e4b23408f170d0b207b9be6b6834e9fa997e3c216a3c3a25e');else assert.equal(blob(original),item.base_blob);
+ let candidate=original;for(const e of item.edits){assert.equal(candidate.split(e.before).length-1,e.count,item.path);candidate=candidate.split(e.before).join(e.after);}
+ assets[item.path]=Buffer.from(candidate).toString('base64');
+ console.log('OFFLINE PIN '+item.path+' '+blob(candidate)+' SHA256 '+sha(candidate));
+}
+console.log('PIN exact offline archive + approved review-only overlay + canonical module');
+const {chromium}=createRequire(root+'\\source\\package.json')('playwright');
+const origin='https://otzovik-review.invalid';
+const sdk=`
+const A='00000000-0000-4000-8000-000000000001',U='00000000-0000-4000-8000-000000000003',V='00000000-0000-4000-8000-000000000004',R='00000000-0000-4000-8000-000000000005';
+const st=window.__fixture={user:U,calls:[],listeners:[],released:false};
+const ok=data=>({data:structuredClone(data),error:null}),err=()=>({data:null,error:{code:'42501',message:'fixture denied'}});
+const session=()=>st.user?{user:{id:st.user},access_token:'synthetic.'+btoa(JSON.stringify({sub:st.user,session_id:st.user===U?'fixture-A':'fixture-B'}))+'.unsigned'}:null;
+window.__switch=(user,event)=>{st.user=user;for(const cb of st.listeners)cb(event,session());};
+export function createClient(url,key){
+ if(url!=='https://salmcnhexlftrgtiryyo.supabase.co'||key!=='sb_publishable_OFFLINE_REVIEW_SYNTHETIC_NOT_A_REAL_KEY')throw Error('wrong synthetic target');
+ return{auth:{getSession:async()=>ok({session:session()}),onAuthStateChange:cb=>{st.listeners.push(cb);return{data:{subscription:{unsubscribe(){}}}}}},storage:{from:()=>({
+ download:async name=>{st.calls.push({name:'fixture_download',user:st.user});if(st.user!==U)return err();if(window.__holdRpc==='download')await new Promise(r=>window.__releaseRead=r);return{data:new Blob([new Uint8Array([137,80,78,71])],{type:'image/png'}),error:null};},
+ list:async()=>{st.calls.push({name:'fixture_list',user:st.user});return st.user===U?ok([]):err();}
+ })},functions:{invoke:async(name,{body})=>{st.calls.push({name:'fixture_gateway_'+body.action,user:st.user});if(st.user!==U)return {data:null,error:{context:{json:async()=>({error:'fixture denied',code:'42501'})}}};if(body.action===window.__holdRpc)await new Promise(r=>window.__releaseRead=r);if(body.action==='reconcile')return ok({reservations:[]});if(['upload','delete','recover'].includes(body.action))return ok({confirmed:true});throw Error('unexpected synthetic gateway '+body.action);}},rpc:async(name,args)=>{
+  const user=st.user;st.calls.push({name,user});
+  if(user!==U)return err();
+  if(name===window.__holdRpc)await new Promise(r=>window.__releaseRead=()=>{st.released=true;r();});
+  if(name==='get_my_specialists')return ok([{id:A,slug:'synthetic-specialist',profile_status:'draft',display_name:'PRIVATE_A_NAME'}]);
+  if(name==='get_my_specialist_services')return ok([{id:R,name:'PRIVATE_A_SERVICE',description:'PRIVATE_A_SERVICE_DESCRIPTION',price_from:100,currency:'RUB',version:1,is_active:true}]);
+  if(name==='get_my_specialist_media')return ok([{id:R,kind:'portfolio',caption:'PRIVATE_A_PHOTO',object_name:A+'/portfolio/fixture.png'}]);
+  if(name==='get_my_specialist_upload_capability')return ok({protocol:1,enabled:true,deletions_enabled:true});
+  if(name==='get_my_specialist_settings')return ok({version:1,phone:'+79990000000',email:'private-a@example.invalid',website:'',service_area:'PRIVATE_A_AREA',qualifications:'PRIVATE_A_QUALIFICATIONS',work_formats:['online']});
+  if(name==='list_my_specialist_channels')return ok({version:1,channels:[]});
+  if(name==='save_my_specialist_service')return ok({id:R,version:2});
+  if(name==='save_my_specialist_settings')return ok({version:2,phone:args.p_phone,email:args.p_email,website:args.p_website,service_area:args.p_service_area,qualifications:args.p_qualifications,work_formats:args.p_work_formats});
+  throw Error('unexpected fixture RPC '+name);
+ }};
+}
+`;
+const browser=await chromium.launch({headless:true,args:['--disable-background-networking','--disable-sync','--no-first-run','--proxy-server=http://127.0.0.1:9','--host-resolver-rules=MAP * ~NOTFOUND']});
+const external=[];
+const V='00000000-0000-4000-8000-000000000004',id='00000000-0000-4000-8000-000000000001';
+let passed=0;
+async function scenario(section,hold,run){
+ const ctx=await browser.newContext({viewport:{width:390,height:844},offline:true,serviceWorkers:'block',acceptDownloads:false});
+ try{
+  await ctx.addInitScript(hold=>{window.__holdRpc=hold;window.__urls={created:0,revoked:0};const make=URL.createObjectURL,drop=URL.revokeObjectURL;URL.createObjectURL=function(...a){window.__urls.created++;return make.apply(this,a)};URL.revokeObjectURL=function(...a){window.__urls.revoked++;return drop.apply(this,a)};if(hold==='file-reader'){const read=FileReader.prototype.readAsDataURL;FileReader.prototype.readAsDataURL=function(...args){window.__releaseRead=()=>read.apply(this,args);};}},hold);
+  await ctx.route('**/*',async r=>{const url=new URL(r.request().url());if(url.origin!==origin){external.push(url.origin);return r.abort('blockedbyclient')}const n=url.pathname.slice(1);if(n==='staging-sdk.js')return r.fulfill({status:200,contentType:'text/javascript',body:sdk});if(!Object.hasOwn(assets,n))return r.fulfill({status:404,body:'not found'});const mime=n.endsWith('.html')?'text/html; charset=utf-8':n.endsWith('.css')?'text/css; charset=utf-8':/\.(m?js)$/.test(n)?'text/javascript; charset=utf-8':'text/plain';return r.fulfill({status:200,contentType:mime,body:Buffer.from(assets[n],'base64')});});
+  const p=await ctx.newPage(),errors=[];p.setDefaultTimeout(5000);p.on('pageerror',e=>errors.push(e.message));
+  await p.goto(origin+'/account-specialist-'+section+'.html?id='+id);await run(p);assert.deepEqual(errors,[]);
+  passed++;console.log('PASS '+section+' '+(hold||'loaded A -> B'));
+ }finally{await ctx.close();}
+}
+const seen=async(p,section)=>{
+ if(section==='contacts'){await p.waitForFunction(()=>document.querySelector('#email')?.value==='private-a@example.invalid');assert.equal(await p.locator('#email').inputValue(),'private-a@example.invalid');}
+ else {const token=section==='services'?'PRIVATE_A_SERVICE':'PRIVATE_A_PHOTO';await p.waitForFunction(t=>document.querySelector('#items')?.textContent.includes(t),token);}
+};
+const switchB=async p=>{await p.evaluate(v=>{window.__switch(null,'SIGNED_OUT');window.__switch(v,'SIGNED_IN');},V);};
+const clean=async p=>{await p.waitForFunction(()=>document.querySelector('main')?.textContent.includes('\u0421\u0435\u0441\u0441\u0438\u044f \u0438\u043b\u0438 \u0441\u0442\u0440\u0430\u043d\u0438\u0446\u0430 \u0438\u0437\u043c\u0435\u043d\u0438\u043b\u0438\u0441\u044c'));assert.equal(await p.locator('#fields').count(),0);assert.equal(await p.locator('main a[href="account-home.html"]').count(),1);assert.ok(!(await p.locator('main').textContent()).includes('PRIVATE_A'));assert.equal(await p.evaluate(v=>window.__fixture.calls.filter(c=>c.user===v).length,V),0);};
+const release=async p=>{await p.evaluate(()=>window.__releaseRead());await p.waitForTimeout(100);await clean(p);};
+const ready=async(p,section)=>{await seen(p,section);await p.waitForFunction(()=>!document.querySelector('#fields').disabled);};
+async function chooseFile(p){
+ const bytes=await p.evaluate(async()=>{const c=document.createElement('canvas');c.width=c.height=2;c.getContext('2d').fillRect(0,0,2,2);return Array.from(new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer()));});
+ await p.locator('#file').setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from(bytes)});
+}
+try{
+ for(const section of ['services','media','contacts']){
+  await scenario(section,'',async p=>{await ready(p,section);await switchB(p);await clean(p);if(section==='media')assert.deepEqual(await p.evaluate(()=>window.__urls),{created:1,revoked:1});});
+  const held={services:'get_my_specialist_services',media:'get_my_specialist_media',contacts:'get_my_specialist_settings'}[section];
+  await scenario(section,held,async p=>{await p.waitForFunction(()=>typeof window.__releaseRead==='function');await switchB(p);await clean(p);await release(p);});
+ }
+ await scenario('services','save_my_specialist_service',async p=>{await ready(p,'services');await p.locator('#name').fill('Synthetic changed service');await p.locator('#save').click();await p.waitForFunction(()=>typeof window.__releaseRead==='function');await switchB(p);await clean(p);await release(p);});
+ await scenario('contacts','save_my_specialist_settings',async p=>{await ready(p,'contacts');await p.locator('#area').fill('Synthetic changed area');await p.locator('#save').click();await p.waitForFunction(()=>typeof window.__releaseRead==='function');await switchB(p);await clean(p);await release(p);});
+ await scenario('media','file-reader',async p=>{await ready(p,'media');await chooseFile(p);await p.locator('#save').click();await p.waitForFunction(()=>typeof window.__releaseRead==='function');await switchB(p);await clean(p);await release(p);assert.equal(await p.evaluate(()=>window.__fixture.calls.filter(c=>c.name==='fixture_gateway_upload').length),0);});
+ await scenario('media','download',async p=>{await p.waitForFunction(()=>typeof window.__releaseRead==='function');await switchB(p);await clean(p);await release(p);assert.deepEqual(await p.evaluate(()=>window.__urls),{created:0,revoked:0});});
+ await scenario('media','upload',async p=>{await ready(p,'media');await chooseFile(p);await p.locator('#save').click();await p.waitForFunction(()=>typeof window.__releaseRead==='function');await switchB(p);await clean(p);await release(p);assert.equal(await p.evaluate(()=>window.__fixture.calls.filter(c=>c.name==='fixture_gateway_upload').length),1);});
+ await scenario('media','delete',async p=>{await ready(p,'media');p.on('dialog',d=>d.accept());await p.locator('#items button').first().click();await p.waitForFunction(()=>typeof window.__releaseRead==='function');await switchB(p);await clean(p);await release(p);assert.equal(await p.evaluate(()=>window.__fixture.calls.filter(c=>c.name==='fixture_gateway_delete').length),1);});
+ await scenario('services','refresh',async p=>{await ready(p,'services');await p.evaluate(()=>window.__switch(window.__fixture.user,'TOKEN_REFRESHED'));await ready(p,'services');await p.locator('#name').fill('Synthetic service after refresh');await p.locator('#save').click();await p.waitForFunction(()=>window.__fixture.calls.some(c=>c.name==='save_my_specialist_service'));await ready(p,'services');});
+ await scenario('contacts','pagehide',async p=>{await ready(p,'contacts');await p.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pagehide',{persisted:true})));await clean(p);});
+ assert.deepEqual(external,[]);console.log('TOTAL '+passed+'/14 candidate checks; external 0; synthetic only');
+}finally{await browser.close();}
