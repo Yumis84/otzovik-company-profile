@@ -1,0 +1,400 @@
+{
+  "status": "INERT_REVIEW_ONLY_NOT_APPLIED",
+  "request": "d23f26ea-3bb6-4ba7-b9ef-29ab717d953a",
+  "base": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+  "archive_sha256": "b368d0bed44ebf4935c7f46104d613a2f42fe2ea626697cf534cbbf9d4bb8e83",
+  "dependency": {
+    "ref": "52952997bb4188e0b6bc7b157cb19a41ee6ad97b",
+    "blob": "f4758bc7b638d12c214bc835e9b26874cd0aaa15",
+    "path": "company-session-fence.mjs"
+  },
+  "files": [
+    {
+      "path": "account-specialist-api.js",
+      "base_blob": "fd06dbd36a39a6f36385fb78acff78d4c9e3cac3",
+      "edits": [
+        {
+          "before": "import {isUUID,navigation}",
+          "after": "import {createPageSessionFence} from './company-session-fence.mjs';\nimport {isUUID,navigation}",
+          "count": 1
+        },
+        {
+          "before": "function withStartupTimeout(work){",
+          "after": "let fence=null,invalidated=false;\nconst cleanup=new Set();\nexport const sectionCurrent=()=>!invalidated&&!!fence?.current();\nexport const sectionInvalidated=()=>invalidated;\nexport function requireCurrent(){if(!sectionCurrent())throw Error('Сессия или страница изменились. Откройте кабинет заново.');}\nexport function onSectionInvalidation(fn){if(invalidated)fn();else cleanup.add(fn);}\nfunction invalidateSection(){\n if(invalidated)return;invalidated=true;\n const main=document.querySelector('main');\n for(const field of main.querySelectorAll('fieldset,button,input,textarea,select'))field.disabled=true;\n for(const fn of cleanup){try{fn();}catch{/* Still clear the visible document. */}}\n cleanup.clear();\n const note=document.createElement('p'),link=document.createElement('a');\n note.setAttribute('role','status');note.textContent='Сессия или страница изменились. Откройте кабинет заново.';\n link.href='account-home.html';link.textContent='Мои профили';main.replaceChildren(note,link);\n}\nexport async function guarded(work){requireCurrent();try{const result=await work();requireCurrent();return result;}catch(e){requireCurrent();throw e;}}\naddEventListener('pagehide',()=>{if(fence)fence.invalidate();else invalidateSection();});\nfunction withStartupTimeout(work){",
+          "count": 1
+        },
+        {
+          "before": " const {data,error}=await withStartupTimeout(sb.auth.getSession());if(error)throw Error('Не удалось проверить сессию.');\n if(!data?.session){",
+          "after": " if(invalidated)requireCurrent();\n if(!fence)fence=createPageSessionFence({onAuthStateChange:cb=>sb.auth.onAuthStateChange(cb),getSession:async()=>{const r=await sb.auth.getSession();if(r.error)throw Error('Не удалось проверить сессию.');return r;}},invalidateSection,{allowAnonymous:true});\n const started=await withStartupTimeout(fence.start());\n if(!started){if(!fence.anonymous())requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": " if(!isUUID(id))",
+          "after": " requireCurrent();\n if(!isUUID(id))",
+          "count": 1
+        },
+        {
+          "before": "const rows=await withStartupTimeout(rpc('get_my_specialists'));const item",
+          "after": "const rows=await withStartupTimeout(rpc('get_my_specialists'));requireCurrent();const item",
+          "count": 1
+        },
+        {
+          "before": "const {data,error}=await sb.rpc(name,args);",
+          "after": "const {data,error}=await guarded(()=>sb.rpc(name,args));requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": "document.getElementById('status').textContent=value;",
+          "after": "if(!invalidated){const node=document.getElementById('status');if(node)node.textContent=value;}",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "account-specialist-services.js",
+      "base_blob": "480a4eae9dd5db2f6c13828ae29604388a3f6867",
+      "edits": [
+        {
+          "before": "context,rpc,message,status",
+          "after": "context,rpc,message,status,sectionCurrent,requireCurrent,onSectionInvalidation",
+          "count": 1
+        },
+        {
+          "before": "function lock(){fields.disabled=",
+          "after": "onSectionInvalidation(()=>{id=null;rows=[];selected=null;onRefresh=null;acknowledgement=\"\";ready=false;stale=true;form.reset();items.replaceChildren();fields.disabled=true;retry.disabled=true;});\nfunction lock(){if(!sectionCurrent()){fields.disabled=true;retry.disabled=true;return;}fields.disabled=",
+          "count": 1
+        },
+        {
+          "before": "async function refreshAfterMutation(note,after){",
+          "after": "async function refreshAfterMutation(note,after){requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": "await load();ready=true;",
+          "after": "await load();requireCurrent();ready=true;",
+          "count": 1
+        },
+        {
+          "before": "if(busy||!stale)return;",
+          "after": "if(!sectionCurrent()||busy||!stale)return;",
+          "count": 1
+        },
+        {
+          "before": "function reset(){",
+          "after": "function reset(){requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": "function edit(row){",
+          "after": "function edit(row){requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": "rows=await rpc('get_my_specialist_services',{p_specialist_id:id});",
+          "after": "const result=await rpc('get_my_specialist_services',{p_specialist_id:id});requireCurrent();rows=result;",
+          "count": 1
+        },
+        {
+          "before": "if(busy||stale||!confirm",
+          "after": "if(!sectionCurrent()||busy||stale||!confirm",
+          "count": 1
+        },
+        {
+          "before": "if(!busy&&!stale)",
+          "after": "if(sectionCurrent()&&!busy&&!stale)",
+          "count": 2
+        },
+        {
+          "before": "if(busy||stale||!id)return;",
+          "after": "if(!sectionCurrent()||busy||stale||!id)return;",
+          "count": 1
+        },
+        {
+          "before": "await refreshAfterMutation(",
+          "after": "requireCurrent();await refreshAfterMutation(",
+          "count": 2
+        },
+        {
+          "before": "id=await context('services');await refresh();",
+          "after": "id=await context('services');requireCurrent();await refresh();requireCurrent();",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "account-specialist-media.js",
+      "base_blob": "a401cf4d802c013ee4744552649d50cad24a3b34",
+      "edits": [
+        {
+          "before": "context,rpc,sb,message,status",
+          "after": "context,rpc,sb,message,status,sectionCurrent,requireCurrent,onSectionInvalidation,guarded",
+          "count": 1
+        },
+        {
+          "before": "function lock(){fields.disabled=",
+          "after": "onSectionInvalidation(()=>{clearURLs();id=null;pending=null;afterRefresh=null;acknowledgement='';ready=false;stale=true;uploadsEnabled=false;deletionsEnabled=false;form.reset();items.replaceChildren();fields.disabled=true;retry.disabled=true;});\nfunction lock(){if(!sectionCurrent()){fields.disabled=true;retry.disabled=true;return;}fields.disabled=",
+          "count": 1
+        },
+        {
+          "before": "await load();ready=true;",
+          "after": "await load();requireCurrent();ready=true;",
+          "count": 1
+        },
+        {
+          "before": "async function acknowledged(note,after){",
+          "after": "async function acknowledged(note,after){requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": "if(busy||!stale)return;",
+          "after": "if(!sectionCurrent()||busy||!stale)return;",
+          "count": 1
+        },
+        {
+          "before": "const rows=await rpc('get_my_specialist_media',{p_specialist_id:id});clearURLs();",
+          "after": "const rows=await rpc('get_my_specialist_media',{p_specialist_id:id});requireCurrent();clearURLs();",
+          "count": 1
+        },
+        {
+          "before": "const blob=check(await bucket.download(row.object_name)),img=document.createElement('img');",
+          "after": "const blob=check(await guarded(()=>bucket.download(row.object_name)));requireCurrent();const img=document.createElement('img');",
+          "count": 1
+        },
+        {
+          "before": "}catch{card.append(text('p','Файл недоступен.",
+          "after": "}catch{requireCurrent();card.append(text('p','Файл недоступен.",
+          "count": 1
+        },
+        {
+          "before": "check(await bucket.list(id+'/'+kind,{limit:100}));",
+          "after": "check(await guarded(()=>bucket.list(id+'/'+kind,{limit:100})));requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": ":{reservations:[]};for(const r",
+          "after": ":{reservations:[]};requireCurrent();for(const r",
+          "count": 1
+        },
+        {
+          "before": "if(busy||stale||!deletionsEnabled||!confirm",
+          "after": "if(!sectionCurrent()||busy||stale||!deletionsEnabled||!confirm",
+          "count": 2
+        },
+        {
+          "before": "if(busy||stale)return;",
+          "after": "if(!sectionCurrent()||busy||stale)return;",
+          "count": 1
+        },
+        {
+          "before": "if(busy||stale||!uploadsEnabled",
+          "after": "if(!sectionCurrent()||busy||stale||!uploadsEnabled",
+          "count": 1
+        },
+        {
+          "before": "if(!pending.image)pending.image=await optimizeImage(file);await gatewayUpload",
+          "after": "if(!pending.image){const image=await guarded(()=>optimizeImage(file));requireCurrent();pending.image=image;}requireCurrent();await gatewayUpload",
+          "count": 1
+        },
+        {
+          "before": "await acknowledged(",
+          "after": "requireCurrent();await acknowledged(",
+          "count": 4
+        },
+        {
+          "before": "id=await context('media');const capability",
+          "after": "id=await context('media');requireCurrent();const capability",
+          "count": 1
+        },
+        {
+          "before": "if(capability.protocol!==1)",
+          "after": "requireCurrent();if(capability.protocol!==1)",
+          "count": 1
+        },
+        {
+          "before": "await refresh();if(!stale)",
+          "after": "await refresh();requireCurrent();if(!stale)",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "account-specialist-upload.js",
+      "base_blob": "f24c5a10f410745acc1d12c5af4639ef50fc52ed",
+      "edits": [
+        {
+          "before": "import {sb}",
+          "after": "import {sb,guarded,requireCurrent}",
+          "count": 1
+        },
+        {
+          "before": "await sb.functions.invoke('specialist-media-gateway',{body});",
+          "after": "await guarded(()=>sb.functions.invoke('specialist-media-gateway',{body}));requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": "detail=await error.context.json();}catch{}",
+          "after": "detail=await guarded(()=>error.context.json());}catch{}requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": " const data=await new Promise(",
+          "after": " requireCurrent();const data=await new Promise(",
+          "count": 1
+        },
+        {
+          "before": " return gateway({action:'upload'",
+          "after": " requireCurrent();return gateway({action:'upload'",
+          "count": 1
+        }
+      ],
+      "base_note": "Exact V4.2 upload helper, SHA256 0b972b7e2805276a87490b1d94d5c32cd20a4ee4700e7170b7056d165bf6b602"
+    },
+    {
+      "path": "account-specialist-contacts.js",
+      "base_blob": "0440aceb411adbeb35431a0b3c0cb1bc4efb47c6",
+      "edits": [
+        {
+          "before": "context,rpc,message,status",
+          "after": "context,rpc,message,status,sectionCurrent,sectionInvalidated,requireCurrent,onSectionInvalidation",
+          "count": 1
+        },
+        {
+          "before": "installValidation(form);",
+          "after": "installValidation(form);\nonSectionInvalidation(()=>{id=null;channels=null;baseline='';version=0;form.reset();fields.disabled=true;fields.dataset.uncertain='true';});",
+          "count": 1
+        },
+        {
+          "before": "function fill(data){",
+          "after": "function fill(data){requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": "if(busy||!id||!channels",
+          "after": "if(!sectionCurrent()||busy||!id||!channels",
+          "count": 1
+        },
+        {
+          "before": "...args});}catch(e){let checked;",
+          "after": "...args});requireCurrent();}catch(e){requireCurrent();let checked;",
+          "count": 1
+        },
+        {
+          "before": "p_specialist_id:id});}catch{fields.dataset.uncertain",
+          "after": "p_specialist_id:id});requireCurrent();}catch{requireCurrent();fields.dataset.uncertain",
+          "count": 1
+        },
+        {
+          "before": "p_specialist_id:id});}catch(e){fields.dataset.uncertain",
+          "after": "p_specialist_id:id});requireCurrent();}catch(e){requireCurrent();fields.dataset.uncertain",
+          "count": 1
+        },
+        {
+          "before": "await channels.save(payload);",
+          "after": "requireCurrent();await channels.save(payload);requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": "}catch(e){if(e.uncertainSave)",
+          "after": "}catch(e){if(!sectionCurrent())return;if(e.uncertainSave)",
+          "count": 1
+        },
+        {
+          "before": "fields.disabled=fields.dataset.uncertain==='true';",
+          "after": "fields.disabled=!sectionCurrent()||fields.dataset.uncertain==='true';",
+          "count": 1
+        },
+        {
+          "before": "if(loading||channels)return;",
+          "after": "if(sectionInvalidated()||loading||channels)return;",
+          "count": 1
+        },
+        {
+          "before": "if(!id)id=await context('contacts');const data=",
+          "after": "if(!id)id=await context('contacts');requireCurrent();const data=",
+          "count": 1
+        },
+        {
+          "before": "if(!data||!Number.isInteger(data.version)",
+          "after": "requireCurrent();if(!data||!Number.isInteger(data.version)",
+          "count": 1
+        },
+        {
+          "before": "channels=await initChannels(id);fields.disabled=false;",
+          "after": "const result=await initChannels(id);requireCurrent();channels=result;fields.disabled=false;",
+          "count": 1
+        },
+        {
+          "before": "}catch(e){fields.disabled=true;retry.hidden=false;",
+          "after": "}catch(e){fields.disabled=true;if(sectionInvalidated())return;retry.hidden=false;",
+          "count": 1
+        },
+        {
+          "before": "retry.disabled=false;}}retry.onclick",
+          "after": "retry.disabled=sectionInvalidated();}}retry.onclick",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "account-specialist-channels.js",
+      "base_blob": "ce866201006368fd87964a4d0b1991fed5b76060",
+      "edits": [
+        {
+          "before": "import {rpc,message}",
+          "after": "import {rpc,message,sectionCurrent,requireCurrent,onSectionInvalidation}",
+          "count": 1
+        },
+        {
+          "before": " const blank=kind=>",
+          "after": " onSectionInvalidation(()=>{available=false;rows=[];custom=[];entries=[];editing=null;version=0;});\n const blank=kind=>",
+          "count": 1
+        },
+        {
+          "before": " function prepare(){",
+          "after": " function prepare(){requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": "if(!available)return;if(!name.value",
+          "after": "if(!sectionCurrent()||!available)return;if(!name.value",
+          "count": 1
+        },
+        {
+          "before": "const data=await rpc('list_my_specialist_channels',{p_specialist_id:id});",
+          "after": "const data=await rpc('list_my_specialist_channels',{p_specialist_id:id});requireCurrent();",
+          "count": 1
+        },
+        {
+          "before": "}catch(e){render();",
+          "after": "}catch(e){requireCurrent();render();",
+          "count": 1
+        },
+        {
+          "before": "  if(!available)return;",
+          "after": "  requireCurrent();if(!available)return;",
+          "count": 1
+        },
+        {
+          "before": "p_channels:payload});}catch(e){let checked;",
+          "after": "p_channels:payload});requireCurrent();}catch(e){requireCurrent();let checked;",
+          "count": 1
+        },
+        {
+          "before": "p_specialist_id:id});}catch{const uncertain",
+          "after": "p_specialist_id:id});requireCurrent();}catch{requireCurrent();const uncertain",
+          "count": 1
+        },
+        {
+          "before": "p_specialist_id:id});}catch(e){const uncertain",
+          "after": "p_specialist_id:id});requireCurrent();}catch(e){requireCurrent();const uncertain",
+          "count": 1
+        },
+        {
+          "before": "  version=data.version;rows=data.channels;custom=rows.filter",
+          "after": "  requireCurrent();version=data.version;rows=data.channels;custom=rows.filter",
+          "count": 2
+        }
+      ]
+    }
+  ]
+}
