@@ -1,0 +1,151 @@
+{
+  "schema": "inert-specialist-page-overlay-v1",
+  "status": "REVIEW_ONLY_NOT_APPLIED",
+  "baseline": {
+    "raw_blob": "841f990c475b0d3c7c05daa0e73e4f2689080c24",
+    "raw_sha256": "3e89e9e314706481f37a85a0232d97e6989a58e539cd1035be9476c2807d90a4",
+    "offline_sha256": "2775e11f0cf0cfb9bd3a4d2e9770cdc229249858fdca40318356b8d2c60ff2d1",
+    "cumulative_patch_blob": "164cd0988b74da42b91f7695a654b218aadb59d8"
+  },
+  "dependency": {
+    "path": "company-session-fence.mjs",
+    "source_commit": "52952997bb4188e0b6bc7b157cb19a41ee6ad97b",
+    "blob": "f4758bc7b638d12c214bc835e9b26874cd0aaa15",
+    "note": "Exact existing accepted company module, not present in frozen base. Integration/manifest approval remains required."
+  },
+  "edits": [
+    {
+      "before": "import {isUUID,navigation,installValidation,validateForm,fieldError,createSavedSummary} from './account-specialist-ui.js';",
+      "after": "import {isUUID,navigation,installValidation,validateForm,fieldError,createSavedSummary} from './account-specialist-ui.js';\nimport {createPageSessionFence} from './company-session-fence.mjs';",
+      "count": 1
+    },
+    {
+      "before": "async(name,args)=>{const r=await s.rpc(name,args);if(r.error)throw r.error;return r.data;}",
+      "after": "async(name,args)=>{if(!fence.current())throw Error('Session changed');const r=await s.rpc(name,args);if(!fence.current())throw Error('Session changed');if(r.error)throw r.error;return r.data;}",
+      "count": 1
+    },
+    {
+      "before": "async function loadPublicationOptions(id,load){",
+      "after": "async function loadPublicationOptions(id,load){\n if(!fence.current())return;",
+      "count": 1
+    },
+    {
+      "before": "if(load!==publicationLoad)return;",
+      "after": "if(!fence.current()||load!==publicationLoad)return;",
+      "count": 3
+    },
+    {
+      "before": "function publicationButtons(){",
+      "after": "function publicationButtons(){\n if(!fence.current())return;",
+      "count": 1
+    },
+    {
+      "before": "async function loadPublication(id,item){",
+      "after": "async function loadPublication(id,item){\n if(!fence.current())return;",
+      "count": 1
+    },
+    {
+      "before": "if(load===publicationLoad)",
+      "after": "if(fence.current()&&load===publicationLoad)",
+      "count": 2
+    },
+    {
+      "before": "if(publishButton.disabled||",
+      "after": "if(!fence.current()||publishButton.disabled||",
+      "count": 1
+    },
+    {
+      "before": "p_items:selected});if(error)throw error;",
+      "after": "p_items:selected});if(!fence.current())return;if(error)throw error;",
+      "count": 1
+    },
+    {
+      "before": "await loadPublication(editId,{});\n",
+      "after": "await loadPublication(editId,{});\n  if(!fence.current())return;\n",
+      "count": 1
+    },
+    {
+      "before": "}catch(error){publicationNeedsReload=true;",
+      "after": "}catch(error){if(!fence.current())return;publicationNeedsReload=true;",
+      "count": 1
+    },
+    {
+      "before": "if(unpublishButton.disabled||",
+      "after": "if(!fence.current()||unpublishButton.disabled||",
+      "count": 1
+    },
+    {
+      "before": "const {data,error}=await s.rpc('unpublish_my_specialist_v1',{p_specialist_id:id});",
+      "after": "const {data,error}=await s.rpc('unpublish_my_specialist_v1',{p_specialist_id:id});\n  if(!fence.current())return;",
+      "count": 1
+    },
+    {
+      "before": "await loadPublication(id,{});",
+      "after": "await loadPublication(id,{});\n  if(!fence.current())return;",
+      "count": 4
+    },
+    {
+      "before": "}catch{\n  publicationNeedsReload=true;",
+      "after": "}catch{\n  if(!fence.current())return;\n  publicationNeedsReload=true;",
+      "count": 2
+    },
+    {
+      "before": "if(activityButton.disabled||",
+      "after": "if(!fence.current()||activityButton.disabled||",
+      "count": 1
+    },
+    {
+      "before": "const {data,error}=await s.rpc('set_my_specialist_activity_v1',{p_specialist_id:id,p_is_active:nextActive});",
+      "after": "const {data,error}=await s.rpc('set_my_specialist_activity_v1',{p_specialist_id:id,p_is_active:nextActive});\n  if(!fence.current())return;",
+      "count": 1
+    },
+    {
+      "before": "const failLoad=message=>{note.textContent=message;fields.disabled=true;save.disabled=true;};",
+      "after": "const failLoad=message=>{note.textContent=message;fields.disabled=true;save.disabled=true;};\n// Page lifetime only; server RPC authorization remains authoritative.\nconst fence=createPageSessionFence({onAuthStateChange:cb=>s.auth.onAuthStateChange(cb),getSession:async()=>{const r=await s.auth.getSession();if(r.error)throw r.error;return r;}},()=>{\n ready=false;publicationLoad++;publicationState=null;publicationOptions=[];editId=null;\n fields.disabled=true;save.disabled=true;publishButton.disabled=true;unpublishButton.disabled=true;activityButton.disabled=true;\n form.reset();publicationPreview.replaceChildren();selection.replaceChildren();\n const main=document.querySelector('main'),message=document.createElement('p'),link=document.createElement('a');\n message.setAttribute('role','status');message.textContent='Сессия или страница изменились. Откройте кабинет заново.';\n link.href='account-home.html';link.textContent='Мои профили';main.replaceChildren(message,link);\n},{allowAnonymous:true});\naddEventListener('pagehide',()=>fence.invalidate());",
+      "count": 1
+    },
+    {
+      "before": "const {data,error}=await withReadTimeout(s.auth.getSession());\n  if(error)throw error;\n  if(!data?.session){",
+      "after": "const started=await withReadTimeout(fence.start());\n  if(!started){\n   if(!fence.anonymous())return;",
+      "count": 1
+    },
+    {
+      "before": "const result=await withReadTimeout(s.rpc('get_my_specialists'));",
+      "after": "const result=await withReadTimeout(s.rpc('get_my_specialists'));\n   if(!fence.current())return;",
+      "count": 1
+    },
+    {
+      "before": "}catch{failLoad('Не удалось загрузить профиль.",
+      "after": "}catch{if(note.isConnected)failLoad('Не удалось загрузить профиль.",
+      "count": 1
+    },
+    {
+      "before": "event.preventDefault();if(!ready||busy||publicationBusy)return;",
+      "after": "event.preventDefault();if(!fence.current()||!ready||busy||publicationBusy)return;",
+      "count": 1
+    },
+    {
+      "before": "p_description:String(fd.get('description')||'').trim()||null});\n  if(error){",
+      "after": "p_description:String(fd.get('description')||'').trim()||null});\n  if(!fence.current())return;\n  if(error){",
+      "count": 1
+    },
+    {
+      "before": "}catch{note.textContent='Не удалось подтвердить сохранение.",
+      "after": "}catch{if(!fence.current())return;note.textContent='Не удалось подтвердить сохранение.",
+      "count": 1
+    },
+    {
+      "before": "finally{busy=false;fields.disabled=false;publicationButtons();}",
+      "after": "finally{busy=false;if(fence.current()){fields.disabled=false;publicationButtons();}}",
+      "count": 1
+    }
+  ],
+  "limitations": [
+    "No real Auth or server authorization test.",
+    "Existing pending writes cannot be undone; preserve replay keys; prevent late UI and further RPCs only.",
+    "Pagehide invalidates the document; user reopens via existing account home. Other specialist pages not covered.",
+    "No protected source or manifest changes."
+  ],
+  "supersedes_overlay_blob": "3f4096f1ce74cffc0174c94af05f5ef696b8aa25",
+  "startup_fix": "Show initialization error only while the original editor is still connected; do not revive invalidated document."
+}
