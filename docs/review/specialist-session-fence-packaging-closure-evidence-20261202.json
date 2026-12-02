@@ -1,0 +1,61 @@
+{
+  "status": "REVIEW_ONLY_PACKAGING_CLOSURE_PASS_NOT_INTEGRATED",
+  "related": [
+    "af75403d",
+    "436f99a7",
+    "8475afe7"
+  ],
+  "overlay": {
+    "commit": "c90455b1d4a000b68c657db7a45d0d903ee8166e",
+    "path": "docs/review/specialist-session-fence-packaging-overlay-20261202.json",
+    "blob": "e99b446d2de1dca0cc2f90c7c5fbcf465fa540c7",
+    "sha256": "4836777fec704667518c268cc67bd9ff68a74ef9ef094f0ca0e8dab641c725bc"
+  },
+  "proposed_files": [
+    {
+      "path": "scripts/build-specialist-staging.py",
+      "base_blob": "801c85fed8b5f0540320e2f98ce862aeae9de15a",
+      "candidate_blob": "5f86cc48fa04c3d7fb5d574369da6979812f84ae",
+      "sha256": "6e23ad79eae87bd52e21c62f0f1120fbd7e0690ee492984f68c091cbe07eb1db"
+    },
+    {
+      "path": "scripts/build-pages.mjs",
+      "base_blob": "ae33c76086bf05fab4fcfd8d15a81073b18703f7",
+      "candidate_blob": "e6ae896b037296d77476e262e5671715bc748281",
+      "sha256": "01abafdb373bb6b603246984f3dc3695801f779126807747c27d537f551c9072"
+    },
+    {
+      "path": "scripts/pages-files.json",
+      "base_blob": "77d8475691d817ea7ceb936c77ecfcb303297df4",
+      "candidate_blob": "6da175ad87580b6153edcf1779e46657bc13ae3d",
+      "sha256": "692f87dc8b550336fabc7ef754664b40a81968a69f2e1fb45b44b16f1da73f16"
+    }
+  ],
+  "test": {
+    "commit": "097eef3883cd1fae4034329c09b554cf56fe0e41",
+    "path": "docs/review/specialist-session-fence-packaging-closure-20261202.py.txt",
+    "blob": "e3578b6c29fd72a4e5ae391c3d518736c2306e76",
+    "sha256": "db450e8c3bbe10c0fe04eaefb1af4c2756ffa53b6b6c672cb5fa9d67cdef84ec",
+    "device": "Yumis-PC",
+    "pid": 13604,
+    "exit": 0,
+    "passed": 8,
+    "scenarios": [
+      "both builders include exact bytes; checksum; private manifest excluded",
+      "missing module rejected",
+      "tampered module rejected",
+      "missing pin rejected",
+      "duplicate pin rejected",
+      "missing editor import rejected",
+      "missing Pages manifest entry rejected",
+      "unrelated .mjs still rejected"
+    ],
+    "additional": "All three prospective file overlays reverse to exact pinned base bytes. Failed validations preserve prior outputs. Exact Pages manifest adds only one name. Fixture SDK mocked, no real npm/install/network."
+  },
+  "design_decisions": "Use existing gateway manifest as trust input; require one exact module digest and exact editor import anchor; restrict .mjs allowlist to one named module. No generic import parser or duplicate trust registry.",
+  "remaining": [
+    "Actual cumulative protected gateway manifest blob0da01b93e603fab1acaefae3b5b343534628881f must be reconstructed before proposing exact new full manifest bytes and approved repin; current proposal is structural only (editor SHA update plus new dependency record, preserve all else).",
+    "Independent approval of changed builders, manifest, and source; no new archive/full tree/CI/actual SDK/hosted MIME/Auth proof.",
+    "No protected runtime source, manifest, workflow, SQL, ACL, deployment or production writes. Candidate remains inert."
+  ]
+}
