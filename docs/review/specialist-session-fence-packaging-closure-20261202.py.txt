@@ -1,0 +1,98 @@
+"""Verify proposed exact packaging overlay on pinned builders, fixtures only."""
+import hashlib,io,json,os,pathlib,runpy,subprocess,sys,tempfile,zipfile
+from unittest.mock import patch
+def blob(raw):
+    return hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def main(inputs):
+    inputs=pathlib.Path(inputs).resolve()
+    spec_raw=(inputs/"packaging-overlay.json").read_bytes()
+    assert blob(spec_raw)=="e99b446d2de1dca0cc2f90c7c5fbcf465fa540c7"
+    spec=json.loads(spec_raw)
+    dep=(inputs/"company-session-fence.mjs").read_bytes()
+    assert blob(dep)==spec["dependency"]["blob"] and sha(dep)==spec["dependency"]["sha256"]
+    with tempfile.TemporaryDirectory(prefix="fence-closure-",dir=inputs) as t:
+        root=pathlib.Path(t);source=root/"source";source.mkdir()
+        (source/"staging/specialist").mkdir(parents=True)
+        (source/"scripts").mkdir();(source/"docs").mkdir()
+        output=root/"public";archive=root/"candidate.zip"
+        for item in spec["files"]:
+            name=pathlib.Path(item["path"]).name
+            raw=(inputs/name).read_bytes();assert blob(raw)==item["base_blob"]
+            candidate=raw.decode()
+            for e in item["edits"]:
+                assert candidate.count(e["before"])==e["count"]
+                candidate=candidate.replace(e["before"],e["after"])
+            (root/name).write_bytes(candidate.encode())
+            reverse=candidate
+            for e in reversed(item["edits"]):
+                assert reverse.count(e["after"])==e["count"]
+                reverse=reverse.replace(e["after"],e["before"])
+            assert reverse.encode()==raw
+            print("PIN "+name+" "+blob(candidate.encode())+" SHA256 "+sha(candidate.encode()))
+        actual_manifest=json.loads((root/"pages-files.json").read_bytes())
+        old_manifest=json.loads((inputs/"pages-files.json").read_bytes())
+        assert len(actual_manifest)==len(old_manifest)+1 and actual_manifest.count("company-session-fence.mjs")==1
+        assert [x for x in actual_manifest if x!="company-session-fence.mjs"]==old_manifest
+        editor=source/"account-create-specialist.html"
+        html=b"""<html><head></head><body><script type="module">import {createPageSessionFence} from './company-session-fence.mjs';const url=new URL('specialist-public.html',location.href);</script></body></html>"""
+        module=source/"company-session-fence.mjs"
+        public=source/"staging/specialist/public.html"
+        public.write_bytes(b"<html><head></head><body></body></html>")
+        manifest=source/"scripts/pages-files.json"
+        gateway=source/"docs/SPECIALIST_GATEWAY_HASHES_2026-10-27.json"
+        entry={"file":module.name,"sha256":sha(dep)}
+        def fixtures():
+            editor.write_bytes(html);module.write_bytes(dep)
+            manifest.write_text(json.dumps([editor.name,module.name]),encoding="utf-8")
+            gateway.write_text(json.dumps({"files":[entry]}),encoding="utf-8")
+        def fake_sdk(args,**kwargs):
+            assert args[1]=="node_modules/@supabase/supabase-js/dist/index.mjs"
+            target=next(x.removeprefix("--outfile=") for x in args if x.startswith("--outfile="))
+            pathlib.Path(target).write_bytes(b"// Synthetic SDK stub; no network")
+            return subprocess.CompletedProcess(args,0)
+        def run_staging():
+            cwd=os.getcwd()
+            try:
+                os.chdir(source)
+                with patch.object(sys,"argv",[str(root/"build-specialist-staging.py"),str(archive)]),patch.object(sys,"stdin",io.StringIO("sb_publishable_OFFLINE_FIXTURE")),patch.object(subprocess,"run",fake_sdk):
+                    runpy.run_path(str(root/"build-specialist-staging.py"),run_name="__main__")
+            finally:os.chdir(cwd)
+        def run_pages():
+            js="import {buildPages} from "+json.dumps((root/"build-pages.mjs").as_uri())+";await buildPages("+json.dumps(str(source))+","+json.dumps(str(output))+");"
+            return subprocess.run(["node","--input-type=module","-e",js],capture_output=True,encoding="utf-8")
+        def output_snapshot():
+            return {str(p.relative_to(output)):p.read_bytes() for p in output.rglob("*") if p.is_file()}
+        fixtures();run_staging();result=run_pages();assert result.returncode==0,result.stderr
+        with zipfile.ZipFile(archive) as z:
+            assert z.read(module.name)==dep and (sha(dep)+"  "+module.name+"\n").encode() in z.read("SHA256SUMS")
+        assert (output/module.name).read_bytes()==dep
+        assert not (output/"docs").exists()
+        original_zip=archive.read_bytes();original_pages=output_snapshot()
+        print("PASS both builders include exact bytes; checksum; private manifest excluded")
+        cases=[
+            ("missing module",lambda:module.unlink(),"Missing regular session fence module","ENOENT"),
+            ("tampered module",lambda:module.write_bytes(dep+b"\n// changed"),"Session fence pin mismatch","Session fence pin mismatch"),
+            ("missing pin",lambda:gateway.write_text('{"files":[]}',encoding="utf-8"),"Session fence pin mismatch","Session fence pin mismatch"),
+            ("duplicate pin",lambda:gateway.write_text(json.dumps({"files":[entry,entry]}),encoding="utf-8"),"Session fence pin mismatch","Session fence pin mismatch"),
+            ("missing import",lambda:editor.write_bytes(html.replace(b"import {createPageSessionFence} from './company-session-fence.mjs';",b"")),"Missing exact specialist session fence import","Missing exact specialist session fence dependency"),
+        ]
+        for label,mutate,stage_error,pages_error in cases:
+            fixtures();mutate()
+            try:run_staging()
+            except (ValueError,FileNotFoundError) as e:assert stage_error in str(e),repr(e)
+            else:raise AssertionError(label+" staging accepted")
+            result=run_pages();assert result.returncode!=0 and pages_error in result.stderr,result.stderr
+            assert archive.read_bytes()==original_zip and output_snapshot()==original_pages
+            print("PASS "+label+" rejected by both; prior outputs intact")
+        fixtures();manifest.write_text(json.dumps([editor.name]),encoding="utf-8")
+        result=run_pages();assert result.returncode!=0 and "Missing exact specialist session fence dependency" in result.stderr
+        assert output_snapshot()==original_pages
+        print("PASS missing Pages manifest entry rejected; prior output intact")
+        fixtures();(source/"unrelated.mjs").write_text("// unrelated",encoding="utf-8")
+        manifest.write_text(json.dumps([editor.name,module.name,"unrelated.mjs"]),encoding="utf-8")
+        result=run_pages();assert result.returncode!=0 and "Unsafe public path: unrelated.mjs" in result.stderr
+        assert output_snapshot()==original_pages
+        print("PASS unrelated .mjs still rejected")
+        print("TOTAL 8/8; exact overlay reverse checks; no full build or real SDK")
+if __name__=="__main__":main(sys.argv[1])
