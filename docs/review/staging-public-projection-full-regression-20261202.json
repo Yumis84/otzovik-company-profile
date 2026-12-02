@@ -1,0 +1,50 @@
+{
+  "status": "OFFLINE_FULL_REGRESSION_PASS_RELEASE_NO_GO",
+  "supersedes_candidate_byte_pin_in": "a28f5d1c69e7772179395a9f3a49f863332cd94a",
+  "patch": {
+    "commit": "dd43ed52292f57c7fc59a65292e30467d69be926",
+    "blob": "b7ef27b296a88bf2a5717337c9ad0d57e54ece6b",
+    "unchanged": true
+  },
+  "diagnostic": {
+    "pid": 2912,
+    "exit": 0,
+    "root_cause": "Default Windows Git apply converts LF to CRLF; prior candidate a8bdc470 and SHA256 85e36c3b identify CRLF worktree bytes only, not canonical LF Git blob. Default reverse likewise returns CRLF. Explicit core.autocrlf=false yields canonical LF bytes and exact reversal.",
+    "canonical_candidate_blob": "9b88d04a20a5205c135b0f2b54acb7bcdc331942",
+    "canonical_candidate_sha256": "b76df0ed4870af5d49b0cbe4af735dae9270b6a9edb316f270152b2ea19cf1da",
+    "canonical_candidate_bytes": 7721,
+    "projection_blob": "9f62f9291515521e8f75a4d89e38a105053a77f5",
+    "restored_base_blob": "1505eb86e02b452771489762710da28e7ec74fb6"
+  },
+  "test": {
+    "commit": "8940b2940f0a9fcdbf2a9b1d7a75fbee94c09f25",
+    "path": "docs/review/staging-public-projection-integration-test.py.txt",
+    "blob": "5319de338b1da2b8fc6d72ec785d4d2e10d11e89",
+    "sha256": "3af079ccbf57e8949d8c285986ef4c58fb03857deb8345b0fdf9d8fa4e36a96a",
+    "device": "Yumis-PC",
+    "pid": 12152,
+    "exit": 0,
+    "passed": 12,
+    "total": 12,
+    "checks": [
+      "exact patch application and reverse check",
+      "no-media projected render and manifest/register",
+      "exported media projection and artifact digest",
+      "malformed media type",
+      "unknown media type",
+      "extra exported media",
+      "missing exported media",
+      "wrong exported media reference",
+      "duplicate exported media reference",
+      "renderer mismatch before upload",
+      "artifact readback mismatch before registration",
+      "exact reverse restoration"
+    ],
+    "prior_failed_pin_check": {
+      "pid": 25724,
+      "exit": 1,
+      "reason": "test initially expected CRLF blob while explicitly applying LF mode; corrected test pin only"
+    }
+  },
+  "limitations": "Mock transport and fake exported bytes. No hosted requests, real decoding, SQL, real Auth or deploy. Patch remains inert; production publisher branch untouched. No new runtime modifications; independent review and existing launch gates remain."
+}
