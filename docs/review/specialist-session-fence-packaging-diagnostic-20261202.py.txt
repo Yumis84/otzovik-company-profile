@@ -1,0 +1,84 @@
+"""Offline packaging diagnostic: pinned builders, synthetic source, no network/SDK build."""
+import contextlib, hashlib, io, json, os, pathlib, runpy, subprocess, sys, tempfile, zipfile
+from unittest.mock import patch
+
+def blob(raw):
+    return hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+
+def main(inputs):
+    inputs=pathlib.Path(inputs).resolve()
+    staging=inputs/"build-specialist-staging.py"
+    pages=inputs/"build-pages.mjs"
+    dep=inputs/"company-session-fence.mjs"
+    assert blob(staging.read_bytes())=="801c85fed8b5f0540320e2f98ce862aeae9de15a"
+    assert blob(pages.read_bytes())=="ae33c76086bf05fab4fcfd8d15a81073b18703f7"
+    assert blob(dep.read_bytes())=="f4758bc7b638d12c214bc835e9b26874cd0aaa15"
+    with tempfile.TemporaryDirectory(prefix="packaging-fixture-",dir=inputs) as t:
+        root=pathlib.Path(t)
+        source=root/"source";source.mkdir()
+        (source/"staging/specialist").mkdir(parents=True)
+        (source/"scripts").mkdir()
+        (source/"account-create-specialist.html").write_text(
+            '<html><head></head><body><script type="module">import {createPageSessionFence} from "./company-session-fence.mjs";const url=new URL(\'specialist-public.html\',location.href);</script></body></html>',encoding="utf-8")
+        (source/"staging/specialist/public.html").write_text("<html><head></head><body></body></html>",encoding="utf-8")
+        (source/dep.name).write_bytes(dep.read_bytes())
+        def fake_sdk(args,**kwargs):
+            assert args[1]=="node_modules/@supabase/supabase-js/dist/index.mjs"
+            target=next(x.removeprefix("--outfile=") for x in args if x.startswith("--outfile="))
+            pathlib.Path(target).write_bytes(b"// Synthetic SDK stub; no network")
+            return subprocess.CompletedProcess(args,0)
+        def run_staging(builder,archive):
+            cwd=os.getcwd()
+            try:
+                os.chdir(source)
+                with patch.object(sys,"argv",[str(builder),str(archive)]),patch.object(sys,"stdin",io.StringIO("sb_publishable_OFFLINE_FIXTURE")),patch.object(subprocess,"run",fake_sdk):
+                    runpy.run_path(str(builder),run_name="__main__")
+            finally:os.chdir(cwd)
+            with zipfile.ZipFile(archive) as z:
+                return {n:z.read(n) for n in z.namelist()}
+        base=run_staging(staging,root/"base.zip")
+        assert b"./company-session-fence.mjs" in base["account-create-specialist.html"]
+        assert dep.name not in base and dep.name.encode() not in base["SHA256SUMS"]
+        print("REPRO staging omits required module and its checksum")
+        # Narrow prospective inclusion only; no source repository changes.
+        text=staging.read_text(encoding="utf-8")
+        old="assets['SHA256SUMS']=''.join("
+        assert text.count(old)==1
+        new="fence = Path('company-session-fence.mjs')\nif not fence.is_file() or fence.is_symlink(): raise ValueError('Missing regular session fence module')\nassets[fence.name] = fence.read_bytes()\n"+old
+        staging_candidate=root/"staging-candidate.py"
+        staging_candidate.write_bytes(text.replace(old,new).encode())
+        candidate=run_staging(staging_candidate,root/"candidate.zip")
+        assert candidate[dep.name]==dep.read_bytes()
+        assert (hashlib.sha256(dep.read_bytes()).hexdigest()+"  "+dep.name+"\n").encode() in candidate["SHA256SUMS"]
+        assert set(candidate)-set(base)=={dep.name}
+        assert all(candidate[n]==base[n] for n in base if n!="SHA256SUMS")
+        print("PASS proposed explicit staging inclusion, exact bytes and checksum")
+        manifest=source/"scripts/pages-files.json"
+        def run_pages(builder):
+            js="import {buildPages} from "+json.dumps(builder.as_uri())+";await buildPages("+json.dumps(str(source))+","+json.dumps(str(root/"public"))+");"
+            return subprocess.run(["node","--input-type=module","-e",js],capture_output=True,encoding="utf-8")
+        manifest.write_text(json.dumps(["account-create-specialist.html"]),encoding="utf-8")
+        result=run_pages(pages);assert result.returncode==0,result.stderr
+        assert not (root/"public"/dep.name).exists()
+        print("REPRO Pages succeeds despite missing inline module import")
+        manifest.write_text(json.dumps(["account-create-specialist.html",dep.name]),encoding="utf-8")
+        result=run_pages(pages)
+        assert result.returncode!=0 and "Unsafe public path: company-session-fence.mjs" in result.stderr
+        print("REPRO Pages rejects explicit module manifest entry")
+        # Allow only the named module, not arbitrary .mjs files.
+        text=pages.read_text(encoding="utf-8")
+        old="|profile\\.(?:json|md)"
+        assert text.count(old)==1
+        pages_candidate=root/"pages-candidate.mjs"
+        pages_candidate.write_bytes(text.replace(old,"|company-session-fence\\.mjs"+old).encode())
+        result=run_pages(pages_candidate)
+        assert result.returncode==0,result.stderr
+        assert (root/"public"/dep.name).read_bytes()==dep.read_bytes()
+        (source/"unrelated.mjs").write_text("// unrelated",encoding="utf-8")
+        manifest.write_text(json.dumps(["account-create-specialist.html",dep.name,"unrelated.mjs"]),encoding="utf-8")
+        result=run_pages(pages_candidate)
+        assert result.returncode!=0 and "Unsafe public path: unrelated.mjs" in result.stderr
+        print("PASS narrow Pages allowlist accepts only named module")
+        print("TOTAL 5/5; reproductions 3, prospective checks 2; no real SDK/build configuration")
+if __name__=="__main__":
+    main(sys.argv[1])
