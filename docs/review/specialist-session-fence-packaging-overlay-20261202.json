@@ -1,0 +1,75 @@
+{
+  "status": "INERT_REVIEW_ONLY_PROPOSED_NO_GO",
+  "related": "af75403d; V2 436f99a7; prior packaging proof PID9660",
+  "dependency": {
+    "path": "company-session-fence.mjs",
+    "source_commit": "52952997bb4188e0b6bc7b157cb19a41ee6ad97b",
+    "blob": "f4758bc7b638d12c214bc835e9b26874cd0aaa15",
+    "sha256": "5170da5d2c501a0c6753256c09eedff6f0927ec6da39f5a4654ad50c71830ab1"
+  },
+  "files": [
+    {
+      "path": "scripts/build-specialist-staging.py",
+      "base_blob": "801c85fed8b5f0540320e2f98ce862aeae9de15a",
+      "ref": "aac0252",
+      "edits": [
+        {
+          "before": "from hashlib import sha256\n",
+          "after": "from hashlib import sha256\nimport json\n",
+          "count": 1
+        },
+        {
+          "before": "assets['SHA256SUMS']=''.join(",
+          "after": "fence = Path('company-session-fence.mjs')\nif not fence.is_file() or fence.is_symlink(): raise ValueError('Missing regular session fence module')\nfence_bytes = fence.read_bytes()\npins = json.loads(Path('docs/SPECIALIST_GATEWAY_HASHES_2026-10-27.json').read_text(encoding='utf-8'))['files']\nexpected = [p['sha256'] for p in pins if p['file'] == fence.name]\nif expected != [sha256(fence_bytes).hexdigest()]: raise ValueError('Session fence pin mismatch')\nif assets.get('account-create-specialist.html', b'').count(b\"import {createPageSessionFence} from './company-session-fence.mjs';\") != 1: raise ValueError('Missing exact specialist session fence import')\nassets[fence.name] = fence_bytes\nassets['SHA256SUMS']=''.join(",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "scripts/build-pages.mjs",
+      "base_blob": "ae33c76086bf05fab4fcfd8d15a81073b18703f7",
+      "ref": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+      "edits": [
+        {
+          "before": "import path from 'node:path';",
+          "after": "import path from 'node:path';\nimport {createHash} from 'node:crypto';",
+          "count": 1
+        },
+        {
+          "before": "|profile\\.(?:json|md)",
+          "after": "|company-session-fence\\.mjs|profile\\.(?:json|md)",
+          "count": 1
+        },
+        {
+          "before": " // Static HTML/CSS resource references;",
+          "after": " if(allowed.has('account-create-specialist.html')){\n  const name='company-session-fence.mjs',fence=contents.get(name),editor=contents.get('account-create-specialist.html').toString('utf8');\n  if(!fence||editor.split(\"import {createPageSessionFence} from './company-session-fence.mjs';\").length!==2)throw Error('Missing exact specialist session fence dependency');\n  const pins=JSON.parse(await fs.readFile(path.join(source,'docs/SPECIALIST_GATEWAY_HASHES_2026-10-27.json'),'utf8')).files.filter(p=>p.file===name);\n  if(pins.length!==1||pins[0].sha256!==createHash('sha256').update(fence).digest('hex'))throw Error('Session fence pin mismatch');\n }\n // Static HTML/CSS resource references;",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "scripts/pages-files.json",
+      "base_blob": "77d8475691d817ea7ceb936c77ecfcb303297df4",
+      "ref": "45faea04077f1c46d9ea53d618184b6e6ba5699f",
+      "edits": [
+        {
+          "before": "  \"index.html\",",
+          "after": "  \"company-session-fence.mjs\",\n  \"index.html\",",
+          "count": 1
+        }
+      ]
+    }
+  ],
+  "protected_manifest_proposal": {
+    "path": "docs/SPECIALIST_GATEWAY_HASHES_2026-10-27.json",
+    "base_cumulative_blob": "0da01b93e603fab1acaefae3b5b343534628881f",
+    "expected_editor_sha256": "3e89e9e314706481f37a85a0232d97e6989a58e539cd1035be9476c2807d90a4",
+    "new_editor_sha256": "b3aa5d811c7e877bc1349314ac54db5f0a925ace15d855672783761b4ea29249",
+    "add_single_file_entry": {
+      "file": "company-session-fence.mjs",
+      "sha256": "5170da5d2c501a0c6753256c09eedff6f0927ec6da39f5a4654ad50c71830ab1"
+    },
+    "note": "Structural proposal only; exact cumulative manifest must be reconstructed before repin. Preserve companySource and every other pin/metadata. No actual protected file edits."
+  },
+  "design": "Use existing approved gateway manifest as trust input; it must itself be independently reviewed/pinned. Byte-exact module digest checked before output replacement. Require exact static import only for current reviewed editor, not general JS import parsing. No new runtime or network dependencies."
+}
