@@ -10,10 +10,10 @@ a{color:#175cd3}.field{display:block;margin:18px 0;font-size:14px;font-weight:75
 input,textarea{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid #d0d5dd;border-radius:9px;font:inherit}
 .slug-field{display:flex;align-items:stretch;margin-top:7px;border:1px solid #d0d5dd;border-radius:9px;overflow:hidden;background:#fff}.slug-field:focus-within{outline:2px solid #84caff;outline-offset:1px}.slug-field input{margin:0;border:0;border-radius:0;min-width:0;flex:1;padding:12px 2px;outline:none}.slug-part{display:flex;align-items:center;padding:0 8px;color:#667085;font-weight:500;white-space:nowrap;background:transparent}.slug-part:first-child{padding-left:12px;padding-right:3px}.slug-part:last-child{padding-left:2px;padding-right:12px}.slug-preview{display:block;margin-top:8px;color:#475467;font-size:13px;font-weight:500;overflow-wrap:anywhere}.slug-preview strong{color:#175cd3;font-weight:750}textarea{min-height:100px;resize:vertical}.notice{background:#eff8ff;border:1px solid #b2ddff;border-radius:10px;padding:14px}
 button{background:#101828;color:white;border:0;border-radius:10px;padding:13px 16px;font:inherit;font-weight:800}
-button:disabled{opacity:.5;cursor:not-allowed}.hint{font-size:12px}
+button:disabled{opacity:.5;cursor:not-allowed}.hint{font-size:12px}.specialist-sections{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.specialist-sections[hidden]{display:none}.specialist-sections a{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;border:1px solid #d0d5dd;border-radius:10px;text-decoration:none;font-weight:700;background:#f0f5ff}
 </style></head>
 <body><main class="wrap"><a href="account-create-profile.html">← Выбор типа профиля</a>
-<section class="card"><a href="account-home.html">Мои профили</a><h1>Индивидуальный специалист</h1>
+<section class="card"><a href="account-home.html">Мои профили</a><h1>Индивидуальный специалист</h1><nav id="specialist-sections" class="specialist-sections" aria-label="Разделы специалиста" hidden></nav>
 <p class="notice" role="status"><strong>Черновик специалиста.</strong> Профиль не публикуется автоматически.</p>
 <form id="preview"><fieldset id="fields" disabled style="border:0;padding:0;margin:0;min-width:0">
 <label class="field">Публичное имя *<input name="display_name" required minlength="2" maxlength="150" autocomplete="name" placeholder="Как вас будут видеть клиенты"></label>
@@ -22,7 +22,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.hint{font-size:12px}
 <label class="field">Специализация<input name="specialization" maxlength="160" placeholder="Например, предметная съёмка"></label>
 <label class="field">Город<input name="city" maxlength="120" placeholder="Или укажите «Работаю онлайн»"></label>
 <label class="field">Описание<textarea name="description" maxlength="2000" placeholder="Опишите опыт, услуги и подход к работе"></textarea></label>
-<p class="hint">Черновик виден только вам. Адрес резервируется при создании и пока не меняется. Публикация, услуги и отзывы будут доступны на следующем этапе.</p>
+<p class="hint">Черновик виден только вам. Адрес резервируется при создании и пока не меняется. Услуги и контакты можно настроить после сохранения. Публикация и отзывы пока недоступны.</p>
 <button type="submit" id="save" disabled>Сохранить черновик</button>
 </fieldset><p id="save-note" class="hint" role="status" aria-live="polite">Загружаем профиль…</p>
 </form></section></main>
@@ -35,8 +35,10 @@ const params=new URLSearchParams(location.search);
 const editing=params.has('id');
 const editId=params.get('id');
 let ready=false,busy=false;
+const sections=document.getElementById("specialist-sections");
+function showSections(id){sections.replaceChildren();for(const [file,label] of [["account-specialist-services.html","Услуги"],["account-specialist-contacts.html","Контакты и работа"]]){const a=document.createElement("a");a.href=file+"?id="+encodeURIComponent(id);a.textContent=label;sections.append(a)}sections.hidden=false;}
 const sessionGuard=observePageSession(s.auth,()=>{
- ready=false;form.reset();fields.disabled=true;save.disabled=true;
+ ready=false;sections.hidden=true;sections.replaceChildren();form.reset();fields.disabled=true;save.disabled=true;
  note.textContent='Сессия изменилась. Откройте «Мои профили» заново.';
 });
 const slugInput=form.elements.namedItem('slug'),urlPreview=document.getElementById('specialist-url');
@@ -60,7 +62,7 @@ async function initialize(){
    if(!item||item.profile_status!=='draft'){failLoad('Черновик не найден или недоступен.');return;}
    for(const key of ['display_name','slug','profession','specialization','city','description'])form.elements.namedItem(key).value=item[key]||'';
    form.elements.namedItem('slug').readOnly=true;updateUrlPreview();
-   save.textContent='Сохранить изменения';
+   save.textContent='Сохранить изменения';showSections(editId);
   }
   ready=true;fields.disabled=false;save.disabled=false;note.textContent='Изменения сохранятся только после нажатия кнопки.';
  }catch{if(sessionGuard.current())failLoad('Не удалось загрузить профиль. Проверьте соединение и обновите страницу.');}
