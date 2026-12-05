@@ -6,12 +6,10 @@ import{chromium}from'playwright';
 
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const companyId='11111111-2222-4333-8444-555555555555';
-const pilot=['account-profile.html','account-billing.html','account-services.html'];
-const control='account-branches.html';
+const pilot=['account-profile.html','account-billing.html','account-services.html','account-access.html','account-ai-assistant.html','account-analytics.html','account-branches.html','account-media.html','account-notifications.html','account-qna.html','account-reviews.html','account-sources.html'];
 const initialFiles=['account-home.html','account-profile.html','account-branches.html','account-services.html','account-media.html','account-reviews.html','account-qna.html','account-sources.html','account-billing.html','account-ai-assistant.html','account-notifications.html','account-analytics.html'];
 const hidden={owner:[],admin:['account-access.html','account-billing.html'],analyst:['account-access.html','account-billing.html','account-profile.html','account-branches.html','account-services.html','account-media.html','account-reviews.html','account-qna.html','account-sources.html']};
 const moduleSource=await fs.readFile(path.join(root,'account-compact-navigation.js'),'utf8');
-assert(!(await fs.readFile(path.join(root,control),'utf8')).includes('account-compact-navigation.js'),`${control} source must remain outside pilot`);
 const supabaseMock=`
 const wait=()=>new Promise(resolve=>setTimeout(resolve,250));
 const result=data=>({data,error:null});
@@ -52,11 +50,10 @@ try{
  }
  console.log('PASS synthetic-role presenter: owner/admin/analyst at 390/1280');
 
- for(const role of Object.keys(hidden))for(const file of[...pilot,control])for(const width of[390,1280]){
+ for(const role of Object.keys(hidden))for(const file of pilot)for(const width of[390,1280]){
   const page=await browser.newPage({viewport:{width,height:900}});await page.addInitScript(value=>{globalThis.__compactTestRole=value},role);await page.route('**/*',localRoute);
   await page.goto(`https://compact.test/${file}?company_id=${companyId}`,{waitUntil:'domcontentloaded'});
   const source=page.locator('main nav[aria-label="Навигация кабинета"]'),compact=page.locator('.account-compact-nav');
-  if(file===control){await page.waitForTimeout(650);assert.equal(await compact.count(),0,`${control} must remain outside pilot`);await page.close();continue}
   await page.waitForSelector('.account-compact-nav',{state:'attached'});
   assert.deepEqual(await hrefs(compact.locator('a')),await hrefs(source.locator('a')),'presenter mirrors source during auth settlement');
   await page.waitForTimeout(650);
@@ -66,5 +63,5 @@ try{
   if(width===390){await compact.locator('button').click();assert.equal(await compact.locator('.account-compact-nav-menu').isVisible(),true);for(const candidate of hidden[role])if(!settledSource.includes(candidate))assert(!(await hrefFiles(compact.locator('a'))).includes(candidate),`must not restore hidden ${candidate}`)}
   await page.close();
  }
- console.log('PASS actual HTML: profile/billing/services at 390/1280 across auth settlement and owner/admin/analyst; branches unchanged');
+ console.log('PASS actual HTML: all 12 company sections at 390/1280 across auth settlement and owner/admin/analyst');
 }finally{await browser.close()}

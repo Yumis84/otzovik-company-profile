@@ -1,3 +1,4 @@
+import {installCompactNavigation} from './account-compact-navigation.js';
 const SUPABASE_URL='https://rzhlcszqtuhkhfibygnk.supabase.co';
 const SUPABASE_KEY='sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-';
 const params=new URLSearchParams(location.search);
@@ -25,6 +26,7 @@ ensureHomeNav();
 ensureSourcesNav();
 keepContext();
 mount();
+installCompactNavigation(document.querySelector('main nav[aria-label]'));
 revealActiveNav();
 
 async function load(){const nameEl=document.getElementById('active-company-name'),avatar=document.getElementById('active-company-avatar');try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm');const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
