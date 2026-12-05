@@ -10,6 +10,7 @@
   "account-branches.css",
   "account-branches.html",
   "account-claim.html",
+  "account-compact-navigation.js",
   "account-company-context.js",
   "account-create-company.html",
   "account-create-profile.html",

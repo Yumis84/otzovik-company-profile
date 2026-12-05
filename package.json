@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node tests/specialist-acceptance.mjs",
     "test:browser": "node tests/specialist-browser.mjs",
+    "test:compact-nav": "node tests/compact-navigation-browser.mjs",
     "build:pages": "node scripts/build-pages.mjs",
     "test:pages": "node tests/pages-artifact.mjs"
   },

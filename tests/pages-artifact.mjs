@@ -10,7 +10,7 @@ try{
  const output=path.join(temp,'public');const files=await buildPages(root,output);
  for(const file of files)assert.deepEqual(await fs.readFile(path.join(output,file)),await fs.readFile(path.join(root,file)));
  for(const file of ['sql','tests','scripts','docs','agent-logs','node_modules','package.json','.github'])await assert.rejects(fs.stat(path.join(output,file)),{code:'ENOENT'});
- for(const file of ['account-create-specialist.html','account-company-context.js','account-mobile-swipe.js','profile.json','reviews/index.html','.nojekyll'])assert(files.includes(file));
+ for(const file of ['account-create-specialist.html','account-compact-navigation.js','account-company-context.js','account-mobile-swipe.js','profile.json','reviews/index.html','.nojekyll'])assert(files.includes(file));
  const source=path.join(temp,'fixture');await fs.mkdir(path.join(source,'scripts'),{recursive:true});
  await fs.writeFile(path.join(source,'index.html'),'<link href="missing.css">');
  await fs.writeFile(path.join(source,'scripts/pages-files.json'),JSON.stringify(['index.html']));

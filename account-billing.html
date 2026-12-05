@@ -63,4 +63,4 @@ try{
 }catch(e){if(pageSession.valid()){el('company-context').textContent='Компания не определена';el('plans').innerHTML='<div class="plan-option"><b>Не удалось загрузить компанию</b><p>'+esc(e.message||'Система временно недоступна.')+'</p></div>';el('payment-state').textContent='История платежей недоступна';el('payment-note').textContent='Сначала выберите доступную вам компанию.';el('data-note').textContent='Не удалось получить данные текущей компании.'}}
 
 </script>
-<script defer src="account-mobile-swipe.js?v=6"></script></body></html>
+<script type="module">import{installCompactNavigation}from'./account-compact-navigation.js';installCompactNavigation(document.querySelector('main nav[aria-label="Навигация кабинета"]'))</script><script defer src="account-mobile-swipe.js?v=6"></script></body></html>
