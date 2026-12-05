@@ -33,6 +33,7 @@
   "account-reviews.html",
   "account-services.css",
   "account-services.html",
+  "account-session-guard.js",
   "account-sources.css",
   "account-sources.html",
   "index.html",

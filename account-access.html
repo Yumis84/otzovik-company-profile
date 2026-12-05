@@ -11,7 +11,7 @@
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
 const sb=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');
 const qs=new URLSearchParams(location.search), token=qs.get('invite'); const $=id=>document.getElementById(id);
-const companyId=()=>qs.get('company_id')||localStorage.getItem('otzovik_active_company_id')||sessionStorage.getItem('otzovik_active_company_id');
+const companyId=()=>qs.get('company_id')??localStorage.getItem('otzovik_active_company_id')??sessionStorage.getItem('otzovik_active_company_id');
 async function session(){const x=await sb.auth.getSession();return x.data.session}
 if(token){$('accept-card').hidden=false;$('accept').onclick=async()=>{const s=await session();if(!s){sessionStorage.setItem('otzovik_pending_invite',token);location.href='account-login.html?next='+encodeURIComponent('account-access.html?invite='+token);return}$('accept-status').textContent='Подтверждаем доступ…';const r=await sb.rpc('accept_company_access_invitation',{p_token:token});if(r.error){$('accept-status').textContent=r.error.message;return}$('accept-status').textContent='Доступ предоставлен. Компания добавлена в ваш кабинет.';setTimeout(()=>location.href='account-home.html',1200)}}
 async function loadOwner(){const s=await session();if(!s){if(!token)location.href='account-login.html';return}const id=companyId();if(!id)return;const mine=await sb.rpc('get_my_companies');const row=(mine.data||[]).find(x=>x?.company?.id===id);if(row?.membership?.role!=='owner')return;$('owner-ui').hidden=false;await refresh(id,s)}
