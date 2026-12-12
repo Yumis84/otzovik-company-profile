@@ -48,9 +48,69 @@ export function installCompactNavigation(nav){
  button.addEventListener('keydown',event=>{if(event.key==='ArrowDown'){event.preventDefault();open(true)}});
  menu.addEventListener('click',event=>{if(event.target.closest('a'))close()});
  host.addEventListener('keydown',event=>{if(event.key==='Escape'&&!menu.hidden){event.preventDefault();close(true)}});
- document.addEventListener('click',event=>{if(!host.contains(event.target))close()});
+ const outside=event=>{if(!host.contains(event.target))close()};
+ document.addEventListener('click',outside);
  host.addEventListener('focusout',event=>{if(!host.contains(event.relatedTarget))close()});
  const observer=new MutationObserver(refresh);observer.observe(nav,{childList:true,subtree:true,attributes:true,characterData:true});
+ // Release a removed shell and its cloned routes.
+ const lifecycle=new MutationObserver(()=>{if(!nav.isConnected||!host.isConnected)destroy()});
+ lifecycle.observe(nav.parentNode,{childList:true});
+ function destroy(){observer.disconnect();lifecycle.disconnect();document.removeEventListener('click',outside);close();menu.replaceChildren();current.textContent='';button.removeAttribute('aria-label');host.remove();installations.delete(nav)}
  refresh();
- const api={refresh};installations.set(nav,api);return api;
+ const api={refresh,close,destroy};installations.set(nav,api);return api;
+}
+
+// Shared presentation only. Callers own identity, rights, logo fetch and invalidation.
+// Existing class aliases and company element IDs are retained for existing callers.
+const contextCards=new WeakMap();
+function ensureContextCardStyles(){
+ if(document.getElementById('account-cabinet-context-card-style'))return;
+ const style=document.createElement('style');style.id='account-cabinet-context-card-style';
+ style.textContent=`
+  .cabinet-context-card{margin:14px 0 4px;padding:10px 12px;border:1px solid #e4e7ec;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 4px 14px rgba(16,24,40,.04)}
+  .cabinet-context-card[hidden]{display:none}
+  .cabinet-context-main{min-width:0;display:flex;align-items:center;gap:10px}
+  .cabinet-context-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#175cd3,#101828);color:#fff;font-weight:900;font-size:13px}
+  .cabinet-context-copy{min-width:0}
+  .cabinet-context-copy small{display:block;color:#667085;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  .cabinet-context-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+  .cabinet-context-change{flex:0 0 auto;color:#175cd3;text-decoration:none;font-size:12px;font-weight:800}
+  .cabinet-context-card[data-context-variant="company-section"] .cabinet-context-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  @media(max-width:600px){
+   .cabinet-context-card[data-context-variant="company-section"]{margin-top:10px}
+   .cabinet-context-card[data-context-variant="company-section"] .cabinet-context-avatar{width:36px;height:36px;flex-basis:36px}
+   .cabinet-context-card[data-context-variant="company-section"] .cabinet-context-copy strong{font-size:13px}
+   .cabinet-context-card[data-context-variant="company-section"] .cabinet-context-change{font-size:11px}
+  }
+ `;
+ document.head.append(style);
+}
+export function mountCabinetContextCard(bar,{kind,variant,label,name,avatarText,changeLabel}){
+ if(!bar)return null;
+ ensureContextCardStyles();
+ const company=kind==='company',prefix=company?'active-company':'specialist-context';
+ bar.classList.add('cabinet-context-card',company?'active-company-context':'specialist-context');
+ bar.dataset.contextVariant=variant;
+ let card=contextCards.get(bar);
+ if(!card||card.kind!==kind||!bar.contains(card.main)||!bar.contains(card.change)){
+  const make=(tag,cls)=>{const el=document.createElement(tag);el.className=cls;return el};
+  const main=make('div','cabinet-context-main '+prefix+'-main');
+  const avatar=make('div','cabinet-context-avatar '+prefix+'-avatar');
+  const copy=make('div','cabinet-context-copy '+prefix+'-copy');
+  const caption=document.createElement('small'),title=document.createElement('strong');
+  if(company){avatar.id='active-company-avatar';title.id='active-company-name';}
+  else avatar.setAttribute('aria-hidden','true');
+  const change=make('a','cabinet-context-change '+prefix+'-change');change.href='account-home.html';
+  copy.append(caption,title);main.append(avatar,copy);bar.replaceChildren(main,change);
+  card={kind,main,avatar,caption,title,change};contextCards.set(bar,card);
+ }
+ // Preserve already-mounted logo on identical repeat initialization.
+ if(card.avatarText!==avatarText){card.avatar.textContent=avatarText??'';card.avatarText=avatarText;}
+ if(card.name!==name){card.title.textContent=name??'';card.name=name;}
+ card.caption.textContent=label??'';card.change.textContent=changeLabel??'';
+ bar.hidden=false;return bar;
+}
+export function clearCabinetContextCard(bar){
+ if(!bar)return;
+ bar.hidden=true;bar.replaceChildren();contextCards.delete(bar);
 }
