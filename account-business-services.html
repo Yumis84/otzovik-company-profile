@@ -1,11 +1,60 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101828"><title>Сервисы компании — Отзыв.com</title><link rel="icon" href="https://отзыв.com/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="account-preview.css"><script type="module" src="account-company-context.js?v=20260920-11"></script><style>
-.service-catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}.service-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;align-content:start;gap:12px}.service-card h2{margin:0;font-size:21px}.service-card p{margin:0;color:var(--muted);overflow-wrap:anywhere}.service-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:#eef2f6;color:var(--ink)}.service-icon svg{width:25px;height:25px}.service-card-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.service-state{justify-self:start;color:#475467;background:#f2f4f7;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:750}.service-card ul{margin:0;padding-left:20px;line-height:1.75;color:#344054}.service-card details{border-top:1px solid var(--line);padding-top:12px}.service-card summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;font-weight:750;color:var(--blue)}.service-card summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}.service-card details p{margin-bottom:6px}.service-note{margin-top:18px;color:var(--muted);font-size:13px}@media(max-width:600px){.service-card{padding:16px}.intro h1{font-size:30px}}
+.service-catalog{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}.service-card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;align-content:start;gap:12px}.service-card h2{margin:0;font-size:21px}.service-card p{margin:0;color:var(--muted);overflow-wrap:anywhere}.service-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:12px;background:#eef2f6;color:var(--ink)}.service-icon svg{width:25px;height:25px}.service-card-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.service-state{justify-self:start;color:#475467;background:#f2f4f7;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:750}.service-card ul{margin:0;padding-left:20px;line-height:1.75;color:#344054}.service-card details{border-top:1px solid var(--line);padding-top:12px}.service-card summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;font-weight:750;color:var(--ink)}.service-card summary:focus-visible{outline:2px solid var(--ink);outline-offset:3px}.service-card details p{margin-bottom:6px}.service-note{margin-top:18px;color:var(--muted);font-size:13px}@media(max-width:600px){.service-card{padding:16px}.intro h1{font-size:30px}}
+
+
+.service-card.orders{grid-column:1/-1}
+.orders .order-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,276px),1fr));gap:20px;margin-top:8px}
+.order-groups section{min-width:0}
+.order-groups h3{display:flex;align-items:center;gap:10px;font-size:17px;margin:0 0 12px}
+.order-groups svg{width:21px;height:21px;flex:none}
+.orders .order-groups details{border:0;padding:0;margin-bottom:6px}
+.orders .order-groups summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none;padding:12px 14px;min-height:48px;color:var(--ink);background:#f2f4f7;border-radius:10px;font-size:14px;overflow-wrap:anywhere}
+.order-groups summary::-webkit-details-marker{display:none}
+.order-groups summary:after{content:'';flex:none;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.orders .order-groups summary:hover{background:#e4e7ec}
+.orders .order-groups details[open] summary{background:var(--ink);color:#fff}
+.orders .order-groups details[open] summary:hover{background:#273142}
+.order-groups details[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.orders .order-groups details p{font-size:14px;color:#475467;padding:10px 12px 12px;margin:0}
+.orders .order-groups summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.order-jumps,.order-return{display:none}
+.order-groups section{scroll-margin-top:14px}
+.order-groups section:target h3{border-left:4px solid var(--ink);padding-left:10px}
+@media(max-width:980px){
+ .order-jumps{display:flex;flex-wrap:wrap;gap:6px;scroll-margin-top:12px}
+ .order-jumps a,.order-return{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-weight:750;font-size:14px;color:var(--ink)}
+ .order-jumps a{padding:9px 13px;border-radius:10px;background:var(--ink);color:white;text-decoration:none}
+ .order-jumps a:hover{background:#273142}
+ .order-jumps a:focus-visible,.order-return:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+ .orders .order-groups{grid-template-columns:1fr}
+}
 </style></head>
 <body><header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><a class="account-home-link" href="account-home.html">ЛИЧНЫЙ КАБИНЕТ</a></div></header>
 <main class="wrap"><nav aria-label="Навигация кабинета"><a href="account-home.html">Мои компании</a><a href="account-profile.html">Профиль</a><a href="account-branches.html">Филиалы</a><a href="account-services.html">Услуги</a><a href="account-media.html">Фото</a><a href="account-reviews.html">Отзывы</a><a href="account-qna.html">Вопросы и ответы</a><a href="account-sources.html">Источники рейтингов</a><a href="account-billing.html">Тариф и оплата</a><a class="active" aria-current="page" href="#catalog">Сервисы</a><a href="account-ai-assistant.html">AI-ассистент</a><a href="account-notifications.html">Уведомления</a><a href="account-analytics.html">Статистика</a></nav>
 <section class="intro"><div><small>ДОПОЛНИТЕЛЬНЫЕ ВОЗМОЖНОСТИ</small><h1>Сервисы</h1><p>Инструменты для работы с клиентами и управления бизнесом.</p></div></section>
 <section class="service-catalog" id="catalog" aria-label="Каталог сервисов">
-<article class="service-card"><div class="service-card-head"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l2 13H3L5 8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg></span><h2>Онлайн-заказы</h2></div><span class="service-state">Готовится к запуску</span><p>Электронное меню и приём заказов для кафе, шаурмичных и других заведений.</p><ul><li>Меню, товары, цены и добавки</li><li>Карточки заказов в MAX и Telegram</li><li>График, самовывоз, ссылка и QR-код</li></ul><details><summary>Подробнее о сервисе</summary><p>После запуска можно будет создать меню в кабинете и настроить получение заказов в мессенджерах. Сейчас подключение и приём заказов недоступны.</p></details></article>
+<article class="service-card orders"><div class="service-card-head"><span class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l2 13H3L5 8Z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></svg></span><h2>Онлайн-заказы</h2></div><span class="service-state">Готовится к запуску</span><p>Откройте пункт, чтобы узнать, как он будет работать. Подключение, редактирование меню и приём заказов пока недоступны.</p>
+<div class="order-jumps" id="orders-sections" tabindex="-1" role="navigation" aria-label="Разделы онлайн-заказов"><a href="#orders-current">Заказы</a><a href="#orders-menu">Электронное меню</a><a href="#orders-settings">Настройки точки</a></div>
+<div class="order-groups">
+<section id="orders-current" tabindex="-1" aria-labelledby="orders-0"><h3 id="orders-0"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 4h14v17H5z M9 2v4h6V2z M9 11h6m-6 5h4"/></svg>Заказы</h3>
+<details><summary>Текущие заказы</summary><p>Здесь будут видны новые и принятые заказы, их состав и этап приготовления.</p></details>
+<details><summary>История заказов</summary><p>Здесь можно будет посмотреть завершённые и отклонённые заказы этой точки.</p></details>
+<details><summary>Приём и пауза</summary><p>После настройки точки и проверки доставки уведомлений можно будет включить приём. Пауза остановит только новые заказы.</p></details>
+<a class="order-return" href="#orders-sections">К разделам ↑</a></section>
+<section id="orders-menu" tabindex="-1" aria-labelledby="orders-1"><h3 id="orders-1"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 3h16v18H4z M8 8h8 M8 12h8 M8 16h5"/></svg>Электронное меню</h3>
+<details><summary>Категории и товары</summary><p>Здесь можно будет создать категории и добавить блюда, фотографии, описания и цены. Для нового заведения меню изначально пустое.</p></details>
+<details><summary>Варианты и добавки</summary><p>Для блюда можно будет задать обязательный выбор варианта и необязательные добавки с доплатой.</p></details>
+<details><summary>Наличие, порядок и архив</summary><p>Здесь можно будет менять порядок блюд, временно скрывать отсутствующие позиции и возвращать товары из архива.</p></details>
+<details><summary>Предпросмотр меню</summary><p>Здесь можно будет проверить изменения перед публикацией. Правки в черновике не прерывают приём заказов по действующему меню.</p></details>
+<a class="order-return" href="#orders-sections">К разделам ↑</a></section>
+<section id="orders-settings" tabindex="-1" aria-labelledby="orders-2"><h3 id="orders-2"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h6m4 0h8M3 18h10m4 0h4M9 4h4v4H9zM13 16h4v4h-4z"/></svg>Настройки точки</h3>
+<details><summary>Точка и график работы</summary><p>Здесь можно будет выбрать место самовывоза и часы работы по дням недели. Смена с 18:00 до 02:00 заканчивается на следующий день.</p></details>
+<details><summary>MAX и Telegram</summary><p>Можно будет выбрать один или оба мессенджера и указать для каждого свой чат или группу.</p></details>
+<details><summary>Тестовый заказ</summary><p>Перед запуском можно будет проверить получение карточки в каждом выбранном чате.</p></details>
+<details><summary>Ссылка и QR-код</summary><p>Здесь появятся ссылка и QR-код для меню конкретной точки. Покупателю не потребуется регистрация.</p></details>
+<a class="order-return" href="#orders-sections">К разделам ↑</a></section>
+</div></article>
 </section><p class="service-note">Новые сервисы будут добавляться сюда по мере готовности.</p></main>
 <script defer src="account-mobile-swipe.js?v=6"></script></body></html>
