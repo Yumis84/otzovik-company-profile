@@ -3,7 +3,7 @@ import {text,installValidation,validateForm,fieldError,isUUID} from './account-s
 const form=document.getElementById('service-form'),fields=document.getElementById('fields'),items=document.getElementById('items');
 installValidation(form);
 const serviceActive=document.getElementById('active'),serviceVisibility=document.getElementById('service-visibility');
-function updateServiceVisibility(){serviceVisibility.textContent=serviceActive.checked?"Услуга включена. Посетители увидят её после публикации профиля.":"Услуга выключена. Она не будет видна в опубликованном профиле.";}
+function updateServiceVisibility(){serviceVisibility.textContent=serviceActive.checked?"Услуга включена":"Услуга выключена";}
 serviceActive.addEventListener('change',updateServiceVisibility);
 updateServiceVisibility();
 let id,rows=[],selected=null,newId=crypto.randomUUID(),busy=false,stale=false,ready=false;
