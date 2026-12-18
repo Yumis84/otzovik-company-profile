@@ -10,7 +10,7 @@
 <body><header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><b role="link" tabindex="0" onclick="location.href='account-home.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();location.href='account-home.html'}" style="cursor:pointer">ЛИЧНЫЙ КАБИНЕТ</b></div></header><main class="wrap">
 <nav class="editor-nav" aria-label="Навигация кабинета"><a href="account-home.html">Мои профили</a></nav><section id="specialist-context" class="specialist-context" hidden></section>
 <section class="intro"><div><small>ПРОФИЛЬ СПЕЦИАЛИСТА</small><h1 id="profile-heading">Индивидуальный специалист</h1><p class="specialist-public-action">Фото и портфолио пока недоступны. Публичный профиль пока недоступен.</p></div></section>
-<div class="specialist-editor" id="profile"><section class="card"><a href="account-create-profile.html">← Выбор типа профиля</a>
+<div class="specialist-editor" id="profile"><section class="card"><a id="choose-profile-type" href="account-create-profile.html" hidden>← Выбор типа профиля</a>
 <p class="notice" role="status"><strong>Черновик специалиста.</strong> Профиль не публикуется автоматически.</p>
 <form id="preview"><fieldset id="fields" disabled style="border:0;padding:0;margin:0;min-width:0">
 <label class="field">Публичное имя *<input name="display_name" required minlength="2" maxlength="150" autocomplete="name" placeholder="Как вас будут видеть клиенты"></label>
@@ -31,6 +31,7 @@ const s=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_
 const form=document.getElementById('preview'),save=document.getElementById('save'),note=document.getElementById('save-note'),fields=document.getElementById('fields');
 const params=new URLSearchParams(location.search);
 const editing=params.has('id');
+document.getElementById('choose-profile-type').hidden=editing;
 const editId=params.get('id');
 let ready=false,busy=false;
 const sections=document.querySelector(".editor-nav"), profileHeading=document.getElementById("profile-heading");
