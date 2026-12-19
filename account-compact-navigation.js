@@ -77,8 +77,8 @@ function ensureContextCardStyles(){
   .cabinet-context-change{flex:0 0 auto;color:#175cd3;text-decoration:none;font-size:12px;font-weight:800}
   .cabinet-context-card[data-context-variant="company-section"] .cabinet-context-avatar img{width:100%;height:100%;object-fit:cover;display:block}
   @media(max-width:600px){
-   .cabinet-context-card.active-company-context[data-context-variant="company-section"]{margin-top:10px;padding-block:10px;padding-inline-start:6px}
-   .cabinet-context-card.active-company-context[data-context-variant="company-section"] .cabinet-context-avatar{width:52px;height:52px;flex-basis:52px}
+   .cabinet-context-card.active-company-context{margin-top:10px;padding-block:10px;padding-inline-start:6px}
+   .cabinet-context-card.active-company-context .cabinet-context-avatar{width:52px;height:52px;flex-basis:52px}
    .cabinet-context-card[data-context-variant="company-section"] .cabinet-context-copy strong{font-size:13px}
    .cabinet-context-card[data-context-variant="company-section"] .cabinet-context-change{font-size:11px}
   }
