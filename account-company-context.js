@@ -1,4 +1,4 @@
-import {installCompactNavigation,mountCabinetContextCard} from './account-compact-navigation.js';
+import {installCompactNavigation,mountCabinetContextCard} from './account-compact-navigation.js?v=20261219-badge2';
 const SUPABASE_URL='https://rzhlcszqtuhkhfibygnk.supabase.co';
 const SUPABASE_KEY='sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-';
 const params=new URLSearchParams(location.search);
