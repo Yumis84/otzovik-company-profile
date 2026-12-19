@@ -7,7 +7,7 @@
 <section id="owner-ui" hidden><div class="intro"><div><small>КОМАНДА</small><h1>Доступ к компании</h1><p>Приглашайте сотрудников без передачи пароля от аккаунта владельца.</p></div></div>
 <div class="access"><section class="card"><h2>Пригласить пользователя</h2><p>Если аккаунта ещё нет, пользователь получит письмо и сможет зарегистрироваться.</p><div class="row"><input id="email" type="email" placeholder="employee@example.com"><select id="role"><option value="manager">Сотрудник</option><option value="admin">Администратор</option><option value="analyst">Наблюдатель</option></select></div><button id="invite">Отправить приглашение</button><p id="invite-status" class="status"></p></section>
 <section class="card"><h2>Участники и приглашения</h2><div id="members" class="muted">Загрузка…</div><div id="invites"></div></section></div></section>
-</main><script type="module" src="account-company-context.js?v=20260928-access1"></script><script type="module">
+</main><script type="module" src="account-company-context.js?v=20261219-badge2"></script><script type="module">
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
 const sb=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');
 const qs=new URLSearchParams(location.search), token=qs.get('invite'); const $=id=>document.getElementById(id);
