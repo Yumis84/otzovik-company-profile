@@ -3,11 +3,24 @@
 <body><header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><b role="link" tabindex="0" onclick="location.href='account-home.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();location.href='account-home.html'}" style="cursor:pointer">ЛИЧНЫЙ КАБИНЕТ</b></div></header><main class="wrap">
 <nav aria-label="Навигация кабинета"><a href="account-home.html">Мои компании</a><a href="account-profile.html">Профиль</a><a href="account-branches.html">Филиалы</a><a href="account-services.html">Услуги</a><a href="account-media.html">Фото</a><a class="active" href="#sources">Источники рейтингов</a><a href="account-billing.html">Тариф и оплата</a><a href="account-business-services.html">Сервисы</a><a href="account-ai-assistant.html">AI-ассистент</a><a href="account-notifications.html">Уведомления</a><a href="account-analytics.html">Статистика</a></nav>
 <section class="intro"><div><small>ВНЕШНИЕ РЕЙТИНГИ</small><h1>Источники рейтингов</h1><p>Добавьте карточки компании на внешних площадках. В профиле появится виджет или ссылка на отзывы. Тексты внешних отзывов не импортируются.</p><p class="company-context" id="company-context">Определяем текущую компанию…</p></div></section>
-<section class="panel" id="sources"><div class="panel-head"><div><small>ДОБАВИТЬ ИСТОЧНИК</small><h2>Ссылка на карточку компании</h2></div></div><p>Вставьте ссылку на карточку компании. Яндекс Карты покажут виджет с рейтингом, а 2ГИС и Google Maps — ссылку на отзывы.</p><form class="source-form" id="source-form"><input id="source-url" type="url" required inputmode="url" placeholder="https://…" aria-label="Ссылка на карточку"><button type="submit">Добавить</button></form><p class="state" id="form-state" role="status"></p></section>
+<section class="panel" id="sources"><div class="panel-head"><div><small>ПОДКЛЮЧЕНИЕ</small><h2>Добавить источник рейтинга</h2></div></div>
+<div class="provider-forms">
+ <section class="provider-form" data-provider-block="yandex" aria-labelledby="provider-ya"><h3 id="provider-ya">Яндекс Карты</h3><p id="ya-hint">Вставьте прямую ссылку на карточку компании. Яндекс покажет рейтинг и отзывы в профиле.</p>
+  <form class="provider-fields" id="source-form"><label for="source-url">Ссылка на карточку</label><input id="source-url" type="url" required inputmode="url" placeholder="https://yandex.ru/maps/org/…" aria-describedby="ya-hint"><button type="submit">Подключить Яндекс</button></form>
+  <p class="state" id="form-state" role="status"></p></section>
+ <section class="provider-form" data-provider-block="2gis" aria-labelledby="provider-gis"><h3 id="provider-gis">2ГИС</h3><p id="gis-hint">Скопируйте официальный виджет рейтинга в кабинете 2ГИС. Для публикации он должен совпадать с уже подключённой карточкой.</p>
+  <form class="provider-fields" data-embed-provider="2gis"><label for="gis-input">Ссылка или код виджета</label><textarea id="gis-input" rows="2" required maxlength="6000" aria-describedby="gis-hint" placeholder="Вставьте виджет 2ГИС"></textarea><button type="submit">Предпросмотр 2ГИС</button><button type="button" data-publish-2gis hidden>Показать виджет в профиле</button></form>
+  <p class="state" data-embed-status role="status"></p><div data-embed-preview></div></section>
+ <section class="provider-form" data-provider-block="google" aria-labelledby="provider-google"><h3 id="provider-google">Google Maps</h3><p id="google-hint">На карточке компании выберите «Поделиться» → «Встраивание карт». Сейчас доступен только предпросмотр.</p>
+  <form class="provider-fields" data-embed-provider="google"><label for="google-input">Ссылка или код карты</label><textarea id="google-input" rows="2" required maxlength="6000" aria-describedby="google-hint" placeholder="Вставьте карту Google"></textarea><button type="submit">Предпросмотр Google</button></form>
+  <p class="state" data-embed-status role="status"></p><div data-embed-preview></div></section>
+</div></section>
 <section class="panel"><div class="panel-head"><div><small>ПОДКЛЮЧЕНИЯ</small><h2>Сохранённые источники</h2></div><span id="source-count">—</span></div><div class="source-list" id="source-list"><div class="empty">Загрузка источников…</div></div></section>
 <section class="panel"><div class="panel-head"><div><small>КАК ЭТО РАБОТАЕТ</small><h2>Один реестр — три применения</h2></div></div><div class="info-grid"><article><b>Публичный профиль</b><span>Яндекс Карты показывают живой рейтинг. Ссылки 2ГИС и Google Maps открывают отзывы на этих площадках.</span></article><article><b>Виджет рейтингов</b><span>Каждая площадка отображается отдельно, без искусственного общего рейтинга.</span></article><article><b>Статистика</b><span>Количество подключённых источников и агрегированные метрики берутся из этого же реестра.</span></article></div></section>
 </main>
 <style>
+.provider-forms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.provider-form{min-width:0;padding:16px;border:1px solid #e4e7ec;border-radius:12px}.provider-form h3{margin:0 0 8px}.provider-fields{display:grid;gap:8px}.provider-fields label{font-weight:550}.provider-fields :is(input,textarea){box-sizing:border-box;width:100%;min-width:0;border:1px solid #d0d5dd;border-radius:9px;padding:10px;font:inherit}.provider-fields button{min-height:44px;padding:8px 12px;border:0;border-radius:9px;background:#1b1e25;color:white;font:inherit;cursor:pointer}.provider-fields button[hidden]{display:none}.provider-preview{box-sizing:border-box;border:0;width:100%;height:220px}.provider-preview[data-provider="google"]{height:310px}@media(max-width:850px){.provider-forms{grid-template-columns:minmax(0,1fr)}}
+
 @media (min-width:761px){#source-form{grid-template-columns:minmax(0,1fr) auto}}
 
 #source-delete{box-sizing:border-box;width:min(420px,calc(100% - 32px));padding:20px;border:1px solid #d0d5dd;border-radius:16px;background:white;color:#101828}
@@ -56,6 +69,87 @@ deleteForm.addEventListener('submit',async e=>{
  }catch{deleteError.textContent=deleteUnknown}
  finally{deleting=false;deleteButton.disabled=false;cancelDelete.disabled=false;deleteButton.textContent='Удалить'}
 });
+
+function officialEmbed(value, provider) {
+ const text=value.trim();
+ if(!text||text.length>6000)return null;
+ let src=text;
+ if(text.startsWith('<')){
+  const fragment=document.createElement('template');fragment.innerHTML=text;
+  const elements=fragment.content.children;
+  if(elements.length!==1||elements[0].localName!=='iframe'||[...fragment.content.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))return null;
+  const frame=elements[0], safe=new Set(['src','width','height','style','title','loading','allowfullscreen','referrerpolicy','frameborder','scrolling','sandbox','allow','class','id']);
+  if(frame.getAttributeNames().some(a=>!safe.has(a))||frame.textContent.trim())return null;
+  src=frame.getAttribute('src')?.trim()||'';
+ }
+ if(/[\s\\]/u.test(src))return null;
+ let u;try{u=new URL(src)}catch{return null}
+ if(u.protocol!=='https:'||u.port||u.username||u.password||u.hash)return null;
+ const n=[...u.searchParams.keys()];if(new Set(n).size!==n.length)return null;
+ if(provider==='2gis'){
+  if(u.hostname!=='widget.2gis.ru'||u.pathname!=='/api/widget'||n.some(k=>!['org_id','branch_id','size','theme'].includes(k)))return null;
+  const id=/^[1-9][0-9]{4,23}$/;
+  if(!id.test(u.searchParams.get('org_id')||'')||(u.searchParams.has('branch_id')&&!id.test(u.searchParams.get('branch_id'))))return null;
+  if(u.searchParams.has('size')&&!['small','medium','big'].includes(u.searchParams.get('size')))return null;
+  if(u.searchParams.has('theme')&&!['light','dark'].includes(u.searchParams.get('theme')))return null;
+ }else if(provider==='google'){
+  if(u.hostname!=='www.google.com'||u.pathname!=='/maps/embed'||n.length!==1||n[0]!=='pb'||!/^![A-Za-z0-9._~!%+=:-]{3,4095}$/.test(u.searchParams.get('pb')||''))return null;
+ }else return null;
+ return u;
+}
+
+let pending2Gis=null;
+const publish2Gis=document.querySelector('[data-publish-2gis]');
+const gisBlock=publish2Gis.closest('[data-provider-block]');
+const gisStatus=gisBlock.querySelector('[data-embed-status]');
+function reset2Gis(){pending2Gis=null;publish2Gis.hidden=true;}
+gisBlock.querySelector('textarea').addEventListener('input',reset2Gis);
+function set2GisTarget(url){
+ const branch=url.searchParams.get('branch_id')||url.searchParams.get('org_id');
+ const candidates=sourceRows.filter(x=>{
+  if(x.company_id&&x.company_id!==company?.id)return false;
+  if(x.status!=='published'||!['2gis','directory_reviews'].includes(x.source_type))return false;
+  return /^https:\/\/(?:www\.)?2gis\.(?:ru|com)\/[a-z0-9_-]+\/firm\/([1-9]\d{4,23})(?:\/tab\/reviews)?\/?(?:[?#]\S*)?$/i.exec(x.profile_url||'')?.[1]===branch;
+ });
+ if(!company||candidates.length!==1){
+  gisStatus.textContent='Предпросмотр. Для публикации нужна одна подключённая карточка именно этого филиала 2ГИС.';
+  return;
+ }
+ pending2Gis={companyId:company.id,id:candidates[0].id,url:url.href};
+ publish2Gis.hidden=false;
+ gisStatus.textContent='Предпросмотр. Сверьте компанию и филиал на виджете, затем подтвердите публикацию.';
+}
+publish2Gis.addEventListener('click',async ()=>{
+ const data=pending2Gis;
+ if(!data||company?.id!==data.companyId||publish2Gis.disabled)return;
+ publish2Gis.disabled=true;
+ try{
+  const r=await s.rpc('set_my_2gis_review_widget',{p_company_id:data.companyId,p_source_id:data.id,p_widget_url:data.url});
+  if(r.error){gisStatus.textContent=r.error.message==='widget_wrong_2gis_branch'?'Виджет не относится к сохранённому филиалу.':r.error.message==='eligible_2gis_source_not_found'?'Подключённая карточка больше недоступна.':'Не удалось сохранить виджет 2ГИС.';return}
+  if(r.data?.id!==data.id||!officialEmbed(r.data?.widget_url??'','2gis')){gisStatus.textContent='Не удалось подтвердить сохранение. Обновите список перед повтором.';return}
+  reset2Gis();gisStatus.textContent='Виджет 2ГИС сохранён. Проверьте публичный профиль.';
+  try{await load()}catch{}
+ }catch{gisStatus.textContent='Не удалось подтвердить сохранение. Обновите список перед повтором.'}
+ finally{publish2Gis.disabled=false}
+});
+
+for(const f of document.querySelectorAll('[data-embed-provider]')){
+ f.addEventListener('submit',e=>{
+  e.preventDefault();const p=f.dataset.embedProvider,block=f.closest('[data-provider-block]'),out=block.querySelector('[data-embed-preview]'),status=block.querySelector('[data-embed-status]');
+  out.replaceChildren();if(p==='2gis')reset2Gis();
+  const url=officialEmbed(f.querySelector('textarea').value,p);
+  if(!url){status.textContent=p==='2gis'?'Нужна вставка официального виджета рейтинга 2ГИС, не ссылка на карточку.':'Нужна вставка из «Встраивания карт», не ссылка «Поделиться».';
+  return}
+  const frame=document.createElement('iframe');
+  frame.title=p==='2gis'?'Предпросмотр рейтинга 2ГИС':'Предпросмотр карты Google';
+  frame.className='provider-preview';frame.dataset.provider=p;
+  frame.setAttribute('sandbox','allow-scripts allow-same-origin');frame.referrerPolicy='no-referrer';frame.loading='lazy';
+  frame.src=url.href;out.append(frame);
+  status.textContent='Предпросмотр. Ничего не сохранено и не опубликовано.';
+  if(p==='2gis')set2GisTarget(url);
+ });
+}
+
 const form=document.getElementById('source-form');
 const addSourceMessages={widget_provider_unavailable:'Подойдёт ссылка на карточку в Яндекс Картах, 2ГИС или Google Maps. Ссылка не сохранена.',yandex_widget_direct_link_required:'Вставьте прямую ссылку на карточку компании в Яндекс Картах, а не короткую ссылку. Ссылка не сохранена.',invalid_profile_url:'Нужна корректная ссылка, начинающаяся с https://.'};
 form.addEventListener('submit',async e=>{
@@ -63,6 +157,7 @@ form.addEventListener('submit',async e=>{
  if(!company){state.textContent='Компания не выбрана.';return}
  if(button.disabled)return;
  const companyId=company.id,sourceUrl=document.getElementById('source-url').value.trim();
+ if(!/^https:\/\/(?:www\.)?yandex\.(?:ru|com)\/(?:maps\/org\/|maps-reviews-widget\/)/i.test(sourceUrl)){state.textContent='Вставьте прямую ссылку на Яндекс Карты.';return}
  button.disabled=true;state.textContent='Проверяем ссылку…';
  try{
   const r=await s.rpc('add_my_company_review_source',{p_company_id:companyId,p_name:'Яндекс Карты',p_profile_url:sourceUrl,p_location_id:null});
