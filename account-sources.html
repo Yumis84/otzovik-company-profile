@@ -8,12 +8,12 @@
  <section class="provider-form" data-provider-block="yandex" aria-labelledby="provider-ya"><h3 id="provider-ya">Яндекс Карты</h3><p id="ya-hint">Вставьте прямую ссылку на карточку компании. Яндекс покажет рейтинг и отзывы в профиле.</p>
   <div id="yandex-connected" class="source-list" hidden></div><form class="provider-fields" id="source-form"><label for="source-url">Ссылка на карточку</label><input id="source-url" type="url" required inputmode="url" placeholder="https://yandex.ru/maps/org/…" aria-describedby="ya-hint"><button type="submit">Подключить Яндекс</button></form>
   <p class="state" id="form-state" role="status"></p></section>
- <section class="provider-form" data-provider-block="2gis" aria-labelledby="provider-gis"><h3 id="provider-gis">2ГИС</h3><p id="gis-hint">Скопируйте официальный виджет рейтинга в кабинете 2ГИС. Для публикации он должен совпадать с уже подключённой карточкой.</p>
-  <form class="provider-fields" data-embed-provider="2gis"><label for="gis-input">Ссылка или код виджета</label><textarea id="gis-input" rows="2" required maxlength="6000" aria-describedby="gis-hint" placeholder="Вставьте виджет 2ГИС"></textarea><button type="submit">Предпросмотр 2ГИС</button><button type="button" data-publish-2gis hidden>Показать виджет в профиле</button></form>
-  <p class="state" data-embed-status role="status"></p><div data-embed-preview></div></section>
- <section class="provider-form" data-provider-block="google" aria-labelledby="provider-google"><h3 id="provider-google">Google Maps</h3><p id="google-hint">На карточке компании выберите «Поделиться» → «Встраивание карт». Сейчас доступен только предпросмотр.</p>
-  <form class="provider-fields" data-embed-provider="google"><label for="google-input">Ссылка или код карты</label><textarea id="google-input" rows="2" required maxlength="6000" aria-describedby="google-hint" placeholder="Вставьте карту Google"></textarea><button type="submit">Предпросмотр Google</button></form>
-  <p class="state" data-embed-status role="status"></p><div data-embed-preview></div></section>
+ <section class="provider-form" data-provider-block="2gis" aria-labelledby="provider-gis"><h3 id="provider-gis">2ГИС</h3><div id="gis-connected" class="source-list" data-provider-slot hidden></div><button type="button" class="provider-editor-toggle" data-provider-toggle aria-expanded="false" aria-controls="gis-editor" hidden>Настроить виджет 2ГИС</button><div id="gis-editor" data-provider-editor><p id="gis-hint">Вставьте прямую ссылку на карточку 2ГИС или официальный код виджета. Для публикации виджет должен совпадать с сохранённой карточкой.</p>
+  <form class="provider-fields" data-embed-provider="2gis"><label for="gis-input">Ссылка на карточку или виджет</label><textarea id="gis-input" rows="2" required maxlength="6000" aria-describedby="gis-hint" placeholder="Вставьте ссылку 2ГИС или код виджета"></textarea><button type="submit">Подключить или посмотреть</button><button type="button" data-publish-2gis hidden>Показать виджет в профиле</button></form>
+  <div data-embed-preview></div></div><p class="state" data-embed-status role="status"></p></section>
+ <section class="provider-form" data-provider-block="google" aria-labelledby="provider-google"><h3 id="provider-google">Google Maps</h3><div id="google-connected" class="source-list" data-provider-slot hidden></div><button type="button" class="provider-editor-toggle" data-provider-toggle aria-expanded="false" aria-controls="google-editor" hidden>Предпросмотр карты</button><div id="google-editor" data-provider-editor><p id="google-hint">Ссылка на карточку откроет отзывы в Google Maps. Код встраивания карты доступен только для предпросмотра.</p>
+  <form class="provider-fields" data-embed-provider="google"><label for="google-input">Ссылка на карточку или код карты</label><textarea id="google-input" rows="2" required maxlength="6000" aria-describedby="google-hint" placeholder="Вставьте ссылку Google Maps или код карты"></textarea><button type="submit">Подключить или посмотреть</button></form>
+  <div data-embed-preview></div></div><p class="state" data-embed-status role="status"></p></section>
 </div></section>
 <section class="panel" id="saved-sources"><div class="panel-head"><div><small>ПОДКЛЮЧЕНИЯ</small><h2>Сохранённые источники</h2></div><span id="source-count">—</span></div><div class="source-list" id="source-list"><div class="empty">Загрузка источников…</div></div></section>
 <section class="panel"><div class="panel-head"><div><small>КАК ЭТО РАБОТАЕТ</small><h2>Один реестр — три применения</h2></div></div><div class="info-grid"><article><b>Публичный профиль</b><span>Яндекс Карты показывают живой рейтинг. Ссылки 2ГИС и Google Maps открывают отзывы на этих площадках.</span></article><article><b>Виджет рейтингов</b><span>Каждая площадка отображается отдельно, без искусственного общего рейтинга.</span></article><article><b>Статистика</b><span>Количество подключённых источников и агрегированные метрики берутся из этого же реестра.</span></article></div></section>
@@ -37,6 +37,12 @@
 #yandex-connected .source-card{grid-template-columns:32px minmax(0,1fr);gap:8px;padding:10px}
 #yandex-connected .source-logo{width:32px;height:32px}
 #yandex-connected .source-actions{grid-column:1/-1;flex-wrap:wrap;justify-content:flex-start}
+
+[data-provider-slot][hidden],[data-provider-editor][hidden],[data-provider-toggle][hidden],#provider-gis[hidden],#provider-google[hidden]{display:none!important}
+[data-provider-slot] .source-card{grid-template-columns:32px minmax(0,1fr);gap:8px;padding:10px}
+[data-provider-slot] .source-logo{width:32px;height:32px}
+[data-provider-slot] .source-actions{grid-column:1/-1;flex-wrap:wrap;justify-content:flex-start}
+.provider-editor-toggle{margin-top:8px;min-height:44px;background:white;border:1px solid #d0d5dd;border-radius:8px;padding:8px;font:inherit;cursor:pointer}
 </style>
 <dialog id="source-delete" aria-labelledby="source-delete-title" aria-describedby="source-delete-copy">
 <h2 id="source-delete-title">Удалить источник?</h2>
@@ -50,11 +56,13 @@ const params=new URLSearchParams(location.search),urlCompanyId=params.get('compa
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';const s=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');let company=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot',"'":'&#39;'}[c]));const mark=n=>n.startsWith('2')?'2':n.startsWith('Я')?'Я':n.startsWith('Google')?'G':'↗';
 async function load(){const session=await s.auth.getSession();if(!session.data.session)throw Error('Сначала войдите в личный кабинет.');const mine=await s.rpc('get_my_companies');if(mine.error)throw mine.error;const rows=mine.data||[];company=pickCompanyRow(rows)?.company;if(!company)throw Error('Компания не найдена.');saveCompanyId(company.id);document.getElementById('company-context').textContent=company.name+(company.city?' · '+company.city:'');const res=await s.rpc('get_my_company_review_sources',{p_company_id:company.id});if(res.error)throw res.error;render(Array.isArray(res.data)?res.data:[])}
-function renderSourceCard(x){const pub=x.status==='published',linkOnly=['2gis','google','directory_reviews'].includes(x.source_type),r=linkOnly?null:x.latest_rating,canDelete=['yandex','2gis','google','other'].includes(x.source_type);return `<article class="source-card"><div class="source-logo">${esc(mark(x.name||''))}</div><div class="source-main"><b>${esc(x.name)}</b><span title="${esc(x.profile_url)}">${esc(x.profile_url)}</span><div class="source-meta"><span class="badge ${pub?'published':''}">${pub?(linkOnly?'Ссылка на отзывы':'Подключён'):'Не подключён'}</span>${r?`<span class="rating">${esc(r.rating)} из ${esc(r.scale)} · ${esc(r.rating_count??'—')} оценок</span>`:''}</div></div><div class="source-actions"><a href="${esc(x.profile_url)}" target="_blank" rel="noopener">Открыть ↗</a>${canDelete?`<button type="button" data-remove="${esc(x.id)}">Удалить</button>`:''}</div></article>`}
+function renderSourceCard(x){const pub=x.status==='published',widget=!!(x.widget_2gis_url&&officialEmbed(x.widget_2gis_url,'2gis')),linkOnly=['2gis','google','directory_reviews'].includes(x.source_type),r=linkOnly?null:x.latest_rating,canDelete=['yandex','2gis','google','other'].includes(x.source_type);return `<article class="source-card"><div class="source-logo">${esc(mark(x.name||''))}</div><div class="source-main"><b>${esc(x.name)}</b><span title="${esc(x.profile_url)}">${esc(x.profile_url)}</span><div class="source-meta"><span class="badge ${pub?'published':''}">${pub?(widget?'Виджет подключён':linkOnly?'Ссылка на отзывы':'Подключён'):'Не подключён'}</span>${r?`<span class="rating">${esc(r.rating)} из ${esc(r.scale)} · ${esc(r.rating_count??'—')} оценок</span>`:''}</div></div><div class="source-actions"><a href="${esc(x.profile_url)}" target="_blank" rel="noopener">Открыть ↗</a>${canDelete?`<button type="button" data-remove="${esc(x.id)}">Удалить</button>`:''}</div></article>`}
 function render(rows){
  sourceRows=rows;
  const isConnectedYandex=x=>x.source_type==='yandex'&&x.status==='published';
- const yandex=rows.filter(isConnectedYandex), other=rows.filter(x=>!isConnectedYandex(x));
+ const other=rows.filter(x=>!isConnectedYandex(x)&&!externalSlot(x));
+ const yandex=rows.filter(isConnectedYandex);
+ for(const p of ['2gis','google'])renderExternalSlot(p,rows.filter(x=>externalSlot(x)===p));
  const connected=document.getElementById('yandex-connected'),box=document.getElementById('source-list');
  const on=yandex.length>0;
  connected.innerHTML=yandex.map(renderSourceCard).join('');connected.hidden=!on;
@@ -62,9 +70,58 @@ function render(rows){
  document.getElementById('provider-ya').hidden=on;
  document.getElementById('ya-hint').hidden=on;
  document.getElementById('source-count').textContent=other.length+' сохранено';
- document.getElementById('saved-sources').hidden=on&&!other.length;
+ document.getElementById('saved-sources').hidden=(on||rows.some(externalSlot))&&!other.length;
  box.innerHTML=other.length?other.map(renderSourceCard).join(''):'<div class="empty">Источники ещё не добавлены.</div>';
- for(const container of [connected,box])container.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>confirmDeletion(b.dataset.remove)));
+ for(const container of [connected,box,...document.querySelectorAll('[data-provider-slot]')])container.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>confirmDeletion(b.dataset.remove)));
+}
+function externalSlot(x){
+ if(x.status!=='published')return null;
+ if(x.source_type==='google')return 'google';
+ if(x.source_type==='2gis'||(x.source_type==='directory_reviews'&&directExternalLink(x.profile_url||'','2gis')))return '2gis';
+ return null;
+}
+function directExternalLink(raw,provider){
+ if(typeof raw!=='string'||raw.length>2048)return false;
+ if(provider==='2gis')return /^https:\/\/(?:www\.)?2gis\.(?:ru|com)\/[a-z0-9_-]+\/firm\/[1-9]\d{4,23}(?:\/tab\/reviews)?\/?(?:[?#]\S*)?$/i.test(raw);
+ if(provider==='google')return /^https:\/\/(?:maps\.app\.goo\.gl\/[A-Za-z0-9_-]{5,128}\/?|goo\.gl\/maps\/[A-Za-z0-9_-]{5,128}\/?|(?:(?:www\.|maps\.)?google\.(?:com|ru))\/maps\/(?:place|search)\/[^/?#\s][^?#\s]*)(?:[?#]\S*)?$/i.test(raw);
+ return false;
+}
+function externalBlock(p){return document.querySelector('[data-provider-block="'+p+'"]');}
+function externalEditor(block,open){
+ block.querySelector('[data-provider-editor]').hidden=!open;
+ block.querySelector('[data-provider-toggle]').setAttribute('aria-expanded',String(open));
+}
+function renderExternalSlot(p,rows){
+ const block=externalBlock(p),out=block.querySelector('[data-provider-slot]'),toggle=block.querySelector('[data-provider-toggle]');
+ const on=rows.length>0,wasOn=out.dataset.connected==='true';
+ out.innerHTML=rows.map(renderSourceCard).join('');out.hidden=!on;out.dataset.connected=String(on);
+ toggle.hidden=!on;block.querySelector('h3').hidden=on;
+ if(!on||!wasOn)externalEditor(block,!on);
+}
+for(const button of document.querySelectorAll('[data-provider-toggle]')){
+ button.addEventListener('click',()=>{
+  const block=button.closest('[data-provider-block]'),editor=block.querySelector('[data-provider-editor]');
+  if(!editor.hidden){block.querySelector('[data-embed-preview]').replaceChildren();block.querySelector('[data-embed-status]').textContent='';if(block.dataset.providerBlock==='2gis')reset2Gis();}
+  externalEditor(block,editor.hidden);
+ });
+}
+async function saveExternalProfile(f,p,url,block,status){
+ const id=company?.id,button=f.querySelector('[type="submit"]');
+ if(!id){status.textContent='Компания не выбрана.';return;}
+ if(button.disabled)return;
+ button.disabled=true;status.textContent='Сохраняем ссылку…';
+ try{
+  const result=await s.rpc('add_my_company_review_source',{p_company_id:id,p_name:p==='2gis'?'2ГИС':'Google Maps',p_profile_url:url,p_location_id:null});
+  const row=result.data;
+  if(result.error||!row?.id||row.company_id!==id||externalSlot(row)!==p||row.display_mode!=='link'){
+   status.textContent=result.error?.code==='42501'?'Нет прав на подключение источника.':'Не удалось подтвердить добавление. Проверьте ссылку.';return;
+  }
+  if(company?.id!==id)return;
+  f.reset();render([row,...sourceRows.filter(x=>x.id!==row.id)]);externalEditor(block,false);
+  status.textContent='Ссылка на отзывы сохранена.';
+  try{await load()}catch{}
+ }catch{status.textContent='Не удалось подтвердить добавление. Обновите список перед повтором.';}
+ finally{button.disabled=false;}
 }
 const deleteDialog=document.getElementById('source-delete'),deleteForm=document.getElementById('source-delete-buttons'),deleteError=document.getElementById('source-delete-error'),deleteButton=deleteForm.querySelector('[value="delete"]'),cancelDelete=deleteForm.querySelector('[value="cancel"]');
 let sourceRows=[],deleteTarget=null,deleting=false;
@@ -86,6 +143,13 @@ deleteForm.addEventListener('submit',async e=>{
   if(company?.id!==target.companyId)return;
   const removed=sourceRows.find(x=>x.id===target.id);
   if(removed?.source_type==='yandex')document.getElementById('source-form').reset();
+  const p=removed&&externalSlot(removed);
+  if(p){
+   const block=externalBlock(p);
+   block.querySelector('form').reset();block.querySelector('[data-embed-preview]').replaceChildren();
+   block.querySelector('[data-embed-status]').textContent='Источник удалён.';
+   if(p==='2gis')reset2Gis();
+  }
   render(sourceRows.filter(x=>x.id!==target.id));const state=document.getElementById('form-state');
   state.textContent='Источник удалён.';try{await load()}catch{state.textContent='Источник удалён. Не удалось обновить весь список.'}
  }catch{deleteError.textContent=deleteUnknown}
@@ -149,18 +213,24 @@ publish2Gis.addEventListener('click',async ()=>{
   const r=await s.rpc('set_my_2gis_review_widget',{p_company_id:data.companyId,p_source_id:data.id,p_widget_url:data.url});
   if(r.error){gisStatus.textContent=r.error.message==='widget_wrong_2gis_branch'?'Виджет не относится к сохранённому филиалу.':r.error.message==='eligible_2gis_source_not_found'?'Подключённая карточка больше недоступна.':'Не удалось сохранить виджет 2ГИС.';return}
   if(r.data?.id!==data.id||!officialEmbed(r.data?.widget_url??'','2gis')){gisStatus.textContent='Не удалось подтвердить сохранение. Обновите список перед повтором.';return}
-  reset2Gis();gisStatus.textContent='Виджет 2ГИС сохранён. Проверьте публичный профиль.';
+  const updated=sourceRows.map(x=>x.id===data.id?{...x,widget_2gis_url:r.data.widget_url}:x);
+  reset2Gis();render(updated);externalEditor(gisBlock,false);
+  gisBlock.querySelector('form').reset();gisBlock.querySelector('[data-embed-preview]').replaceChildren();
+  gisStatus.textContent='Виджет 2ГИС сохранён. Проверьте публичный профиль.';
   try{await load()}catch{}
  }catch{gisStatus.textContent='Не удалось подтвердить сохранение. Обновите список перед повтором.'}
  finally{publish2Gis.disabled=false}
 });
 
 for(const f of document.querySelectorAll('[data-embed-provider]')){
- f.addEventListener('submit',e=>{
-  e.preventDefault();const p=f.dataset.embedProvider,block=f.closest('[data-provider-block]'),out=block.querySelector('[data-embed-preview]'),status=block.querySelector('[data-embed-status]');
+ f.addEventListener('submit',async e=>{
+  e.preventDefault();if(f.querySelector('[type="submit"]').disabled)return;
+  const p=f.dataset.embedProvider,block=f.closest('[data-provider-block]'),out=block.querySelector('[data-embed-preview]'),status=block.querySelector('[data-embed-status]');
   out.replaceChildren();if(p==='2gis')reset2Gis();
-  const url=officialEmbed(f.querySelector('textarea').value,p);
-  if(!url){status.textContent=p==='2gis'?'Нужна вставка официального виджета рейтинга 2ГИС, не ссылка на карточку.':'Нужна вставка из «Встраивания карт», не ссылка «Поделиться».';
+  const value=f.querySelector('textarea').value.trim();
+  if(directExternalLink(value,p)){await saveExternalProfile(f,p,value,block,status);return;}
+  const url=officialEmbed(value,p);
+  if(!url){status.textContent=p==='2gis'?'Вставьте прямую ссылку на карточку 2ГИС или официальный виджет рейтинга.':'Вставьте ссылку на карточку Google Maps или код из «Встраивания карт».';
   return}
   const frame=document.createElement('iframe');
   frame.title=p==='2gis'?'Предпросмотр рейтинга 2ГИС':'Предпросмотр карты Google';
