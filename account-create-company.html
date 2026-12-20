@@ -28,6 +28,7 @@
   clearTimeout(pressedTimer);pressedChoice=null;pressPoint=null;
   if(deferredBlur){deferredBlur=false;close(true);if(!selected)status.textContent='';}
  }
+ let changeReadyAt=0, changeTimer;
  function select(row){
   if(!row)return;
   deferredBlur=false;releaseChoice();
@@ -39,10 +40,13 @@
   region.className='selected-city-region';region.textContent=[selected.region,selected.district].filter(Boolean).join(' · ');
   status.replaceChildren(city,region);status.dataset.selected='true';
   close(true);
-  if(change){input.readOnly=true;input.hidden=true;change.hidden=false;status.tabIndex=-1;status.focus({preventScroll:true});}
+  if(change){input.readOnly=true;input.hidden=true;change.hidden=false;
+   changeReadyAt=performance.now()+600;change.disabled=true;clearTimeout(changeTimer);
+   changeTimer=setTimeout(()=>{if(selected)change.disabled=false;},600);
+   status.tabIndex=-1;status.focus({preventScroll:true});}
   onSelect?.(selected);
  }
- change?.addEventListener('click',()=>{
+ change?.addEventListener('click',()=>{if(change.disabled||performance.now()<changeReadyAt)return;
   selected=null;composition=null;postSelectionIme=null;close(true);
   input.hidden=false;input.readOnly=false;input.value='';status.textContent='';delete status.dataset.selected;change.hidden=true;input.focus();
  });
