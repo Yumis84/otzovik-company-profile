@@ -43,6 +43,13 @@
 [data-provider-slot] .source-logo{width:32px;height:32px}
 [data-provider-slot] .source-actions{grid-column:1/-1;flex-wrap:wrap;justify-content:flex-start}
 .provider-editor-toggle{margin-top:8px;min-height:44px;background:white;border:1px solid #d0d5dd;border-radius:8px;padding:8px;font:inherit;cursor:pointer}
+/* Provider accents; empty status boxes must not look like form fields. */
+#sources .state:empty{display:none}
+#sources .source-card{border-color:#98a2b3}
+#sources #yandex-connected .source-card{border-color:#c49a00;border-inline-start:4px solid #f2c200}
+#sources #yandex-connected .source-logo{background:#ffdf46;color:#211900}
+#sources #gis-connected .source-card{border-color:#569a62;border-inline-start:4px solid #3aab50}
+#sources #gis-connected .source-logo{background:#dff5e3;color:#174e24}
 </style>
 <dialog id="source-delete" aria-labelledby="source-delete-title" aria-describedby="source-delete-copy">
 <h2 id="source-delete-title">Удалить источник?</h2>
