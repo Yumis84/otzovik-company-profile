@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101828"><title>Профиль компании — личный кабинет | Отзыв.com</title><link rel="icon" href="https://отзыв.com/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="account-profile.css?v=shared-address-v1"><link rel="stylesheet" href="account-location-picker.css?v=1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101828"><title>Профиль компании — личный кабинет | Отзыв.com</title><link rel="icon" href="https://отзыв.com/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="account-profile.css?v=shared-address-v3"><link rel="stylesheet" href="account-location-picker.css?v=3"></head>
 <body data-company-page-session-fence><header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><b role="link" tabindex="0" onclick="location.href='account-home.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();location.href='account-home.html'}" style="cursor:pointer">ЛИЧНЫЙ КАБИНЕТ</b></div></header><main class="wrap">
 <nav aria-label="Навигация кабинета"><a href="account-home.html">Мои компании</a><a class="active" href="#profile">Профиль</a><a href="account-branches.html">Филиалы</a><a href="account-services.html">Услуги</a><a href="account-media.html">Фото</a><a href="account-sources.html">Источники рейтингов</a><a href="account-billing.html">Тариф и оплата</a><a href="account-business-services.html">Сервисы</a><a href="account-ai-assistant.html">AI-ассистент</a><a href="account-notifications.html">Уведомления</a><a href="account-analytics.html">Статистика</a></nav>
 <section class="active-company-context" hidden></section>
@@ -12,8 +12,7 @@
 <p id="company-address-state" role="status"></p>
 <ul id="company-address-list" hidden></ul>
 <div id="company-address-picker" hidden><input id="profile-address-input" aria-label="Точный адрес" type="search" autocomplete="off" maxlength="500" disabled placeholder="Улица и номер дома"><ul id="profile-address-options" class="otz-location-options" hidden></ul><p id="profile-address-result" role="status"></p></div>
-<a id="company-address-action" class="manage-link" href="account-branches.html" hidden>Управлять адресами</a>
-<p class="field-help">Адрес необязателен. Сохранённые адреса доступны в филиалах.</p>
+
 </section><label>Официальный сайт<div class="website-field"><span class="website-prefix">https://</span><input id="website" type="text" inputmode="url" maxlength="492" autocomplete="url"></div><small class="field-help" id="website-help">Если своего сайта нет, будет использоваться адрес профиля на Отзыв.com.</small><span id="website-error" class="field-error" role="alert"></span></label></div><div class="form-grid"><label>Общий телефон<input id="phone" maxlength="100" placeholder="Не указан"></label><label>Электронная почта<input id="email" type="email" maxlength="320" placeholder="Не указана"></label></div>
 <button id="save" type="submit" disabled>Сохранить изменения</button><p id="save-state" role="status"></p></fieldset></form>
 <aside class="progress"><small>СОСТОЯНИЕ ПРОФИЛЯ</small><strong id="completeness">—</strong><div><i id="progress-bar"></i></div><p id="progress-text">Получаем защищённые сведения компании.</p><b>Контроль изменений:</b><ul><li>запись проходит через защищённую RPC;</li><li>изменять профиль может только подтверждённый owner/admin;</li><li>каждое изменение фиксируется в audit_log.</li></ul></aside></section>
@@ -22,8 +21,8 @@
 <section id="deletion-notice" hidden aria-live="polite"><h2>Удаление компании</h2><p id="delete-pilot-support">Удаление компании выполняется только через отдельную подтверждённую процедуру поддержки. На этой странице удалить компанию нельзя.</p><div id="delete-pilot" hidden><p>Пилот только для «Тестовой». Сначала проверим связанные данные.</p><button id="delete-pilot-open" type="button">Проверить и удалить компанию</button><p id="delete-pilot-status" role="status"></p><dialog id="delete-pilot-dialog" aria-labelledby="delete-pilot-title"><h3 id="delete-pilot-title">Удалить компанию навсегда?</h3><p id="delete-pilot-summary"></p><p>Профиль и его данные будут удалены. Это нельзя отменить.</p><button id="delete-pilot-cancel" type="button" autofocus>Отмена</button> <button id="delete-pilot-confirm" type="button">Удалить навсегда</button></dialog></div></section><p class="demo" id="demo-text">Защищённый кабинет. Изменения доступны только подтверждённому владельцу или администратору.</p></main>
 <script type="module">
 import {addressState,addressSessionScope,clearAddressDraft} from './account-company-address.js';
-import {bindLocality,mountCreateAddress} from './account-location-picker.js?v=2';
-import {planProfileLocationUpdate} from './account-profile-location.js';
+import {bindLocality,mountCreateAddress} from './account-location-picker.js?v=3';
+import {planProfileLocationUpdate,resolveKnownCity} from './account-profile-location.js?v=3';
 import {mountCabinetContextCard} from './account-compact-navigation.js?v=20261219-badge2';
 mountCabinetContextCard(document.querySelector('.active-company-context'),{kind:'company',variant:'company-profile',label:'Редактируется компания',name:'Определяем компанию…',avatarText:'К',changeLabel:'Сменить компанию'});
 const params=new URLSearchParams(location.search),explicitCompanySelection=params.has('company_id'),requestedCompanyId=explicitCompanySelection?params.get('company_id'):(localStorage.getItem('otzovik_active_company_id')||sessionStorage.getItem('otzovik_active_company_id'));const saveCompanyId=id=>{if(!id)return;localStorage.setItem('otzovik_active_company_id',id);sessionStorage.setItem('otzovik_active_company_id',id)};const clearCompanyId=()=>{localStorage.removeItem('otzovik_active_company_id');sessionStorage.removeItem('otzovik_active_company_id')};let activeCompanyId=null;let canEdit=false;let initialFormState='';const pickCompanyRow=rows=>{const list=Array.isArray(rows)?rows:[];const found=requestedCompanyId?list.find(row=>row?.company?.id===requestedCompanyId||row?.company_id===requestedCompanyId):null;return found||(!explicitCompanySelection?list[0]:null)};const keepCompanyContext=id=>{if(!id)return;document.querySelectorAll('a[href^="account-"]').forEach(a=>{const raw=a.getAttribute('href');if(!raw||raw.startsWith('account-home.html'))return;const u=new URL(raw,location.href);u.searchParams.set('company_id',id);a.href=u.pathname.split('/').pop()+u.search})};
@@ -526,13 +525,13 @@ function clearCompanyAddress(){
  el('city').readOnly=true;el('profile-city-options').replaceChildren();el('profile-city-options').hidden=true;text('profile-city-result','');
  el('company-address-picker').hidden=true;el('profile-address-input').value='';el('profile-address-input').disabled=true;
  el('company-address-block').hidden=true;el('company-address-list').replaceChildren();el('company-address-list').hidden=true;
- el('company-address-action').hidden=true;el('company-address-action').href='account-branches.html';text('company-address-state','');
+ text('company-address-state','');
 }
 async function loadCompanyAddress(company,authorized,session){
  clearCompanyAddress();if(!authorized||!pageCurrent||company.id!==activeCompanyId)return;
  const ownerId=company.id,identity=sessionIdentityAtLoad;
  const current=()=>pageCurrent&&activeCompanyId===ownerId&&sessionIdentityAtLoad===identity;
- const block=el('company-address-block'),list=el('company-address-list'),action=el('company-address-action');
+ const block=el('company-address-block'),list=el('company-address-list');
  block.hidden=false;text('company-address-state','Загружаем адрес…');
  let result;try{result=await client.rpc('get_my_company_locations',{p_company_id:ownerId})}catch{result={error:true}}
  if(!current())return;const view=addressState(result.error?null:result.data),single=view.kind==='single'?view.locations[0]:null;
@@ -542,19 +541,24 @@ async function loadCompanyAddress(company,authorized,session){
  else if(view.kind==='inactive'){text('company-address-state','Нет действующих адресов. Отключённые точки доступны в филиалах.');const archived=(result.data||[]).filter(x=>x.status==='archived'&&x.address);if(archived.length===1){el('company-address-picker').hidden=false;el('profile-address-input').value=archived[0].address;el('profile-address-input').disabled=true;}}
  else if(view.kind==='multiple'){text('company-address-state','Несколько действующих адресов. Редактируйте нужную точку в филиалах.');for(const item of view.locations){const li=document.createElement('li');li.textContent=item.address;list.append(li)}list.hidden=false;}
  else{text('company-address-state','');el('company-address-picker').hidden=false;el('profile-address-input').value=profileLocationBase.address;}
- action.href='account-branches.html?company_id='+encodeURIComponent(ownerId);action.textContent='Управлять адресами';action.hidden=false;
  const scope=addressSessionScope(ownerId,session);if(!scope)return;
  const call=async(mode,extra={})=>{if(!current())throw Error('scope');const response=await client.functions.invoke('company-locality-pilot',{body:{mode,company_id:scope.company,...extra}});if(!current()||response.error)throw Error('unavailable');return response.data;};
  try{
   const feature=await client.functions.invoke('company-locality-pilot',{body:{mode:'create-address-status'}});if(feature.error||feature.data?.enabled!==true||!current())return;
   const state=await call('branch-address-status');if(state?.enabled!==true||!current())return;
-  profileLocationBase.cityId=state.locality?.fias_id||null;el('city').readOnly=false;
+  profileLocationBase.cityId=state.locality?.fias_id||null;
+  if(!profileLocationBase.cityId&&profileLocationBase.city){
+   try{const rows=(await call('branch-city-search',{query:profileLocationBase.city})).rows;const match=resolveKnownCity(rows,profileLocationBase.city);if(!current())return;if(match)profileLocationBase.cityId=match.fias_id;}catch{}
+  }
+  if(!current())return;
+  el('city').readOnly=false;
+  if(!profileLocationBase.cityId&&profileLocationBase.city)text('profile-city-result','Уточните населённый пункт из подсказок.');
   const input=el('city');input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls','profile-city-options');input.setAttribute('aria-expanded','false');
   if(editableAddress){
    addressPicker=mountCreateAddress({input:el('profile-address-input'),list:el('profile-address-options'),status:el('profile-address-result'),nextInput:el('website'),search:async(query,id)=>(await call('branch-address-search',{query,city_id:id})).rows,onChange:syncSaveState});
    addressPicker.reset(profileLocationBase.cityId,profileLocationBase.address);
   }
-  profileCityPicker=bindLocality({input,list:el('profile-city-options'),status:el('profile-city-result'),
+  profileCityPicker=bindLocality({input,list:el('profile-city-options'),status:el('profile-city-result'),initial:profileLocationBase.cityId?{name:profileLocationBase.city,fias_id:profileLocationBase.cityId}:null,
    search:async query=>(await call('branch-city-search',{query})).rows,
    onInvalidate:()=>{profileSelectedCity=null;addressPicker?.reset(null);syncSaveState()},
    onSelect:row=>{profileSelectedCity=row;addressPicker?.reset(row.fias_id,row.name===profileLocationBase.city?profileLocationBase.address:'',true);syncSaveState()}});

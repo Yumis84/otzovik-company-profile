@@ -1,5 +1,5 @@
-export function bindLocality({input,list,status,search,onSelect,onInvalidate,delay=180}){
- let ended=false,selected=null, rows=[], active=-1, version=0, timer, composition=null, queuedQuery=null, postSelectionIme=null, pressedChoice=null, pressedTimer, pressPoint=null, deferredBlur=false;
+export function bindLocality({input,list,status,search,onSelect,onInvalidate,initial=null,delay=180}){
+ let ended=false,selected=initial, rows=[], active=-1, version=0, timer, composition=null, queuedQuery=null, postSelectionIme=null, pressedChoice=null, pressedTimer, pressPoint=null, deferredBlur=false;
  const same=(a,b)=>a.normalize('NFC').trim().toLowerCase().replace(/ё/g,'е')===b.normalize('NFC').trim().toLowerCase().replace(/ё/g,'е');
  const doc=input.ownerDocument;
  function close(invalidate=false){

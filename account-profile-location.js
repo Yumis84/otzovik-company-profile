@@ -10,3 +10,10 @@ export function planProfileLocationUpdate(base,form){
  }
  return {kind:'verified',locality_fias_id:cityId};
 }
+const canonicalName=v=>text(v).normalize('NFC').toLocaleLowerCase('ru').replace(/ё/g,'е');
+export function resolveKnownCity(rows,city){
+ if(!Array.isArray(rows)||!canonicalName(city))return null;
+ const matches=new Map();
+ for(const r of rows)if(typeof r?.fias_id==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(r.fias_id)&&canonicalName(r.name)===canonicalName(city))matches.set(r.fias_id.toLowerCase(),r);
+ return matches.size===1?[...matches.values()][0]:null;
+}
