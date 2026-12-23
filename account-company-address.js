@@ -147,7 +147,7 @@ export function mountBranchAddress({cityInput,addressInput,cityRoot,addressRoot,
  for(const list of [cl,al])list.hidden=true;
  cl.setAttribute('aria-label','Варианты города');al.setAttribute('aria-label','Варианты адреса');
  cityRoot.replaceChildren(cl,cityStatus);addressRoot.replaceChildren(al,addressStatus);
- cityRoot.hidden=addressRoot.hidden=manualButton.hidden=false;
+ cityRoot.hidden=addressRoot.hidden=false;manualButton.hidden=true;
  const active=()=>!dead&&isCurrent();
  const clear=(list)=>{list.replaceChildren();list.hidden=true};
  const resetAddress=()=>{clearTimeout(at);++ar;chosen=null;addressInput.value='';clear(al);addressInput.disabled=!city&&!manual;addressStatus.textContent=city?'Введите улицу и номер дома.':'Сначала выберите город.'};
@@ -161,7 +161,7 @@ export function mountBranchAddress({cityInput,addressInput,cityRoot,addressRoot,
   const q=cityInput.value.trim(),n=cr;
   cityStatus.textContent=q.length<3?'Введите не менее трёх символов.':'Ищем населённый пункт…';
   if(q.length<3)return;
-  ct=setTimeout(async()=>{try{const rows=await transport.searchCity(q);if(!active()||manual||n!==cr)return;for(const row of (Array.isArray(rows)?rows:[]).filter(validLocality).slice(0,8))rowButton(cl,[row.region,row.district,row.kind,row.name].filter(Boolean).join(' '),()=>setCity(row));cityStatus.textContent=cl.hidden?'Город не найден. Уточните название.':'Выберите населённый пункт.'}catch{if(active()&&n===cr)cityStatus.textContent='Поиск города недоступен. Можно ввести адрес вручную.'}},delay);
+  ct=setTimeout(async()=>{try{const rows=await transport.searchCity(q);if(!active()||manual||n!==cr)return;for(const row of (Array.isArray(rows)?rows:[]).filter(validLocality).slice(0,8))rowButton(cl,[row.region,row.district,row.kind,row.name].filter(Boolean).join(' '),()=>setCity(row));cityStatus.textContent=cl.hidden?'Город не найден. Уточните название.':'Выберите населённый пункт.'}catch{if(active()&&n===cr)cityStatus.textContent='Поиск города недоступен. Попробуйте позже.'}},delay);
  };
  const suggestAddress=()=>{
   if(!active()||manual)return;
@@ -173,7 +173,7 @@ export function mountBranchAddress({cityInput,addressInput,cityRoot,addressRoot,
    for(const row of (Array.isArray(rows)?rows:[]).filter(validSuggestion).slice(0,8))rowButton(al,row.address,()=>{
     clear(al);if(validStreet(row)){addressInput.value=row.address+', ';chosen=null;addressStatus.textContent='Теперь введите номер дома.';addressInput.focus()}else{chosen=copyAddress(row);addressInput.value=chosen.address;addressStatus.textContent='Адрес выбран.'}changed();
    });addressStatus.textContent=al.hidden?(/\d/.test(q)?'Точный дом не найден. Уточните адрес.':'Добавьте номер дома.'):'Выберите улицу или точный дом.';
-  }catch{if(active()&&n===ar)addressStatus.textContent='Поиск адреса недоступен. Можно ввести вручную.'}},delay);
+  }catch{if(active()&&n===ar)addressStatus.textContent='Поиск адреса недоступен. Попробуйте позже.'}},delay);
  };
  const switchManual=()=>{if(!active())return;manual=!manual;invalidateCity();clearTimeout(at);++ar;clear(al);chosen=null;manualButton.textContent=manual?'Использовать подсказки DaData':'Ввести адрес вручную';cityStatus.textContent=manual?'Ручной ввод города.':'Выберите населённый пункт.';addressStatus.textContent=manual?'Ручной ввод адреса.':'Выберите точный дом.';addressInput.disabled=false;if(!manual){city=null;addressInput.value='';addressInput.disabled=true;suggestCity()}changed()};
  cityInput.addEventListener('input',suggestCity);addressInput.addEventListener('input',suggestAddress);manualButton.addEventListener('click',switchManual);
