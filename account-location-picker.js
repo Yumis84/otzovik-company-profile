@@ -102,7 +102,7 @@ export function bindLocality({input,list,status,search,onSelect,onInvalidate,del
  });
  return {getId:()=>!ended&&selected&&same(input.value,selected.name)?selected.fias_id:null,destroy(){ended=true;selected=null;close(true)}};
 }
-export function mountCreateAddress({input,list,status,search,onChange=()=>{},delay=350}){
+export function mountCreateAddress({input,list,status,search,onChange=()=>{},nextInput,delay=350}){
  let city=null,choice=null,timer,rev=0,ended=false;
  const clear=()=>{clearTimeout(timer);++rev;choice=null;list.replaceChildren();list.hidden=true};
  const reset=(id,value='',focus=false)=>{clear();city=id||null;input.value=value;input.disabled=!city;status.textContent=city?'Введите улицу и номер дома.':'Сначала выберите населённый пункт.';if(city&&focus)input.focus()};
@@ -111,7 +111,7 @@ export function mountCreateAddress({input,list,status,search,onChange=()=>{},del
   if(!locality||query.length<3){status.textContent='Введите не менее трёх символов.';return}
   status.textContent='Ищем адрес…';
   timer=setTimeout(async()=>{try{const rows=await search(query,locality);if(ended||version!==rev||city!==locality)return;
-   for(const row of rows){if(!row?.address||(!row.houseId&&!row.streetId))continue;const li=input.ownerDocument.createElement('li'),b=input.ownerDocument.createElement('button');b.type='button';b.textContent=row.address;b.addEventListener('click',()=>{if(version!==rev||city!==locality)return;clear();input.value=row.address+(row.houseId?'':', ');if(row.houseId){choice={houseId:row.houseId,query,city:locality,address:row.address};status.textContent='Точный адрес выбран.'}else{status.textContent='Теперь введите номер дома.';input.focus()}onChange()});li.append(b);list.append(li)}
+   for(const row of rows){if(!row?.address||(!row.houseId&&!row.streetId))continue;const li=input.ownerDocument.createElement('li'),b=input.ownerDocument.createElement('button');b.type='button';b.textContent=row.address;b.addEventListener('click',()=>{if(version!==rev||city!==locality)return;clear();input.value=row.address+(row.houseId?'':', ');if(row.houseId){choice={houseId:row.houseId,query,city:locality,address:row.address};status.textContent='Точный адрес выбран.'}else{status.textContent='Теперь введите номер дома.';input.focus()}onChange();if(choice&&nextInput&&!nextInput.disabled&&!nextInput.readOnly&&!nextInput.hidden)nextInput.focus()});li.append(b);list.append(li)}
    list.hidden=!list.children.length;status.textContent=list.hidden?'Уточните улицу и номер дома.':'Выберите улицу или дом.';
   }catch{if(version===rev)status.textContent='Поиск адреса недоступен. Можно оставить поле пустым.'}},delay);
  });

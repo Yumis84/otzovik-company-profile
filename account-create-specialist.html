@@ -24,7 +24,7 @@
 </fieldset><p id="save-note" class="hint" role="status" aria-live="polite">Загружаем профиль…</p>
 </form></section></div></main>
 <script type="module">
-import {bindLocality,mountCreateAddress} from './account-location-picker.js';
+import {bindLocality,mountCreateAddress} from './account-location-picker.js?v=2';
 import {observePageSession} from './account-session-guard.js';
 import {navigation} from './account-specialist-ui.js';
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
@@ -44,7 +44,7 @@ async function setupLocation(){
   if(editing){const r=await s.rpc('get_my_specialist_work_location',{p_id:editId});if(r.error||!sessionGuard.current())return;const x=r.data;if(x?.specialist_id===editId&&x.city===cityField.value)locationBase={city:x.city,fias_id:x.fias_id,address:x.address||''};}
   if(!sessionGuard.current())return;
   addressField.value=locationBase.address;
-  workAddressPicker=mountCreateAddress({input:addressField,list:document.getElementById('specialist-address-options'),status:document.getElementById('specialist-address-result'),search:async(query,id)=>(await callLocation('create-address-search',{locality_fias_id:id,query})).rows});
+  workAddressPicker=mountCreateAddress({input:addressField,list:document.getElementById('specialist-address-options'),status:document.getElementById('specialist-address-result'),nextInput:form.elements.namedItem('description'),search:async(query,id)=>(await callLocation('create-address-search',{locality_fias_id:id,query})).rows});
   workAddressPicker.reset(locationBase.fias_id,locationBase.address);
   cityField.readOnly=false;cityField.setAttribute('role','combobox');cityField.setAttribute('aria-autocomplete','list');cityField.setAttribute('aria-controls','specialist-city-options');cityField.setAttribute('aria-expanded','false');
   localityPicker=bindLocality({input:cityField,list:document.getElementById('specialist-city-options'),status:document.getElementById('specialist-city-result'),search:async query=>(await callLocation('search',{query})).rows,onInvalidate:()=>{selectedCity=null;workAddressPicker.reset(null)},onSelect:row=>{selectedCity=row;workAddressPicker.reset(row.fias_id,row.name===locationBase.city?locationBase.address:'')}});

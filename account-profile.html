@@ -22,7 +22,7 @@
 <section id="deletion-notice" hidden aria-live="polite"><h2>Удаление компании</h2><p id="delete-pilot-support">Удаление компании выполняется только через отдельную подтверждённую процедуру поддержки. На этой странице удалить компанию нельзя.</p><div id="delete-pilot" hidden><p>Пилот только для «Тестовой». Сначала проверим связанные данные.</p><button id="delete-pilot-open" type="button">Проверить и удалить компанию</button><p id="delete-pilot-status" role="status"></p><dialog id="delete-pilot-dialog" aria-labelledby="delete-pilot-title"><h3 id="delete-pilot-title">Удалить компанию навсегда?</h3><p id="delete-pilot-summary"></p><p>Профиль и его данные будут удалены. Это нельзя отменить.</p><button id="delete-pilot-cancel" type="button" autofocus>Отмена</button> <button id="delete-pilot-confirm" type="button">Удалить навсегда</button></dialog></div></section><p class="demo" id="demo-text">Защищённый кабинет. Изменения доступны только подтверждённому владельцу или администратору.</p></main>
 <script type="module">
 import {addressState,addressSessionScope,clearAddressDraft} from './account-company-address.js';
-import {bindLocality,mountCreateAddress} from './account-location-picker.js';
+import {bindLocality,mountCreateAddress} from './account-location-picker.js?v=2';
 import {planProfileLocationUpdate} from './account-profile-location.js';
 import {mountCabinetContextCard} from './account-compact-navigation.js?v=20261219-badge2';
 mountCabinetContextCard(document.querySelector('.active-company-context'),{kind:'company',variant:'company-profile',label:'Редактируется компания',name:'Определяем компанию…',avatarText:'К',changeLabel:'Сменить компанию'});
@@ -551,7 +551,7 @@ async function loadCompanyAddress(company,authorized,session){
   profileLocationBase.cityId=state.locality?.fias_id||null;el('city').readOnly=false;
   const input=el('city');input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-controls','profile-city-options');input.setAttribute('aria-expanded','false');
   if(editableAddress){
-   addressPicker=mountCreateAddress({input:el('profile-address-input'),list:el('profile-address-options'),status:el('profile-address-result'),search:async(query,id)=>(await call('branch-address-search',{query,city_id:id})).rows,onChange:syncSaveState});
+   addressPicker=mountCreateAddress({input:el('profile-address-input'),list:el('profile-address-options'),status:el('profile-address-result'),nextInput:el('website'),search:async(query,id)=>(await call('branch-address-search',{query,city_id:id})).rows,onChange:syncSaveState});
    addressPicker.reset(profileLocationBase.cityId,profileLocationBase.address);
   }
   profileCityPicker=bindLocality({input,list:el('profile-city-options'),status:el('profile-city-result'),
