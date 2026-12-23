@@ -60,5 +60,6 @@
   "review-submit.html",
   "reviews.json",
   "reviews/index.html",
-  "styles.css"
+  "styles.css",
+  "account-company-address.js"
 ]

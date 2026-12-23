@@ -10,3 +10,10 @@
 .branch-form label{display:block;margin:14px 0 7px;color:var(--ink);font-size:12px;font-weight:800}.branch-form label b{color:var(--ink)}.branch-form input{box-sizing:border-box;display:block;width:100%;border:1px solid #d0d5dd;border-radius:12px;background:#fff;padding:13px 14px;color:var(--ink);font:inherit;outline:none;transition:border-color .15s,box-shadow .15s}.branch-form input:focus{border-color:#667085;box-shadow:0 0 0 4px #f2f4f7}
 .branch-form-actions{display:flex;gap:10px;margin-top:18px}.branch-form-actions button{min-height:44px;padding:0 18px;border:0;border-radius:11px;background:var(--ink);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.branch-form-actions button.secondary{border:1px solid var(--line);background:#fff;color:#475467}.branch-form-actions button:disabled{cursor:not-allowed;opacity:.42}
 @media(max-width:600px){.branch-form{padding:18px;border-radius:18px}.branch-form-head{align-items:flex-start}.branch-form-icon{flex-basis:42px;width:42px;height:42px;border-radius:12px;font-size:24px}.branch-form-head h2{font-size:22px}.branch-form-actions{display:grid;grid-template-columns:1fr}.branch-form-actions button{width:100%}}
+.branch-form .branch-suggestions[hidden],.branch-form .branch-manual-address[hidden],.branch-suggestions [hidden]{display:none!important}
+.branch-suggestions{min-width:0;margin:0 0 8px;grid-column:1/-1}
+.branch-suggestions ul{list-style:none;padding:0;margin:4px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.branch-suggestions li+li{border-top:1px solid var(--line)}
+.branch-form .branch-suggestions li button{width:100%;min-height:44px;background:white;color:var(--ink);border:0;border-radius:0;text-align:left;overflow-wrap:anywhere;font-weight:500;cursor:pointer}
+.branch-suggestions p{font-size:12px;color:var(--muted);margin:4px 0}
+.branch-form .branch-manual-address{min-height:44px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;grid-column:1/-1}
