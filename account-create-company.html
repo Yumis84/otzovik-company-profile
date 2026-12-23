@@ -1,143 +1,12 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Создать компанию — Отзыв.com</title><style>:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#101828;background:#f6f8fb}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}.card{width:min(540px,100%);background:#fff;border:1px solid #e4e7ec;border-radius:20px;padding:30px;box-shadow:0 12px 40px rgba(16,24,40,.08)}.brand{display:inline-block;font-weight:900;font-size:23px;margin-bottom:25px;color:#101828;text-decoration:none}.brand span{color:#667085}h1{margin:0 0 8px}p{color:#667085;line-height:1.5}.field{display:block;margin:17px 0}.field span{display:block;font-size:13px;font-weight:750;margin-bottom:7px}input{width:100%;padding:12px;border:1px solid #d0d5dd;border-radius:10px;font:inherit}.hint{font-size:11px;color:#667085;margin-top:5px}.website-field,.profile-address-field{display:flex;align-items:center;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overflow:hidden}.website-field{margin-top:8px}.website-field:focus-within,.profile-address-field:focus-within{border-color:#98a2b3}.website-prefix,.profile-suffix{display:flex!important;align-items:center;margin:0!important;color:#667085;white-space:nowrap;font-size:16px!important;font-weight:500!important;line-height:1}.website-prefix{align-self:stretch;padding:0 10px 0 14px;background:#f9fafb;border-right:1px solid #eaecf0}.profile-suffix{padding:0 14px 0 0}#name{height:45px}.website-field input,.profile-address-field input{border:0;border-radius:0;outline:0;min-width:0;height:43px;font-size:16px}.website-field input{padding:12px 14px 12px 2px}.profile-address-field input{padding:12px 2px 12px 14px}.website-field input::placeholder,.profile-address-field input::placeholder{color:#98a2b3;opacity:1}button{width:100%;border:0;border-radius:10px;padding:13px;background:#101828;color:#fff;font:inherit;font-weight:800;cursor:pointer}button:disabled{opacity:.55}.status{min-height:22px;margin-top:15px;font-size:13px}.error{color:#b42318}.ok{color:#027a48}.back{display:inline-block;margin-top:20px;color:#475467;text-decoration:none;font-size:13px}#city-label{display:block;font-size:13px;font-weight:750;margin:0 0 7px;color:#101828}
-#city-picker[aria-enabled=true] #city-options:not([hidden]){list-style:none;margin:6px 0;padding:4px;border:1px solid #d0d5dd;border-radius:10px;max-height:190px;overflow:auto}
-#city-picker [role=option]{padding:7px 9px;min-height:42px;display:grid;cursor:pointer;border-radius:6px}
-#city-picker [role=option]:hover,#city-picker [aria-selected=true]{background:#edf3fb}
-#city-picker [role=option] span{color:#475467;font-size:.86rem}
-#city-result{font-size:.8rem;margin:5px 0 0;color:#475467}#city-result:empty{margin:0}
-#city-picker [hidden]{display:none!important}
-#city-picker [role=presentation]{margin:0;padding:0}
-#city-picker [role=option]{width:100%;background:#f5f7fb;color:#101828;text-align:left;font-weight:600;margin:0 0 3px;border:0}
-#city-picker #city-result[data-selected=true]{border:1px solid #d0d5dd;border-radius:10px;padding:8px 12px;color:#101828;background:#fff;margin:0}
-#city-picker #city-result[data-selected=true]:focus{outline:none}
-#city-picker #city-result[data-selected=true] > span,#city-picker #city-result[data-selected=true] > strong{display:block}
-#city-picker #city-result .selected-city-name{font-size:1.0625rem;line-height:1.3;color:#101828;overflow-wrap:anywhere}
-#city-picker #city-result .selected-city-region{font-size:.8125rem;font-weight:500;line-height:1.25;margin:1px 0 0;color:#475467;overflow-wrap:anywhere}
-#city-picker #city-result .selected-city-region:empty{display:none}
-#city-picker #city-change{width:auto;min-height:44px;margin:2px 0 0;padding:4px 0;background:transparent;color:#344054;text-decoration:underline;font-size:.86rem}
-#city-picker #city-change:focus-visible{outline:2px solid #475467;outline-offset:3px}
-</style></head><body><main class="card"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><h1>Создать компанию</h1><p>Компания станет отдельной сущностью вашего аккаунта. После создания вы автоматически получаете роль владельца и начинаете оформление профиля.</p><form id="form"><label class="field"><span>Название компании *</span><input id="name" maxlength="200" required></label><label class="field"><span>Адрес профиля *</span><div class="profile-address-field"><input id="slug" maxlength="63" required><span class="profile-suffix">.отзыв.com</span></div><div class="hint">Адрес формируется автоматически из названия компании. При необходимости его можно изменить.</div></label><div class="field"><div id="city-picker"><label id="city-label" for="city">Населённый пункт</label><input id="city" placeholder="Город" maxlength="120"><ul id="city-options" role="listbox" hidden></ul><p id="city-result" role="status" hidden></p><button id="city-change" type="button" hidden>Изменить населённый пункт</button></div><div class="hint" style="margin-top:12px;margin-bottom:6px;font-size:13px;font-weight:750;color:#101828">Официальный сайт</div><div class="website-field"><span class="website-prefix">https://</span><input id="website" type="text" inputmode="url" autocomplete="url"></div><div class="hint">Если своего сайта нет, будет использоваться адрес профиля на Отзыв.com.</div><input id="phone" placeholder="Телефон" style="margin-top:8px"><input id="email" type="email" placeholder="Email компании" style="margin-top:8px"></div><button id="submit" type="submit">Создать компанию</button></form><div id="status" class="status" role="status"></div><a class="back" href="account-home.html">← Вернуться к моим компаниям</a></main><script type="module">import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';const s=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');const f=document.getElementById('form'),b=document.getElementById('submit'),st=document.getElementById('status'),nameEl=document.getElementById('name'),slugEl=document.getElementById('slug'),websiteEl=document.getElementById('website');const msg=(t,c='')=>{st.textContent=t;st.className='status '+c};const slugify=v=>(v||'').toLowerCase().trim().replace(/^https?:\/\//i,'').replace(/\.отзыв\.com$/i,'').replace(/[^\p{L}\p{N}-]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,63);const stripProtocol=v=>(v||'').trim().replace(/^https?:\/\//i,'');const defaultSite=()=>{const slug=slugEl.value.trim();return slug?slug+'.отзыв.com':''};const toAsciiSlug=v=>{const display=slugify(v);if(!display)return '';try{return new URL('https://'+display+'.отзыв.com').hostname.split('.')[0]}catch{return ''}};const syncFallback=()=>{if(!websiteEl.value)websiteEl.placeholder=defaultSite()};const syncFromName=()=>{if(!slugEl.dataset.edited||!slugEl.value.trim())slugEl.value=slugify(nameEl.value);syncFallback()};nameEl.addEventListener('input',syncFromName);nameEl.addEventListener('change',syncFromName);nameEl.addEventListener('blur',syncFromName);slugEl.addEventListener('input',e=>{e.target.value=slugify(e.target.value);if(e.target.value)e.target.dataset.edited='1';else delete e.target.dataset.edited;syncFallback()});websiteEl.addEventListener('input',e=>{const clean=stripProtocol(e.target.value);if(clean!==e.target.value)e.target.value=clean;syncFallback()});const normalizeWebsite=v=>{const domain=stripProtocol(v);if(!domain)return '';try{const u=new URL('https://'+domain);return u.hostname.includes('.')?u.href:''}catch{return ''}};const{data:{session}}=await s.auth.getSession();if(!session){location.replace('account-login.html?next='+encodeURIComponent('account-create-company.html'))}function bindLocality({input,list,status,search,change,onSelect,delay=180}){
- let selected=null, rows=[], active=-1, version=0, timer, composition=null, queuedQuery=null, postSelectionIme=null, pressedChoice=null, pressedTimer, pressPoint=null, deferredBlur=false;
- const same=(a,b)=>a.normalize('NFC').trim().toLowerCase().replace(/ё/g,'е')===b.normalize('NFC').trim().toLowerCase().replace(/ё/g,'е');
- const doc=input.ownerDocument;
- function close(invalidate=false){
-  if(invalidate){version++;clearTimeout(timer);queuedQuery=null;}
-  rows=[];active=-1;list.replaceChildren();list.hidden=true;
-  input.setAttribute('aria-expanded','false');input.removeAttribute('aria-activedescendant');
- }
- function releaseChoice(){
-  clearTimeout(pressedTimer);pressedChoice=null;pressPoint=null;
-  if(deferredBlur){deferredBlur=false;close(true);if(!selected)status.textContent='';}
- }
- let changeReadyAt=0, changeTimer;
- function select(row){
-  if(!row)return;
-  deferredBlur=false;releaseChoice();
-  postSelectionIme=composition?{draft:input.value}:null;
-  selected=row;
-  input.value=selected.name;
-  const city=doc.createElement('strong'), region=doc.createElement('span');
-  city.className='selected-city-name';city.textContent=selected.name;
-  region.className='selected-city-region';region.textContent=[selected.region,selected.district].filter(Boolean).join(' · ');
-  status.replaceChildren(city,region);status.dataset.selected='true';
-  close(true);
-  if(change){input.readOnly=true;input.hidden=true;change.hidden=false;
-   changeReadyAt=performance.now()+600;change.disabled=true;clearTimeout(changeTimer);
-   changeTimer=setTimeout(()=>{if(selected)change.disabled=false;},600);
-   status.tabIndex=-1;status.focus({preventScroll:true});}
-  onSelect?.(selected);
- }
- change?.addEventListener('click',()=>{if(change.disabled||performance.now()<changeReadyAt)return;
-  selected=null;composition=null;postSelectionIme=null;close(true);
-  input.hidden=false;input.readOnly=false;input.value='';status.textContent='';delete status.dataset.selected;change.hidden=true;input.focus();
- });
- function move(index){
-  active=index;
-  const options=list.querySelectorAll('[role=option]');
-  for(let i=0;i<options.length;i++)options[i].setAttribute('aria-selected',String(i===index));
-  const opt=options[index];
-  if(opt){input.setAttribute('aria-activedescendant',opt.id);opt.scrollIntoView?.({block:'nearest'});}
- }
- function queue(value=input.value){
-  if(pressedChoice||(change&&selected))return;
-  const q=value.trim();
-  if(selected&&same(q,selected.name))return;
-  if(queuedQuery===q&&!selected)return;
-  selected=null;
-  close(true);status.textContent='';
-  queuedQuery=q;
-  if(q.length<3)return;
-  const request=version;
-  timer=setTimeout(async()=>{
-   try{
-    status.textContent='Ищем населённый пункт…';
-    const found=await search(q);
-    if(request!==version)return;
-    rows=Array.isArray(found)?found.filter(x=>x&&x.fias_id&&x.name).slice(0,8):[];
-    if(!rows.length){status.textContent='Не нашли населённый пункт. Попробуйте уточнить название или добавить регион.';return;}
-    rows.forEach((row,i)=>{
-     const item=doc.createElement('li');
-     const action=change?doc.createElement('button'):item;
-     if(change){action.type='button';action.tabIndex=-1;item.setAttribute('role','presentation');item.append(action);}
-     action.id=list.id.replace(/-options$/,'')+'-option-'+i;
-     action.setAttribute('role','option');action.setAttribute('aria-selected','false');
-     const main=doc.createElement('strong');main.textContent=[row.kind,row.name].filter(Boolean).join(' ');
-     const place=doc.createElement('span');place.textContent=[row.region,row.district].filter(Boolean).join(' · ');
-     action.append(main,place);item.addEventListener('pointerdown',e=>{
-      if(e.button!==0)return;
-      e.preventDefault();clearTimeout(pressedTimer);pressedChoice=row;pressPoint={x:e.clientX,y:e.clientY};
-      version++;clearTimeout(timer);
-      pressedTimer=setTimeout(releaseChoice,700);
-     });
-     item.addEventListener('pointercancel',releaseChoice);
-     item.addEventListener('pointerup',e=>{
-      if(e.pointerType!=='touch'||pressedChoice!==row||!pressPoint)return;
-      if(Math.hypot(e.clientX-pressPoint.x,e.clientY-pressPoint.y)<12){e.preventDefault();select(row);}
-      else releaseChoice();
-     });
-     item.addEventListener('click',()=>select(row));list.append(item);
-    });
-    input.setAttribute('aria-expanded','true');list.hidden=false;
-    status.textContent='Вариантов: '+rows.length+'. Можно выбрать стрелками и Enter.';
-   }catch{
-    if(request===version)status.textContent='Подсказки недоступны. Попробуйте ещё раз.';
-   }
-  },delay);
- }
- input.addEventListener('input',e=>{
-  if(postSelectionIme&&selected&&(/^(insertCompositionText|insertFromComposition|deleteCompositionText)$/.test(e.inputType??'')||(e.isComposing&&same(input.value,postSelectionIme.draft)))){
-   input.value=selected.name;return;
-  }
-  if(!e.isComposing)postSelectionIme=null;
-  queue();
- });
- input.addEventListener('compositionstart',()=>{
-  if(change&&selected)return;
-  postSelectionIme=null;
-  const text=input.value,start=input.selectionStart??text.length,end=input.selectionEnd??start;
-  composition={before:text.slice(0,start),after:text.slice(end)};
-  selected=null;close(true);
- });
- input.addEventListener('compositionupdate',e=>{
-  if(postSelectionIme&&selected)return;
-  if(composition&&e.data)queue(composition.before+e.data+composition.after);
- });
- input.addEventListener('compositionend',()=>{composition=null;if(postSelectionIme&&selected){input.value=selected.name;return;}queue();});
- input.addEventListener('blur',()=>{if(pressedChoice){deferredBlur=true;return;}composition=null;close(true);if(!selected)status.textContent='';});
- input.addEventListener('keydown',e=>{
-  if(e.isComposing||composition)return;
-  if(e.key==='Escape'){if(!list.hidden)e.preventDefault();close(true);return;}
-  if(list.hidden||!rows.length)return;
-  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-   e.preventDefault();const step=e.key==='ArrowDown'?1:-1;
-   move(active<0?(step===1?0:rows.length-1):(active+step+rows.length)%rows.length);
-  }else if(e.key==='Enter'){e.preventDefault();if(active>=0)select(rows[active]);}
- });
- return {getId:()=>selected&&(change||same(input.value,selected.name))?selected.fias_id:null};
-}
-
-
-
-let locality=null, localityTapAt=-Infinity;
+#city-picker[aria-enabled=true] #city-options:not([hidden]),#create-address-options:not([hidden]){list-style:none;padding:0;margin:4px 0;border:1px solid #d0d5dd;border-radius:10px;overflow:auto;max-height:190px}
+#city-picker #city-options li+li,#create-address-options li+li{border-top:1px solid #d0d5dd}
+#city-picker [role=option],#create-address-options button{width:100%;min-height:44px;background:white;color:#101828;border:0;border-radius:0;text-align:left;overflow-wrap:anywhere;font:inherit;font-weight:500;cursor:pointer;padding:9px 10px}
+#city-picker [role=option]:hover,#city-picker [aria-selected=true],#create-address-options button:hover{background:#f2f4f7}
+#city-picker [hidden],#create-address-block [hidden]{display:none!important}
+#city-result,#create-address-result{font-size:12px;color:#667085;margin:4px 0}
+#city-result:empty{margin:0}
+#create-address-block{margin-top:12px}#create-address:disabled{background:#f2f4f7}</style><link rel="stylesheet" href="account-location-picker.css?v=1"></head><body><main class="card"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><h1>Создать компанию</h1><p>Компания станет отдельной сущностью вашего аккаунта. После создания вы автоматически получаете роль владельца и начинаете оформление профиля.</p><form id="form"><label class="field"><span>Название компании *</span><input id="name" maxlength="200" required></label><label class="field"><span>Адрес профиля *</span><div class="profile-address-field"><input id="slug" maxlength="63" required><span class="profile-suffix">.отзыв.com</span></div><div class="hint">Адрес формируется автоматически из названия компании. При необходимости его можно изменить.</div></label><div class="field"><div id="city-picker"><label id="city-label" for="city">Населённый пункт</label><input id="city" readonly placeholder="Город, посёлок" maxlength="120"><ul id="city-options" class="otz-location-options" role="listbox" hidden></ul><p id="city-result" role="status" hidden></p></div><div id="create-address-block" class="field"><label for="create-address">Точный адрес <span style="font-weight:400;color:#667085">(необязательно)</span></label><input id="create-address" type="search" placeholder="Улица и номер дома" autocomplete="off" disabled maxlength="180"><ul id="create-address-options" class="otz-location-options" hidden></ul><p id="create-address-result" class="hint" role="status">Сначала выберите населённый пункт.</p></div><div class="hint" style="margin-top:12px;margin-bottom:6px;font-size:13px;font-weight:750;color:#101828">Официальный сайт</div><div class="website-field"><span class="website-prefix">https://</span><input id="website" type="text" inputmode="url" autocomplete="url"></div><div class="hint">Если своего сайта нет, будет использоваться адрес профиля на Отзыв.com.</div><input id="phone" placeholder="Телефон" style="margin-top:8px"><input id="email" type="email" placeholder="Email компании" style="margin-top:8px"></div><button id="submit" type="submit">Создать компанию</button></form><div id="status" class="status" role="status"></div><a class="back" href="account-home.html">← Вернуться к моим компаниям</a></main><script type="module">import{mountCreateAddress,bindLocality}from './account-location-picker.js';import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';const s=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');const f=document.getElementById('form'),b=document.getElementById('submit'),st=document.getElementById('status'),nameEl=document.getElementById('name'),slugEl=document.getElementById('slug'),websiteEl=document.getElementById('website');const msg=(t,c='')=>{st.textContent=t;st.className='status '+c};const slugify=v=>(v||'').toLowerCase().trim().replace(/^https?:\/\//i,'').replace(/\.отзыв\.com$/i,'').replace(/[^\p{L}\p{N}-]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,63);const stripProtocol=v=>(v||'').trim().replace(/^https?:\/\//i,'');const defaultSite=()=>{const slug=slugEl.value.trim();return slug?slug+'.отзыв.com':''};const toAsciiSlug=v=>{const display=slugify(v);if(!display)return '';try{return new URL('https://'+display+'.отзыв.com').hostname.split('.')[0]}catch{return ''}};const syncFallback=()=>{if(!websiteEl.value)websiteEl.placeholder=defaultSite()};const syncFromName=()=>{if(!slugEl.dataset.edited||!slugEl.value.trim())slugEl.value=slugify(nameEl.value);syncFallback()};nameEl.addEventListener('input',syncFromName);nameEl.addEventListener('change',syncFromName);nameEl.addEventListener('blur',syncFromName);slugEl.addEventListener('input',e=>{e.target.value=slugify(e.target.value);if(e.target.value)e.target.dataset.edited='1';else delete e.target.dataset.edited;syncFallback()});websiteEl.addEventListener('input',e=>{const clean=stripProtocol(e.target.value);if(clean!==e.target.value)e.target.value=clean;syncFallback()});const normalizeWebsite=v=>{const domain=stripProtocol(v);if(!domain)return '';try{const u=new URL('https://'+domain);return u.hostname.includes('.')?u.href:''}catch{return ''}};const{data:{session}}=await s.auth.getSession();if(!session){location.replace('account-login.html?next='+encodeURIComponent('account-create-company.html'))}let locality=null, localityTapAt=-Infinity, createAddress=null;
 const cityInput=document.getElementById('city');
 const cityOutcome=document.getElementById('city-result');
 async function callLocality(body,timeout){
@@ -150,8 +19,14 @@ async function callLocality(body,timeout){
  }finally{clearTimeout(timer);}
 }
 if(session){
+ void callLocality({mode:'create-address-status'},3500).then(r=>{
+  if(r?.enabled!==true)return;
+  createAddress=mountCreateAddress({input:document.getElementById('create-address'),list:document.getElementById('create-address-options'),status:document.getElementById('create-address-result'),search:async(query,id)=>(await callLocality({mode:'create-address-search',locality_fias_id:id,query},12000)).rows});
+  createAddress.reset(locality?.getId()||null);
+ }).catch(()=>{});
  void callLocality({mode:'status'},2300).then(status=>{
   if(status?.enabled!==true)return;
+  cityInput.readOnly=false;
   document.getElementById('city-picker').setAttribute('aria-enabled','true');
   cityInput.setAttribute('role','combobox');
   cityInput.setAttribute('aria-label','Населённый пункт');
@@ -161,15 +36,18 @@ if(session){
   cityInput.setAttribute('aria-expanded','false');
   cityInput.setAttribute('autocomplete','off');
   cityOutcome.hidden=false;
-  locality=bindLocality({input:cityInput,list:document.getElementById('city-options'),status:cityOutcome,change:document.getElementById('city-change'),onSelect:()=>{localityTapAt=performance.now();},
+  locality=bindLocality({input:cityInput,list:document.getElementById('city-options'),status:cityOutcome,onInvalidate:()=>createAddress?.reset(null),onSelect:row=>{localityTapAt=performance.now();createAddress?.reset(row.fias_id,'',true);},
    search:async query=>(await callLocality({mode:'search',query},9000)).rows});
  }).catch(()=>{ /* The existing text field is the fail-closed fallback. */ });
 }
 
 syncFromName();b.addEventListener('click',syncFromName);f.addEventListener('submit',async e=>{e.preventDefault();if(performance.now()-localityTapAt<420)return;syncFromName();const name=nameEl.value.trim(),displaySlug=slugify(slugEl.value),slug=toAsciiSlug(displaySlug),city=document.getElementById('city').value.trim(),websiteInput=websiteEl.value.trim()||defaultSite(),website=normalizeWebsite(websiteInput),phone=document.getElementById('phone').value.trim(),email=document.getElementById('email').value.trim();if(!name||!displaySlug||!slug||!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(slug)){msg('Проверьте название и адрес профиля.','error');return}if(websiteInput&&!website){msg('Проверьте адрес сайта.','error');return}b.disabled=true;msg('Создаём компанию…');const localityId=locality?.getId();
 let data,error;
+if(city&&!localityId){msg('Выберите населённый пункт из подсказок или оставьте поле пустым.','error');b.disabled=false;return}
+const selectedAddress=createAddress?.selected();
+if(createAddress?.hasText()&&(!selectedAddress||selectedAddress.city!==localityId)){msg('Выберите точный дом из подсказок или оставьте поле пустым.','error');b.disabled=false;return}
 if(localityId){
- try{data=await callLocality({mode:'create',name,slug,website:website||null,phone:phone||null,email:email||null,locality_fias_id:localityId},18000);}
+ try{data=await callLocality({mode:selectedAddress?'create-with-address':'create',name,slug,website:website||null,phone:phone||null,email:email||null,locality_fias_id:localityId,...(selectedAddress?{address_query:selectedAddress.query,address_house_id:selectedAddress.houseId}:{})},selectedAddress?30000:18000);}
  catch{error={message:'Не удалось подтвердить создание. Проверьте список «Мои компании» перед повтором.'};}
 }else{
  ({data,error}=await s.rpc('create_my_company',{p_name:name,p_slug:slug,p_website:website||null,p_phone:phone||null,p_city:city||null,p_email:email||null}));

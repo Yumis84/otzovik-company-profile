@@ -6,7 +6,7 @@
 .field{display:block;margin:18px 0;font-size:14px;font-weight:750}
 .slug-field{display:flex;align-items:stretch;margin-top:7px;border:1px solid #d0d5dd;border-radius:9px;overflow:hidden;background:#fff}.slug-field:focus-within{outline:2px solid #84caff;outline-offset:1px}.slug-field input{margin:0;border:0;border-radius:0;min-width:0;flex:1;padding:12px 2px;outline:none}.slug-part{display:flex;align-items:center;padding:0 8px;color:#667085;font-weight:500;white-space:nowrap;background:transparent}.slug-part:first-child{padding-left:12px;padding-right:3px}.slug-part:last-child{padding-left:2px;padding-right:12px}.slug-preview{display:block;margin-top:8px;color:#475467;font-size:13px;font-weight:500;overflow-wrap:anywhere}.slug-preview strong{color:#175cd3;font-weight:750}textarea{min-height:100px;resize:vertical}.notice{background:#eff8ff;border:1px solid #b2ddff;border-radius:10px;padding:14px}
 .hint{font-size:12px}
-</style></head>
+.location-options{list-style:none;padding:0;margin:4px 0;border:1px solid #d0d5dd;border-radius:10px;overflow:auto;max-height:190px}.location-options[hidden]{display:none!important}.location-options li+li{border-top:1px solid #d0d5dd}.location-options button{width:100%;min-height:44px;background:white;color:#101828;border:0;border-radius:0;text-align:left;overflow-wrap:anywhere;font:inherit;font-weight:500;cursor:pointer;padding:9px 10px}.location-options button:hover,.location-options [aria-selected=true]{background:#f2f4f7}</style><link rel="stylesheet" href="account-location-picker.css?v=1"></head>
 <body><header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><b role="link" tabindex="0" onclick="location.href='account-home.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();location.href='account-home.html'}" style="cursor:pointer">ЛИЧНЫЙ КАБИНЕТ</b></div></header><main class="wrap">
 <nav class="editor-nav" aria-label="Навигация кабинета"><a href="account-home.html">Мои профили</a></nav><section id="specialist-context" class="specialist-context" hidden></section>
 <section class="intro"><div><small>ПРОФИЛЬ СПЕЦИАЛИСТА</small><h1 id="profile-heading">Индивидуальный специалист</h1><p class="specialist-public-action">Фото и портфолио пока недоступны. Публичный профиль пока недоступен.</p></div></section>
@@ -17,13 +17,14 @@
 <label class="field">Адрес профиля *<span class="slug-field"><span class="slug-part">https://</span><input name="slug" required minlength="3" maxlength="63" pattern="[a-z0-9][a-z0-9\-]*[a-z0-9]" placeholder="master-ivan" aria-label="Имя адреса профиля"><span class="slug-part">.отзыв.com</span></span><span class="slug-preview">После публикации: <strong id="specialist-url">https://master-ivan.отзыв.com/</strong></span></label>
 <label class="field">Профессия *<input name="profession" required maxlength="120" placeholder="Например, фотограф"></label>
 <label class="field">Специализация<input name="specialization" maxlength="160" placeholder="Например, предметная съёмка"></label>
-<label class="field">Город<input name="city" maxlength="120" placeholder="Или укажите «Работаю онлайн»"></label>
+<div class="field"><label>Населённый пункт<input id="specialist-city" name="city" maxlength="120" placeholder="Город, посёлок (необязательно)" autocomplete="off" readonly></label><ul id="specialist-city-options" class="otz-location-options" hidden></ul><p id="specialist-city-result" class="hint" role="status">Для онлайн-работы можно оставить пустым.</p></div><div class="field"><label>Рабочий адрес (необязательно)<input id="specialist-work-address" type="search" placeholder="Улица и номер дома" autocomplete="off" disabled maxlength="500"></label><ul id="specialist-address-options" class="otz-location-options" hidden></ul><p class="hint" id="specialist-address-result" role="status">Адрес сохраняется в черновике, не публикуется автоматически.</p></div>
 <label class="field">Описание<textarea name="description" maxlength="2000" placeholder="Опишите опыт, услуги и подход к работе"></textarea></label>
 <p class="hint">Черновик виден только вам. Адрес резервируется при создании и пока не меняется. Услуги и контакты можно настроить после сохранения. Публикация и отзывы пока недоступны.</p>
 <button type="submit" id="save" disabled>Сохранить черновик</button>
 </fieldset><p id="save-note" class="hint" role="status" aria-live="polite">Загружаем профиль…</p>
 </form></section></div></main>
 <script type="module">
+import {bindLocality,mountCreateAddress} from './account-location-picker.js';
 import {observePageSession} from './account-session-guard.js';
 import {navigation} from './account-specialist-ui.js';
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
@@ -33,14 +34,29 @@ const params=new URLSearchParams(location.search);
 const editing=params.has('id');
 document.getElementById('choose-profile-type').hidden=editing;
 const editId=params.get('id');
-let ready=false,busy=false;
+let ready=false,busy=false,localityPicker=null,workAddressPicker=null,selectedCity=null,locationBase={city:'',fias_id:null,address:''};
+const cityField=document.getElementById('specialist-city'),addressField=document.getElementById('specialist-work-address');
+const callLocation=async(mode,extra={})=>{if(!sessionGuard.current())throw Error('session');const r=await s.functions.invoke('company-locality-pilot',{body:{mode,...extra}});if(!sessionGuard.current()||r.error)throw Error('location unavailable');return r.data};
+async function setupLocation(){
+ locationBase.city=cityField.value;
+ try{
+  const capable=await callLocation('create-address-status');if(capable?.enabled!==true)return;
+  if(editing){const r=await s.rpc('get_my_specialist_work_location',{p_id:editId});if(r.error||!sessionGuard.current())return;const x=r.data;if(x?.specialist_id===editId&&x.city===cityField.value)locationBase={city:x.city,fias_id:x.fias_id,address:x.address||''};}
+  if(!sessionGuard.current())return;
+  addressField.value=locationBase.address;
+  workAddressPicker=mountCreateAddress({input:addressField,list:document.getElementById('specialist-address-options'),status:document.getElementById('specialist-address-result'),search:async(query,id)=>(await callLocation('create-address-search',{locality_fias_id:id,query})).rows});
+  workAddressPicker.reset(locationBase.fias_id,locationBase.address);
+  cityField.readOnly=false;cityField.setAttribute('role','combobox');cityField.setAttribute('aria-autocomplete','list');cityField.setAttribute('aria-controls','specialist-city-options');cityField.setAttribute('aria-expanded','false');
+  localityPicker=bindLocality({input:cityField,list:document.getElementById('specialist-city-options'),status:document.getElementById('specialist-city-result'),search:async query=>(await callLocation('search',{query})).rows,onInvalidate:()=>{selectedCity=null;workAddressPicker.reset(null)},onSelect:row=>{selectedCity=row;workAddressPicker.reset(row.fias_id,row.name===locationBase.city?locationBase.address:'')}});
+ }catch{}
+}
 const sections=document.querySelector(".editor-nav"), profileHeading=document.getElementById("profile-heading");
 const slugInput=form.elements.namedItem('slug'),urlPreview=document.getElementById('specialist-url');
 function showSections(id,name=""){navigation(sections,id,"profile",name);profileHeading.textContent=name||"Индивидуальный специалист";}
 function clearShell(){showSections(null);urlPreview.textContent='';}
 showSections(null);
 const sessionGuard=observePageSession(s.auth,()=>{
- ready=false;clearShell();form.reset();fields.disabled=true;save.disabled=true;
+ ready=false;localityPicker?.destroy();workAddressPicker?.destroy();clearShell();form.reset();fields.disabled=true;save.disabled=true;
  note.textContent='Сессия изменилась. Откройте «Мои профили» заново.';
 });
 function updateUrlPreview(){const slug=slugInput.value.trim().toLowerCase();urlPreview.textContent='https://'+(slug||'ваше-имя')+'.отзыв.com/';}
@@ -65,7 +81,7 @@ async function initialize(){
    form.elements.namedItem('slug').readOnly=true;updateUrlPreview();
    save.textContent='Сохранить изменения';showSections(editId,item.display_name);
   }
-  ready=true;fields.disabled=false;save.disabled=false;note.textContent='Изменения сохранятся только после нажатия кнопки.';
+  await setupLocation();if(!sessionGuard.current())return;ready=true;fields.disabled=false;save.disabled=false;note.textContent='Изменения сохранятся только после нажатия кнопки.';
  }catch{if(sessionGuard.current())failLoad('Не удалось загрузить профиль. Проверьте соединение и обновите страницу.');}
 }
 form.addEventListener('submit',async event=>{
@@ -76,7 +92,11 @@ form.addEventListener('submit',async event=>{
  }
  busy=true;save.disabled=true;note.textContent='Сохраняем черновик…';
  try{
-  const {data,error}=await s.rpc(editing?'update_my_specialist_draft':'create_my_specialist_draft',{...(editing?{p_id:editId}:{p_slug:slug}),p_display_name:name,p_profession:profession,p_specialization:String(fd.get('specialization')||'').trim()||null,p_city:String(fd.get('city')||'').trim()||null,p_description:String(fd.get('description')||'').trim()||null});
+  const city=String(fd.get('city')||'').trim(),address=addressField.value.trim(),changed=city!==locationBase.city||address!==locationBase.address;
+  const house=workAddressPicker?.selected(),fias=selectedCity?.name===city?selectedCity.fias_id:(city===locationBase.city?locationBase.fias_id:null);
+  if(changed&&((city&&!fias)||(address&&(!house||house.city!==fias||house.address!==address)))){note.textContent='Выберите населённый пункт и точный рабочий адрес из подсказок либо оставьте адрес пустым.';return}
+  const fields={...(editing?{p_id:editId}:{p_slug:slug}),p_display_name:name,p_profession:profession,p_specialization:String(fd.get('specialization')||'').trim()||null,p_city:city||null,p_description:String(fd.get('description')||'').trim()||null};
+  const {data,error}=changed?await s.functions.invoke('company-locality-pilot',{body:{mode:'specialist-locality-save',specialist_id:editing?editId:null,slug,display_name:name,profession,specialization:fields.p_specialization,description:fields.p_description,locality_fias_id:city?fias:null,...(house?{address_query:house.query,address_house_id:house.houseId}:{})}}):await s.rpc(editing?'update_my_specialist_draft':'create_my_specialist_draft',fields);
   if(!sessionGuard.current())return;
   if(error){
    note.textContent=['42883','PGRST202'].includes(error.code)?'Сохранение временно недоступно. Попробуйте позже.':error.code==='23505'?'Адрес уже занят. Выберите другой.':error.code==='42501'?'Черновик недоступен или сессия истекла. Войдите снова.':'Не удалось сохранить. Проверьте поля и попробуйте снова.';return;

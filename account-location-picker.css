@@ -1,0 +1,7 @@
+/* One visual language for create/edit of companies and specialists. */
+.otz-location-options[hidden]{display:none!important}
+.otz-location-options:not([hidden]){display:block;list-style:none;padding:0!important;margin:4px 0!important;border:1px solid #d0d5dd;border-radius:10px;overflow:auto;max-height:190px}
+.otz-location-options li+li{border-top:1px solid #d0d5dd}
+.otz-location-options.otz-location-options button,#company-address-picker .otz-location-options button{box-sizing:border-box;width:100%;min-height:44px;background:white;color:#101828;border:0;border-radius:0;text-align:left;overflow-wrap:anywhere;font-family:inherit;font-size:16px;font-weight:500;line-height:1.35;cursor:pointer;padding:9px 10px}
+.otz-location-options.otz-location-options button:hover,.otz-location-options [aria-selected=true],#company-address-picker .otz-location-options button:hover{background:#f2f4f7}
+.otz-location-options button:focus-visible{outline:2px solid #667085;outline-offset:-2px}

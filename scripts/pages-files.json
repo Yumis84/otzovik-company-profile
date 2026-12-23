@@ -61,5 +61,8 @@
   "reviews.json",
   "reviews/index.html",
   "styles.css",
-  "account-company-address.js"
+  "account-company-address.js",
+  "account-location-picker.js",
+  "account-location-picker.css",
+  "account-profile-location.js"
 ]
