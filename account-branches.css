@@ -17,3 +17,9 @@
 .branch-form .branch-suggestions li button{width:100%;min-height:44px;background:white;color:var(--ink);border:0;border-radius:0;text-align:left;overflow-wrap:anywhere;font-weight:500;cursor:pointer}
 .branch-suggestions p{font-size:12px;color:var(--muted);margin:4px 0}
 .branch-form .branch-manual-address{min-height:44px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;grid-column:1/-1}
+/* Enable remains clickable, but muted while the location is archived. */
+.branch-list .branch-actions button[data-action="publish"]{background:#f2f4f7;color:#475467;border:1px solid #d0d5dd}
+.branch-list .branch-actions button[data-action="publish"]:hover:not(:disabled){background:#e4e7ec;color:#344054}
+.branch-list em.complete,.branch-list em.paused{font-size:12px;font-weight:800;border:1px solid transparent}
+.branch-list em.complete{border-color:#a6f4c5}
+.branch-list em.paused{background:#e4e7ec;color:#344054;border-color:#d0d5dd}
