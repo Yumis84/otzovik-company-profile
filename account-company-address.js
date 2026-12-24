@@ -1,11 +1,17 @@
 const str=v=>typeof v==='string'?v.trim():'';
+export function partitionLocations(rows){
+ if(!Array.isArray(rows)||rows.some(r=>!r||!str(r.id)||!str(r.status)||![null,'primary','branch'].includes(r.location_kind))||new Set(rows.map(r=>r.id)).size!==rows.length)return {valid:false,primary:null,branches:[],unresolved:[]};
+ const primary=rows.filter(r=>r.location_kind==='primary');
+ if(primary.length>1)return {valid:false,primary:null,branches:[],unresolved:[]};
+ return {valid:true,primary:primary[0]||null,branches:rows.filter(r=>r.location_kind==='branch'),unresolved:rows.filter(r=>r.location_kind===null)};
+}
 export function addressState(rows){
- if(!Array.isArray(rows)||rows.some(r=>!r||!str(r.id)||!str(r.status)))return {kind:'unavailable',locations:[]};
- if(!rows.length)return {kind:'empty',locations:[]};
- const active=rows.filter(r=>r.status==='published');
- if(!active.length)return {kind:'inactive',locations:[]};
- if(active.some(r=>!str(r.address)||!str(r.city)))return {kind:'unavailable',locations:[]};
- return {kind:active.length===1?'single':'multiple',locations:active};
+ const view=partitionLocations(rows);
+ if(!view.valid)return {kind:'unavailable',locations:[]};
+ if(!view.primary)return {kind:view.unresolved.length?'unresolved':'empty',locations:[]};
+ const p=view.primary;
+ if(!str(p.address)||!str(p.city))return {kind:'unavailable',locations:[]};
+ return {kind:p.status==='published'?'single':'inactive',locations:[p]};
 }
 export function normalizeSuggestions(rows,{cityId,city}={}){
  if(!Array.isArray(rows))return [];
