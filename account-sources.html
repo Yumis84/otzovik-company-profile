@@ -98,9 +98,14 @@ function externalSlot(x){
  if(x.source_type==='2gis'||(x.source_type==='directory_reviews'&&directExternalLink(x.profile_url||'','2gis')))return '2gis';
  return null;
 }
+function normalize2GisLink(raw){
+ if(typeof raw!=='string'||raw.length>2048||/[\s\\]/u.test(raw))return null;
+ const match=/^https:\/\/(?:www\.)?2gis\.(?:ru|com)\/(?:[a-z0-9_-]+\/)?(?:firm|geo)\/([1-9]\d{4,23})(?:\/tab\/reviews)?\/?(?:[?#]\S*)?$/i.exec(raw);
+ return match?'https://2gis.ru/firm/'+match[1]:null;
+}
 function directExternalLink(raw,provider){
  if(typeof raw!=='string'||raw.length>2048)return false;
- if(provider==='2gis')return /^https:\/\/(?:www\.)?2gis\.(?:ru|com)\/[a-z0-9_-]+\/firm\/[1-9]\d{4,23}(?:\/tab\/reviews)?\/?(?:[?#]\S*)?$/i.test(raw);
+ if(provider==='2gis')return normalize2GisLink(raw)!==null;
  if(provider==='google')return /^https:\/\/(?:maps\.app\.goo\.gl\/[A-Za-z0-9_-]{5,128}\/?|goo\.gl\/maps\/[A-Za-z0-9_-]{5,128}\/?|(?:(?:www\.|maps\.)?google\.(?:com|ru))\/maps\/(?:place|search)\/[^/?#\s][^?#\s]*)(?:[?#]\S*)?$/i.test(raw);
  return false;
 }
@@ -213,7 +218,7 @@ function set2GisTarget(url){
  const candidates=sourceRows.filter(x=>{
   if(x.company_id&&x.company_id!==company?.id)return false;
   if(x.status!=='published'||!['2gis','directory_reviews'].includes(x.source_type))return false;
-  return /^https:\/\/(?:www\.)?2gis\.(?:ru|com)\/[a-z0-9_-]+\/firm\/([1-9]\d{4,23})(?:\/tab\/reviews)?\/?(?:[?#]\S*)?$/i.exec(x.profile_url||'')?.[1]===branch;
+  return normalize2GisLink(x.profile_url||'')==='https://2gis.ru/firm/'+branch;
  });
  if(!company||candidates.length!==1){
   gisStatus.textContent='Предпросмотр. Для публикации нужна одна подключённая карточка именно этого филиала 2ГИС.';
@@ -246,7 +251,7 @@ for(const f of document.querySelectorAll('[data-embed-provider]')){
   const p=f.dataset.embedProvider,block=f.closest('[data-provider-block]'),out=block.querySelector('[data-embed-preview]'),status=block.querySelector('[data-embed-status]');
   out.replaceChildren();if(p==='2gis')reset2Gis();
   const value=f.querySelector('textarea').value.trim();
-  if(directExternalLink(value,p)){await saveExternalProfile(f,p,value,block,status);return;}
+  if(directExternalLink(value,p)){await saveExternalProfile(f,p,p==='2gis'?normalize2GisLink(value):value,block,status);return;}
   const url=officialEmbed(value,p);
   if(!url){status.textContent=p==='2gis'?'Вставьте прямую ссылку на карточку 2ГИС или официальный виджет рейтинга.':'Вставьте ссылку на карточку Google Maps или код из «Встраивания карт».';
   return}
