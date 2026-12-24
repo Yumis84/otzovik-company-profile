@@ -23,7 +23,7 @@
 import {addressState,partitionLocations,addressSessionScope,clearAddressDraft} from './account-company-address.js?v=primary-location-v1';
 import {bindLocality,mountCreateAddress} from './account-location-picker.js?v=4';
 import {planProfileLocationUpdate,resolveKnownCity} from './account-profile-location.js?v=3';
-import {mountCabinetContextCard,setCompanyAvatarPublicLink} from './account-compact-navigation.js?v=20261224-public-avatar';
+import {mountCabinetContextCard,setCompanyAvatarPublicLink} from './account-compact-navigation.js?v=20261224-public-avatar2';
 mountCabinetContextCard(document.querySelector('.active-company-context'),{kind:'company',variant:'company-profile',label:'Редактируется компания',name:'Определяем компанию…',avatarText:'К',changeLabel:'Сменить компанию'});
 const params=new URLSearchParams(location.search),explicitCompanySelection=params.has('company_id'),requestedCompanyId=explicitCompanySelection?params.get('company_id'):(localStorage.getItem('otzovik_active_company_id')||sessionStorage.getItem('otzovik_active_company_id'));const saveCompanyId=id=>{if(!id)return;localStorage.setItem('otzovik_active_company_id',id);sessionStorage.setItem('otzovik_active_company_id',id)};const clearCompanyId=()=>{localStorage.removeItem('otzovik_active_company_id');sessionStorage.removeItem('otzovik_active_company_id')};let activeCompanyId=null;let canEdit=false;let initialFormState='';const pickCompanyRow=rows=>{const list=Array.isArray(rows)?rows:[];const found=requestedCompanyId?list.find(row=>row?.company?.id===requestedCompanyId||row?.company_id===requestedCompanyId):null;return found||(!explicitCompanySelection?list[0]:null)};const keepCompanyContext=id=>{if(!id)return;document.querySelectorAll('a[href^="account-"]').forEach(a=>{const raw=a.getAttribute('href');if(!raw||raw.startsWith('account-home.html'))return;const u=new URL(raw,location.href);u.searchParams.set('company_id',id);a.href=u.pathname.split('/').pop()+u.search})};
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
@@ -660,4 +660,4 @@ el('delete-pilot-confirm').addEventListener('click',confirmDeletePilot);
 
 
 load();
-</script><script type="module">import{installCompactNavigation}from'./account-compact-navigation.js?v=20261224-public-avatar';installCompactNavigation(document.querySelector('main nav[aria-label="Навигация кабинета"]'))</script><script defer src="account-mobile-swipe.js?v=6"></script></body></html>
+</script><script type="module">import{installCompactNavigation}from'./account-compact-navigation.js?v=20261224-public-avatar2';installCompactNavigation(document.querySelector('main nav[aria-label="Навигация кабинета"]'))</script><script defer src="account-mobile-swipe.js?v=6"></script></body></html>

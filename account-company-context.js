@@ -1,4 +1,4 @@
-import {installCompactNavigation,mountCabinetContextCard,setCompanyAvatarPublicLink} from './account-compact-navigation.js?v=20261224-public-avatar';
+import {installCompactNavigation,mountCabinetContextCard,setCompanyAvatarPublicLink} from './account-compact-navigation.js?v=20261224-public-avatar2';
 const SUPABASE_URL='https://rzhlcszqtuhkhfibygnk.supabase.co';
 const SUPABASE_KEY='sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-';
 const params=new URLSearchParams(location.search);
