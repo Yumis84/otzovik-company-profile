@@ -71,6 +71,7 @@ function ensureContextCardStyles(){
   .cabinet-context-card[hidden]{display:none}
   .cabinet-context-main{min-width:0;display:flex;align-items:center;gap:10px}
   .cabinet-context-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#175cd3,#101828);color:#fff;font-weight:900;font-size:13px}
+  .cabinet-context-avatar{text-decoration:none} .cabinet-context-avatar[href]{cursor:pointer} .cabinet-context-avatar[href]:focus-visible{outline:2px solid #175cd3;outline-offset:3px}
   .cabinet-context-copy{min-width:0}
   .cabinet-context-copy small{display:block;color:#667085;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
   .cabinet-context-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
@@ -95,7 +96,7 @@ export function mountCabinetContextCard(bar,{kind,variant,label,name,avatarText,
  if(!card||card.kind!==kind||!bar.contains(card.main)||!bar.contains(card.change)){
   const make=(tag,cls)=>{const el=document.createElement(tag);el.className=cls;return el};
   const main=make('div','cabinet-context-main '+prefix+'-main');
-  const avatar=make('div','cabinet-context-avatar '+prefix+'-avatar');
+  const avatar=make(company?'a':'div','cabinet-context-avatar '+prefix+'-avatar');
   const copy=make('div','cabinet-context-copy '+prefix+'-copy');
   const caption=document.createElement('small'),title=document.createElement('strong');
   if(company){avatar.id='active-company-avatar';title.id='active-company-name';}
@@ -109,6 +110,17 @@ export function mountCabinetContextCard(bar,{kind,variant,label,name,avatarText,
  if(card.name!==name){card.title.textContent=name??'';card.name=name;}
  card.caption.textContent=label??'';card.change.textContent=changeLabel??'';
  bar.hidden=false;return bar;
+}
+// Only an authenticated caller may supply the selected company's slug.
+export function setCompanyAvatarPublicLink(avatar,slug){
+ if(!avatar||avatar.tagName!=='A')return false;
+ for(const attr of ['href','target','rel','title','aria-label'])avatar.removeAttribute(attr);
+ if(typeof slug!=='string'||!/^\p{L}|^\p{N}/u.test(slug)||!/^[-\p{L}\p{N}]{1,63}$/u.test(slug)||slug.endsWith('-'))return false;
+ let url;try{url=new URL('https://'+slug+'.xn--b1ajuq0c.com/')}catch{return false}
+ if(!/^[a-z0-9-]{1,63}\.xn--b1ajuq0c\.com$/i.test(url.hostname))return false;
+ avatar.href=url.href;avatar.target='_blank';avatar.rel='noopener noreferrer';
+ avatar.title='Открыть публичный профиль';avatar.setAttribute('aria-label','Открыть публичный профиль компании в новой вкладке');
+ return true;
 }
 export function clearCabinetContextCard(bar){
  if(!bar)return;
