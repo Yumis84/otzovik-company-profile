@@ -15,7 +15,7 @@
   <form class="provider-fields" data-embed-provider="google"><label for="google-input">Ссылка на карточку</label><textarea id="google-input" rows="2" required maxlength="6000" aria-describedby="google-hint" placeholder="Вставьте ссылку Google Maps"></textarea><button type="submit">Подключить</button></form>
   <div data-embed-preview></div></div><p class="state" data-embed-status role="status"></p></section>
 </div></section>
-<section class="panel" id="saved-sources"><div class="panel-head"><div><small>ПОДКЛЮЧЕНИЯ</small><h2>Сохранённые источники</h2></div><span id="source-count">—</span></div><div class="source-list" id="source-list"><div class="empty">Загрузка источников…</div></div></section>
+<section class="panel" id="saved-sources"><div class="panel-head"><div><small>ПОДКЛЮЧЕНИЯ</small><h2>Сохранённые источники</h2></div><span id="source-count">—</span></div><div class="source-list" id="source-list"><div class="empty">Загрузка источников…</div></div><p class="state" id="sources-action-state" role="status"></p></section>
 <section class="panel"><div class="panel-head"><div><small>КАК ЭТО РАБОТАЕТ</small><h2>Один реестр — три применения</h2></div></div><div class="info-grid"><article><b>Публичный профиль</b><span>Яндекс Карты показывают живой рейтинг. Ссылки 2ГИС и Google Maps открывают отзывы на этих площадках.</span></article><article><b>Виджет рейтингов</b><span>Каждая площадка отображается отдельно, без искусственного общего рейтинга.</span></article><article><b>Статистика</b><span>Количество подключённых источников и агрегированные метрики берутся из этого же реестра.</span></article></div></section>
 </main>
 <style>
@@ -170,10 +170,9 @@ deleteForm.addEventListener('submit',async e=>{
   if(p){
    const block=externalBlock(p);
    block.querySelector('form').reset();block.querySelector('[data-embed-preview]').replaceChildren();
-   block.querySelector('[data-embed-status]').textContent='Источник удалён.';
    if(p==='2gis')reset2Gis();
   }
-  render(sourceRows.filter(x=>x.id!==target.id));const state=document.getElementById('form-state');
+  render(sourceRows.filter(x=>x.id!==target.id));const state=p?externalBlock(p).querySelector('[data-embed-status]'):document.getElementById(removed?.source_type==='yandex'?'form-state':'sources-action-state');
   state.textContent='Источник удалён.';try{await load()}catch{state.textContent='Источник удалён. Не удалось обновить весь список.'}
  }catch{deleteError.textContent=deleteUnknown}
  finally{deleting=false;deleteButton.disabled=false;cancelDelete.disabled=false;deleteButton.textContent='Удалить'}
