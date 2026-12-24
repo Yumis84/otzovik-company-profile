@@ -15,6 +15,9 @@
     .branch-card-heading em{flex:0 0 auto;white-space:nowrap}
     @media(max-width:820px){.branch-list article[data-location-id]{grid-template-columns:42px minmax(0,1fr)}}
     @media(max-width:480px){.branch-list article[data-location-id]{grid-template-columns:34px minmax(0,1fr)}}
+    .branch-list article[data-location-id] .branch-card-heading em.paused{background:#fffaeb;color:#93370d;border-color:#fedf89}
+    .branch-list article[data-location-id] .branch-actions button:is([data-action="publish"],[data-action="archive"]):not(:disabled){background:var(--ink);color:#fff;border:0}
+    .branch-list article[data-location-id] .branch-actions button:is([data-action="publish"],[data-action="archive"]):disabled{background:#e4e7ec;color:#475467;border:0;opacity:1}
   </style>
 </head>
 <body>
