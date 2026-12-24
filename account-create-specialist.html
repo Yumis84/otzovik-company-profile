@@ -26,14 +26,14 @@
 <script type="module">
 import {bindLocality,mountCreateAddress} from './account-location-picker.js?v=4';
 import {observePageSession} from './account-session-guard.js';
-import {navigation} from './account-specialist-ui.js';
+import {isUUID,navigation} from './account-specialist-ui.js';
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
 const s=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');
 const form=document.getElementById('preview'),save=document.getElementById('save'),note=document.getElementById('save-note'),fields=document.getElementById('fields');
 const params=new URLSearchParams(location.search);
-const editing=params.has('id');
+let editing=params.has('id');
 document.getElementById('choose-profile-type').hidden=editing;
-const editId=params.get('id');
+let editId=params.get('id');
 let ready=false,busy=false,localityPicker=null,workAddressPicker=null,selectedCity=null,locationBase={city:'',fias_id:null,address:''};
 const cityField=document.getElementById('specialist-city'),addressField=document.getElementById('specialist-work-address');
 const callLocation=async(mode,extra={})=>{if(!sessionGuard.current())throw Error('session');const r=await s.functions.invoke('company-locality-pilot',{body:{mode,...extra}});if(!sessionGuard.current()||r.error)throw Error('location unavailable');return r.data};
@@ -96,15 +96,22 @@ form.addEventListener('submit',async event=>{
   const house=workAddressPicker?.selected(),fias=selectedCity?.name===city?selectedCity.fias_id:(city===locationBase.city?locationBase.fias_id:null);
   if(changed&&((city&&!fias)||(address&&(!house||house.city!==fias||house.address!==address)))){note.textContent='Выберите населённый пункт и точный рабочий адрес из подсказок либо оставьте адрес пустым.';if(city&&!fias)cityField.focus();else workAddressPicker?.focusIncomplete();return}
   const fields={...(editing?{p_id:editId}:{p_slug:slug}),p_display_name:name,p_profession:profession,p_specialization:String(fd.get('specialization')||'').trim()||null,p_city:city||null,p_description:String(fd.get('description')||'').trim()||null};
+  document.getElementById('fields').disabled=true;
   const {data,error}=changed?await s.functions.invoke('company-locality-pilot',{body:{mode:'specialist-locality-save',specialist_id:editing?editId:null,slug,display_name:name,profession,specialization:fields.p_specialization,description:fields.p_description,locality_fias_id:city?fias:null,...(house?{address_query:house.query,address_house_id:house.houseId}:{})}}):await s.rpc(editing?'update_my_specialist_draft':'create_my_specialist_draft',fields);
   if(!sessionGuard.current())return;
   if(error){
    note.textContent=['42883','PGRST202'].includes(error.code)?'Сохранение временно недоступно. Попробуйте позже.':error.code==='23505'?'Адрес уже занят. Выберите другой.':error.code==='42501'?'Черновик недоступен или сессия истекла. Войдите снова.':'Не удалось сохранить. Проверьте поля и попробуйте снова.';return;
   }
-  if(!data?.id||data.profile_status!=='draft')throw new Error('Unexpected response');
-  note.textContent='Черновик сохранён. Переходим к списку профилей.';location.assign('account-home.html');
+  if(!isUUID(data?.id)||data.profile_status!=='draft'||(editing&&data.id!==editId))throw new Error('Unexpected response');
+  if(!editing){
+   editId=data.id;editing=true;
+   const url=new URL(location.href);url.searchParams.set('id',editId);history.replaceState(null,'',url.pathname+url.search+url.hash);
+   document.getElementById('choose-profile-type').hidden=true;slugInput.value=slug;slugInput.readOnly=true;updateUrlPreview();save.textContent='Сохранить изменения';
+  }
+  if(changed){locationBase={city,fias_id:city?fias:null,address};selectedCity=null;workAddressPicker?.reset(locationBase.fias_id,locationBase.address);}
+  showSections(editId,data.display_name||name);note.textContent='Изменения сохранены.';
  }catch{if(sessionGuard.current())note.textContent='Не удалось подтвердить сохранение. Проверьте «Мои профили» перед повторной попыткой.';}
- finally{busy=false;save.disabled=!ready;}
+ finally{busy=false;document.getElementById('fields').disabled=!ready;save.disabled=!ready;}
 });
 await initialize();
 </script></body></html>
