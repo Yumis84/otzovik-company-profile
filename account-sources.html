@@ -99,8 +99,11 @@ function externalSlot(x){
  return null;
 }
 function normalize2GisLink(raw){
- if(typeof raw!=='string'||raw.length>2048||/[\s\\]/u.test(raw))return null;
- const match=/^https:\/\/(?:www\.)?2gis\.(?:ru|com)\/(?:[a-z0-9_-]+\/)?(?:firm|geo)\/([1-9]\d{4,23})(?:\/tab\/reviews)?\/?(?:[?#]\S*)?$/i.exec(raw);
+ if(typeof raw!=='string'||raw.length>2048||/\\/u.test(raw))return null;
+ const links=raw.match(/https?:\/\/[^\s<>]+/giu)||[];
+ if(links.length!==1)return null;
+ const link=links[0];
+ const match=/^https:\/\/(?:www\.)?2gis\.(?:ru|com)\/(?:[a-z0-9_-]+\/)?(?:firm|geo)\/([1-9]\d{4,23})(?:\/tab\/reviews)?\/?(?:[?#]\S*)?$/i.exec(link);
  return match?'https://2gis.ru/firm/'+match[1]:null;
 }
 function directExternalLink(raw,provider){
