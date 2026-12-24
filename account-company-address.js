@@ -196,3 +196,17 @@ export function mountBranchAddress({cityInput,addressInput,cityRoot,addressRoot,
  return {canSave:()=>active()&&(manual?!!str(cityInput.value)&&!!str(addressInput.value):!!city&&!!chosen&&cityInput.value===city.name&&addressInput.value===chosen.address),
    reset,destroy(){dead=true;invalidateCity();clearTimeout(at);++ar;clear(al);cityInput.removeEventListener('input',suggestCity);addressInput.removeEventListener('input',suggestAddress);manualButton.removeEventListener('click',switchManual);cityInput.removeEventListener('keydown',ck);addressInput.removeEventListener('keydown',ak);cityRoot.hidden=addressRoot.hidden=manualButton.hidden=true;chosen=null;addressInput.value='';changed()}};
 }
+
+/* Coordinates are synced after a verified address is saved, or once for older saved addresses.
+   The server owns the address, access check, claim and cache; public pages never invoke this. */
+export async function syncCompanyCoordinates({invoke,companyId,isCurrent=()=>true}={}){
+ if(typeof invoke!=='function'||typeof companyId!=='string'||!isCurrent())return false;
+ try{
+  for(let i=0;i<3&&isCurrent();i++){
+   const result=await invoke('company-locality-pilot',{body:{mode:'sync-company-coordinates',company_id:companyId}});
+   if(!isCurrent()||result?.error)return false;
+   if(result?.data?.deferred||result?.data?.checked<5||typeof result?.data?.checked!=='number')return true;
+  }
+  return isCurrent();
+ }catch{return false}
+}
