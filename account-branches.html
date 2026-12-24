@@ -8,6 +8,7 @@
   <title>Филиалы компании — кабинет | Отзыв.com</title>
   <link rel="icon" href="https://отзыв.com/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="account-branches.css?v=20261224-state">
+  <link rel="stylesheet" href="account-location-picker.css?v=4">
   <style>
     .branch-list article[data-location-id]{grid-template-columns:42px minmax(0,1fr) auto}
     .branch-card-heading{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
@@ -37,7 +38,7 @@
     <p class="demo" id="data-note">Загружаем филиалы выбранной компании.</p>
   </main>
 <script type="module">
-import{partitionLocations,addressSessionScope,clearAddressDraft,getBranchAddressTransport,mountBranchAddress}from'./account-company-address.js?v=primary-location-v1';
+import{partitionLocations,addressSessionScope,clearAddressDraft,getBranchAddressTransport,mountBranchAddress}from'./account-company-address.js?v=primary-location-v2';
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
 const urlCompanyId=new URLSearchParams(location.search).get('company_id');const savedCompanyId=localStorage.getItem('otzovik_active_company_id')||sessionStorage.getItem('otzovik_active_company_id');const requestedCompanyId=urlCompanyId??savedCompanyId;const saveCompanyId=id=>{if(!id)return;localStorage.setItem('otzovik_active_company_id',id);sessionStorage.setItem('otzovik_active_company_id',id)};const pickCompanyRow=rows=>{const list=rows||[];const found=requestedCompanyId?list.find(row=>row?.company?.id===requestedCompanyId||row?.company_id===requestedCompanyId):null;const row=found||(urlCompanyId===null?list[0]:null)||null;if(row?.company?.id)saveCompanyId(row.company.id);return row};if(requestedCompanyId){document.querySelectorAll('a[href^="account-"]').forEach(a=>{const raw=a.getAttribute('href');if(!raw||raw.startsWith('account-home.html'))return;const u=new URL(raw,location.href);u.searchParams.set('company_id',requestedCompanyId);a.href=u.pathname.split('/').pop()+u.search})}
 const sb=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');

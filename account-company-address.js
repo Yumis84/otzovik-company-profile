@@ -150,13 +150,14 @@ export function mountBranchAddress({cityInput,addressInput,cityRoot,addressRoot,
  const make=(tag,label)=>{const e=doc.createElement(tag);if(label)e.textContent=label;return e};
  const cityStatus=make('p'),addressStatus=make('p'),cl=make('ul'),al=make('ul');
  for(const status of [cityStatus,addressStatus])status.setAttribute('role','status');
+ const setAddressStatus=(message,state='neutral')=>{addressStatus.textContent=message;addressStatus.dataset.locationState=state};
  for(const list of [cl,al])list.hidden=true;
  cl.setAttribute('aria-label','Варианты города');al.setAttribute('aria-label','Варианты адреса');
  cityRoot.replaceChildren(cl,cityStatus);addressRoot.replaceChildren(al,addressStatus);
  cityRoot.hidden=addressRoot.hidden=false;manualButton.hidden=true;
  const active=()=>!dead&&isCurrent();
  const clear=(list)=>{list.replaceChildren();list.hidden=true};
- const resetAddress=()=>{clearTimeout(at);++ar;chosen=null;addressInput.value='';clear(al);addressInput.disabled=!city&&!manual;addressStatus.textContent=city?'Введите улицу и номер дома.':'Сначала выберите город.'};
+ const resetAddress=()=>{clearTimeout(at);++ar;chosen=null;addressInput.value='';clear(al);addressInput.disabled=!city&&!manual;setAddressStatus(city?'Введите улицу и номер дома.':'Сначала выберите город.')};
  const changed=()=>onChange();
  const invalidateCity=()=>{clearTimeout(ct);++cr;clear(cl)};
  const setCity=row=>{invalidateCity();city={name:str(row.name),fias_id:row.fias_id??null};cityInput.value=city.name;cityStatus.textContent='Выбран город: '+city.name;resetAddress();changed();addressInput.focus()};
@@ -172,26 +173,26 @@ export function mountBranchAddress({cityInput,addressInput,cityRoot,addressRoot,
  const suggestAddress=()=>{
   if(!active()||manual)return;
   clearTimeout(at);const n=++ar;chosen=null;clear(al);changed();
-  if(!city){addressStatus.textContent='Сначала выберите город.';return}
+  if(!city){setAddressStatus('Сначала выберите город.');return}
   const q=addressInput.value.trim(), selectedCity=city;
-  addressStatus.textContent=q.length<3?'Введите не менее трёх символов.':'Ищем адрес…';if(q.length<3)return;
+  setAddressStatus(q.length<3?'Введите не менее трёх символов.':'Ищем адрес…');if(q.length<3)return;
   at=setTimeout(async()=>{try{const rows=await transport.searchAddress(q,selectedCity);if(!active()||manual||n!==ar||city!==selectedCity)return;
    for(const row of (Array.isArray(rows)?rows:[]).filter(validSuggestion).slice(0,8))rowButton(al,row.address,()=>{
-    clear(al);if(validStreet(row)){addressInput.value=row.address+', ';chosen=null;addressStatus.textContent='Теперь введите номер дома.';addressInput.focus()}else{chosen=copyAddress(row);addressInput.value=chosen.address;addressStatus.textContent='Адрес выбран.'}changed();
-   });addressStatus.textContent=al.hidden?(/\d/.test(q)?'Точный дом не найден. Уточните адрес.':'Добавьте номер дома.'):'Выберите улицу или точный дом.';
-  }catch{if(active()&&n===ar)addressStatus.textContent='Поиск адреса недоступен. Попробуйте позже.'}},delay);
+    clear(al);if(validStreet(row)){addressInput.value=row.address+', ';chosen=null;setAddressStatus('Теперь введите номер дома.','warning');addressInput.focus()}else{chosen=copyAddress(row);addressInput.value=chosen.address;setAddressStatus('Точный адрес выбран.','success')}changed();
+   });setAddressStatus(al.hidden?(/\d/.test(q)?'Точный дом не найден. Уточните адрес.':'Добавьте номер дома.'):'Выберите улицу или точный дом.',al.hidden?'warning':'neutral');
+  }catch{if(active()&&n===ar)setAddressStatus('Поиск адреса недоступен. Попробуйте позже.','warning')}},delay);
  };
- const switchManual=()=>{if(!active())return;manual=!manual;invalidateCity();clearTimeout(at);++ar;clear(al);chosen=null;manualButton.textContent=manual?'Использовать подсказки DaData':'Ввести адрес вручную';cityStatus.textContent=manual?'Ручной ввод города.':'Выберите населённый пункт.';addressStatus.textContent=manual?'Ручной ввод адреса.':'Выберите точный дом.';addressInput.disabled=false;if(!manual){city=null;addressInput.value='';addressInput.disabled=true;suggestCity()}changed()};
+ const switchManual=()=>{if(!active())return;manual=!manual;invalidateCity();clearTimeout(at);++ar;clear(al);chosen=null;manualButton.textContent=manual?'Использовать подсказки DaData':'Ввести адрес вручную';cityStatus.textContent=manual?'Ручной ввод города.':'Выберите населённый пункт.';setAddressStatus(manual?'Ручной ввод адреса.':'Выберите точный дом.');addressInput.disabled=false;if(!manual){city=null;addressInput.value='';addressInput.disabled=true;suggestCity()}changed()};
  cityInput.addEventListener('input',suggestCity);addressInput.addEventListener('input',suggestAddress);manualButton.addEventListener('click',switchManual);
  const keyboard=(input,list)=>e=>{if(e.key==='Escape'){clear(list)}if((e.key==='ArrowDown'||e.key==='Enter')&&!list.hidden){e.preventDefault();list.querySelector('button')?.focus()}else if(e.key==='Enter'&&!manual)e.preventDefault()};
  const ck=keyboard(cityInput,cl),ak=keyboard(addressInput,al);cityInput.addEventListener('keydown',ck);addressInput.addEventListener('keydown',ak);
  const reset=()=>{
   invalidateCity();clearTimeout(at);++ar;clear(al);manual=false;city=transport.locality;chosen=null;
   manualButton.textContent='Ввести адрес вручную';
-  cityInput.value=city?.name??'';addressInput.value='';addressInput.disabled=!city;cityStatus.textContent=city?'':'Выберите населённый пункт.';addressStatus.textContent=city?'Введите улицу и номер дома.':'Сначала выберите город.';changed();
+  cityInput.value=city?.name??'';addressInput.value='';addressInput.disabled=!city;cityStatus.textContent=city?'':'Выберите населённый пункт.';setAddressStatus(city?'Введите улицу и номер дома.':'Сначала выберите город.');changed();
  };
  reset();
- if(initialDraft&&city&&validAddress(initialDraft)&&initialDraft.city===city.name){chosen=copyAddress(initialDraft);addressInput.value=chosen.address;addressStatus.textContent='Адрес перенесён из профиля.';changed()}
+ if(initialDraft&&city&&validAddress(initialDraft)&&initialDraft.city===city.name){chosen=copyAddress(initialDraft);addressInput.value=chosen.address;setAddressStatus('Адрес перенесён из профиля.','success');changed()}
  return {canSave:()=>active()&&(manual?!!str(cityInput.value)&&!!str(addressInput.value):!!city&&!!chosen&&cityInput.value===city.name&&addressInput.value===chosen.address),
    reset,destroy(){dead=true;invalidateCity();clearTimeout(at);++ar;clear(al);cityInput.removeEventListener('input',suggestCity);addressInput.removeEventListener('input',suggestAddress);manualButton.removeEventListener('click',switchManual);cityInput.removeEventListener('keydown',ck);addressInput.removeEventListener('keydown',ak);cityRoot.hidden=addressRoot.hidden=manualButton.hidden=true;chosen=null;addressInput.value='';changed()}};
 }
