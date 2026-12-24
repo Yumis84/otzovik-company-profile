@@ -6,7 +6,7 @@
 .field{display:block;margin:18px 0;font-size:14px;font-weight:750}
 .slug-field{display:flex;align-items:stretch;margin-top:7px;border:1px solid #d0d5dd;border-radius:9px;overflow:hidden;background:#fff}.slug-field:focus-within{outline:2px solid #84caff;outline-offset:1px}.slug-field input{margin:0;border:0;border-radius:0;min-width:0;flex:1;padding:12px 2px;outline:none}.slug-part{display:flex;align-items:center;padding:0 8px;color:#667085;font-weight:500;white-space:nowrap;background:transparent}.slug-part:first-child{padding-left:12px;padding-right:3px}.slug-part:last-child{padding-left:2px;padding-right:12px}.slug-preview{display:block;margin-top:8px;color:#475467;font-size:13px;font-weight:500;overflow-wrap:anywhere}.slug-preview strong{color:#175cd3;font-weight:750}textarea{min-height:100px;resize:vertical}.notice{background:#eff8ff;border:1px solid #b2ddff;border-radius:10px;padding:14px}
 .hint{font-size:12px}
-.location-options{list-style:none;padding:0;margin:4px 0;border:1px solid #d0d5dd;border-radius:10px;overflow:auto;max-height:190px}.location-options[hidden]{display:none!important}.location-options li+li{border-top:1px solid #d0d5dd}.location-options button{width:100%;min-height:44px;background:white;color:#101828;border:0;border-radius:0;text-align:left;overflow-wrap:anywhere;font:inherit;font-weight:500;cursor:pointer;padding:9px 10px}.location-options button:hover,.location-options [aria-selected=true]{background:#f2f4f7}</style><link rel="stylesheet" href="account-location-picker.css?v=1"></head>
+.location-options{list-style:none;padding:0;margin:4px 0;border:1px solid #d0d5dd;border-radius:10px;overflow:auto;max-height:190px}.location-options[hidden]{display:none!important}.location-options li+li{border-top:1px solid #d0d5dd}.location-options button{width:100%;min-height:44px;background:white;color:#101828;border:0;border-radius:0;text-align:left;overflow-wrap:anywhere;font:inherit;font-weight:500;cursor:pointer;padding:9px 10px}.location-options button:hover,.location-options [aria-selected=true]{background:#f2f4f7}</style><link rel="stylesheet" href="account-location-picker.css?v=4"></head>
 <body><header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><b role="link" tabindex="0" onclick="location.href='account-home.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();location.href='account-home.html'}" style="cursor:pointer">ЛИЧНЫЙ КАБИНЕТ</b></div></header><main class="wrap">
 <nav class="editor-nav" aria-label="Навигация кабинета"><a href="account-home.html">Мои профили</a></nav><section id="specialist-context" class="specialist-context" hidden></section>
 <section class="intro"><div><small>ПРОФИЛЬ СПЕЦИАЛИСТА</small><h1 id="profile-heading">Индивидуальный специалист</h1><p class="specialist-public-action">Фото и портфолио пока недоступны. Публичный профиль пока недоступен.</p></div></section>
@@ -24,7 +24,7 @@
 </fieldset><p id="save-note" class="hint" role="status" aria-live="polite">Загружаем профиль…</p>
 </form></section></div></main>
 <script type="module">
-import {bindLocality,mountCreateAddress} from './account-location-picker.js?v=2';
+import {bindLocality,mountCreateAddress} from './account-location-picker.js?v=4';
 import {observePageSession} from './account-session-guard.js';
 import {navigation} from './account-specialist-ui.js';
 import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
@@ -94,7 +94,7 @@ form.addEventListener('submit',async event=>{
  try{
   const city=String(fd.get('city')||'').trim(),address=addressField.value.trim(),changed=city!==locationBase.city||address!==locationBase.address;
   const house=workAddressPicker?.selected(),fias=selectedCity?.name===city?selectedCity.fias_id:(city===locationBase.city?locationBase.fias_id:null);
-  if(changed&&((city&&!fias)||(address&&(!house||house.city!==fias||house.address!==address)))){note.textContent='Выберите населённый пункт и точный рабочий адрес из подсказок либо оставьте адрес пустым.';return}
+  if(changed&&((city&&!fias)||(address&&(!house||house.city!==fias||house.address!==address)))){note.textContent='Выберите населённый пункт и точный рабочий адрес из подсказок либо оставьте адрес пустым.';if(city&&!fias)cityField.focus();else workAddressPicker?.focusIncomplete();return}
   const fields={...(editing?{p_id:editId}:{p_slug:slug}),p_display_name:name,p_profession:profession,p_specialization:String(fd.get('specialization')||'').trim()||null,p_city:city||null,p_description:String(fd.get('description')||'').trim()||null};
   const {data,error}=changed?await s.functions.invoke('company-locality-pilot',{body:{mode:'specialist-locality-save',specialist_id:editing?editId:null,slug,display_name:name,profession,specialization:fields.p_specialization,description:fields.p_description,locality_fias_id:city?fias:null,...(house?{address_query:house.query,address_house_id:house.houseId}:{})}}):await s.rpc(editing?'update_my_specialist_draft':'create_my_specialist_draft',fields);
   if(!sessionGuard.current())return;

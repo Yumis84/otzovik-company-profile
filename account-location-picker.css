@@ -8,3 +8,7 @@
 /* Profile editor's old button styling fades all buttons; suggestions are active controls. */
 .editor .otz-location-options button:not(:disabled){opacity:1;color:#101828;background:#fff}
 .editor .otz-location-options button:not(:disabled):hover,.editor .otz-location-options [aria-selected=true]:not(:disabled){background:#f2f4f7}
+
+/* Keep ordinary confirmation grey; distinguish unfinished and invalid addresses. */
+p[data-location-state="warning"]{color:#92400e!important;font-weight:600!important;opacity:1!important}
+p[data-location-state="error"]{color:#b42318!important;font-weight:600!important;opacity:1!important}
