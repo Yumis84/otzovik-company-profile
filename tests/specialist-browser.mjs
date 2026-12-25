@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {database,A,B} from './database.mjs';
+import {addressFixture,fillConfirmedBranchAddress} from './address-fixture.mjs';
 import {buildPages} from '../scripts/build-pages.mjs';
 await buildPages();
 const db=await database();
@@ -19,7 +20,14 @@ await context.route('**/*',async route=>{
  }
  return route.abort(); // No production traffic possible.
 });
-await context.exposeBinding('testSession',()=>user?{user:{id:user,email:'test@example.invalid'}}:null);
+const sessionFor=actor=>actor?{user:{id:actor,email:'test@example.invalid'},access_token:'test.'+Buffer.from(JSON.stringify({sub:actor,session_id:'fixture-session-'+actor})).toString('base64url')+'.test'}:null;
+await context.exposeBinding('testSession',()=>sessionFor(user));
+await context.exposeBinding('testFunction',async(_,name,{body}={})=>{
+ assert.equal(name,'company-locality-pilot');
+ const allowed=(await db.call(user,'get_my_companies')).some(x=>x.company.id===body?.company_id&&x.membership.verification_status==='verified'&&['owner','admin'].includes(x.membership.role));
+ const data=allowed?addressFixture(body,body.company_id):null;
+ return data?{data,error:null}:{data:null,error:{message:'Fixture mode unavailable'}};
+});
 await context.exposeBinding('testAuth',async(_,name,args)=>{
  authCalls.push({name,args});if(authFail)throw new Error('Offline');
  if(name==='logout'){user=null;return {error:null};}
@@ -47,7 +55,7 @@ await context.exposeBinding('testRPC',async(_,name,args={})=>{
   if(name==='get_my_company_access')return {data:{members:[{user_id:user,email:'test@example.invalid',role:row.membership.role,verification_status:'verified'}],invitations:[]},error:null};
   const kind=name.includes('location')?'locations':name.includes('service')?'services':'media';
   if(name.startsWith('get_'))return {data:records[kind].filter(x=>x.company_id===args.p_company_id),error:null};
-  const record={id:crypto.randomUUID(),company_id:args.p_company_id,status:'published',...Object.fromEntries(Object.entries(args).map(([k,v])=>[k.replace(/^p_/,''),v]))};records[kind].push(record);return {data:record,error:null};
+  const record={id:crypto.randomUUID(),company_id:args.p_company_id,status:'published',...(kind==='locations'?{location_kind:'branch'}:{}),...Object.fromEntries(Object.entries(args).map(([k,v])=>[k.replace(/^p_/,''),v]))};records[kind].push(record);return {data:record,error:null};
  }
  const names={update_my_company_profile:['p_company_id','p_name','p_description','p_website','p_phone','p_city','p_email'],create_my_specialist_draft:['p_display_name','p_slug','p_profession','p_specialization','p_city','p_description'],update_my_specialist_draft:['p_id','p_display_name','p_profession','p_specialization','p_city','p_description'],create_my_company:['p_name','p_slug','p_website','p_phone','p_city','p_email'],get_my_companies:[],get_my_specialists:[]}[name];
  assert(names,'Unexpected RPC '+name);assert.deepEqual(Object.keys(args).sort(),[...names].sort());
@@ -125,7 +133,7 @@ await test('company sections keep company_id and use upper menu without swipe na
  const [row]=await db.call(A,'get_my_companies');const id=row.company.id;
  await page.setViewportSize({width:390,height:844});
  await open('account-branches.html?company_id='+id);await page.getByText('Сохранённых филиалов пока нет',{exact:true}).waitFor();
- await page.locator('#new-name').fill('Test Branch');await page.locator('#new-address').fill('Street 1');await page.locator('#new-city').fill('City');await page.locator('#branch-submit').click();await page.locator('#branches').getByText('Test Branch',{exact:true}).waitFor();
+ await page.locator('#new-name').fill('Test Branch');await fillConfirmedBranchAddress(page);await page.locator('#branch-submit').click();await page.locator('#branches').getByText('Test Branch',{exact:true}).waitFor();
  assert.equal(await page.getByRole('button',{name:'Следующий раздел',exact:true}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Предыдущий раздел',exact:true}).count(),0);
  const beforeSwipe=page.url();
@@ -133,7 +141,7 @@ await test('company sections keep company_id and use upper menu without swipe na
  assert.equal(page.url(),beforeSwipe);
  await page.locator('main nav[aria-label="Навигация кабинета"] a[href^="account-services.html"]').click();await page.waitForURL('**/account-services.html?company_id='+id);
  await page.locator('#svc-name').fill('Test Service');await page.locator('#svc-submit').click();await page.locator('#services').getByText('Test Service',{exact:true}).waitFor();
- assert.equal(records.locations[0].company_id,id);assert.equal(records.services[0].company_id,id);
+ assert.equal(records.locations[0].company_id,id);assert.equal(records.locations[0].location_kind,'branch');assert.equal(records.locations[0].address,'Test Street, 12');assert.equal(records.services[0].company_id,id);
  await open('account-media.html?company_id='+id);await page.locator('#active-company-name').filter({hasText:'Company Edited'}).waitFor();assert.equal(await page.locator('#media-file').count(),1);
  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=4;return c.toDataURL('image/png').split(',')[1];});
  await page.locator('#media-file').setInputFiles({name:'acceptance.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await page.locator('#media-state').filter({hasText:'Фотография загружена и опубликована'}).waitFor();assert.equal(records.media[0].company_id,id);

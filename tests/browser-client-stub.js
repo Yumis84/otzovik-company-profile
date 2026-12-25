@@ -6,6 +6,7 @@ export const createClient=()=>({
   signUp:args=>window.testAuth('signup',args),
   signOut:()=>window.testAuth('logout',{})
  },
+ functions:{invoke:(name,options)=>window.testFunction(name,options)},
  rpc:(name,args)=>window.testRPC(name,args),
  from:table=>{
   const query={table,filters:[],single:false};
