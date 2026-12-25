@@ -72,8 +72,10 @@ function ensureContextCardStyles(){
   .cabinet-context-main{min-width:0;display:flex;align-items:center;gap:10px}
   .cabinet-context-avatar{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(145deg,#175cd3,#101828);color:#fff;font-weight:900;font-size:13px}
   .cabinet-context-avatar{text-decoration:none} .cabinet-context-avatar[href]{cursor:pointer} .cabinet-context-avatar[href]:focus-visible{outline:2px solid #175cd3;outline-offset:3px}
+  .active-company-context .cabinet-context-avatar[href]:not(:has(img)){position:relative}
+  .active-company-context .cabinet-context-avatar[href]:not(:has(img))::after{content:'';position:absolute;inset:0;background:url('https://отзыв.com/favicon.svg') center/100% 100% no-repeat;pointer-events:none}
   .cabinet-context-copy{min-width:0}
-  .cabinet-context-public-name{display:flex;align-items:center;gap:5px;color:inherit;text-decoration:none;min-width:0}.cabinet-context-public-name strong{min-width:0}.cabinet-context-public-name[href]::after{content:'↗';flex:none;font-size:14px;color:#175cd3;line-height:1}.cabinet-context-public-name[href]:hover strong{text-decoration:underline}.cabinet-context-public-name[href]:focus-visible{outline:2px solid #175cd3;outline-offset:3px;border-radius:3px}
+  .cabinet-context-public-name{display:flex;align-items:center;gap:5px;color:inherit;text-decoration:none;min-width:0}.cabinet-context-public-name strong{min-width:0}.cabinet-context-public-name[href]::after{content:'↗';flex:none;font-size:17px;font-weight:800;color:#175cd3;line-height:1}.cabinet-context-public-name[href]:hover strong{text-decoration:underline}.cabinet-context-public-name[href]:focus-visible{outline:2px solid #175cd3;outline-offset:3px;border-radius:3px}
   .cabinet-context-copy small{display:block;color:#667085;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
   .cabinet-context-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
   .cabinet-context-change{flex:0 0 auto;color:#175cd3;text-decoration:none;font-size:12px;font-weight:800}
