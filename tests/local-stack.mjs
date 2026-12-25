@@ -7,6 +7,7 @@ import {createClient} from '@supabase/supabase-js';
 import {build} from 'esbuild';
 import {chromium} from 'playwright';
 import {migrationSQL} from '../scripts/specialist-migration.mjs';
+import {addressFixture,fillConfirmedBranchAddress} from './address-fixture.mjs';
 import {buildPages} from '../scripts/build-pages.mjs';
 const cfg=JSON.parse(await fs.readFile('/tmp/otzovik-local-status.json','utf8'));
 const api=cfg.API_URL,anon=cfg.ANON_KEY,service=cfg.SERVICE_ROLE_KEY;
@@ -31,6 +32,7 @@ try{
   await db.query(`CREATE TABLE public.${table} (${cols.join(',')}); ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY;`);
  }
  for(const c of snapshot.extra.constraints)await db.query(`ALTER TABLE public.${c.table} ADD CONSTRAINT ${c.name} ${c.definition}`);
+ await db.query("CREATE UNIQUE INDEX company_locations_one_primary ON public.company_locations (company_id) WHERE location_kind='primary'");
  await db.query('CREATE SCHEMA media_internal; GRANT USAGE ON SCHEMA media_internal TO anon,authenticated;');
  for(const def of snapshot.extra.helpers)await db.query(def);
  for(const f of snapshot.functions)await db.query(f.definition);
@@ -72,7 +74,21 @@ try{
   }catch{res.writeHead(500);res.end('Local fixture failed');}
  });
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(4173,'127.0.0.1',resolve);});
- await ctx.route('**/*',route=>{const u=new URL(route.request().url());return [api,'http://127.0.0.1:4173'].includes(u.origin)?route.continue():route.abort();});
+ await ctx.route('**/*',async route=>{
+  const request=route.request(),u=new URL(request.url());
+  if(u.origin===api&&u.pathname==='/functions/v1/company-locality-pilot'){
+   const headers={'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'authorization, apikey, content-type, x-client-info'};
+   if(request.method()==='OPTIONS')return route.fulfill({status:204,headers});
+   if(request.method()!=='POST')return route.fulfill({status:405,headers});
+   const token=request.headers().authorization?.match(/^Bearer (.+)$/)?.[1];
+   const actor=token?await admin.auth.getUser(token):null;
+   const body=request.postDataJSON();
+   // Only the real local signed-in owner can access the synthetic suggestion transport.
+   const data=actor?.data?.user?.id===uidA&&company?addressFixture(body,company.id):null;
+   return route.fulfill({status:data?200:404,headers,contentType:'application/json',body:JSON.stringify(data||{message:'Fixture mode unavailable'})});
+  }
+  return [api,'http://127.0.0.1:4173'].includes(u.origin)?route.continue():route.abort();
+ });
  page.on('console',msg=>{if(/CORS|Access to fetch|Local Network Access/.test(msg.text()))console.log('LOCAL browser network policy:',msg.text().replace(/https?:[^\s'"]+/g,x=>{try{return new URL(x).origin+new URL(x).pathname;}catch{return '[url]';}}));});
  const open=path=>page.goto('http://127.0.0.1:4173/'+path);
  async function login(email){await open('account-login.html');await page.locator('#email').fill(email);await page.locator('#password').fill(password);await page.locator('#submit').click();try{await page.waitForURL('**/account-home.html');}catch{throw Error('Browser login failed: '+await page.locator('#status').innerText()+'; page errors: '+errors.join('; '));}}
@@ -117,9 +133,18 @@ try{
   for(const kind of ['location','service']){
    const params=kind==='location'?{p_address:'Street 1',p_city:'City'}:{};
    const item=ok(await a.rpc('create_my_company_'+kind,{p_company_id:company.id,p_name:'Local '+kind,...params}));
-   assert(ok(await a.rpc('get_my_company_'+kind+'s',{p_company_id:company.id})).some(x=>x.id===item.id));
+   const saved=ok(await a.rpc('get_my_company_'+kind+'s',{p_company_id:company.id})).find(x=>x.id===item.id);assert(saved);if(kind==='location')assert.equal(saved.location_kind,'branch');
    for(const action of ['archive','publish'])ok(await a.rpc('manage_my_company_'+kind,{p_company_id:company.id,['p_'+kind+'_id']:item.id,p_action:action}));
    assert((await b.rpc('get_my_company_'+kind+'s',{p_company_id:company.id})).error);
+  }
+ });
+ await test('primary and unresolved address roles cannot be managed as branches',async()=>{
+  for(const [kind,address] of [['primary','Primary 1'],[null,'Unresolved 2']]){
+   const {rows:[row]}=await db.query("INSERT INTO public.company_locations(company_id,name,relationship_type,canonical_address,city,source_url,status,verified_at,location_kind) VALUES($1,$2,'owned',$3,'City','test-fixture','published',now(),$4) RETURNING id",[company.id,address,address,kind]);
+   for(const action of ['archive','publish','delete']){
+    const result=await a.rpc('manage_my_company_location',{p_company_id:company.id,p_location_id:row.id,p_action:action});assert.equal(result.error?.message,'location_not_branch');
+   }
+   const saved=ok(await a.rpc('get_my_company_locations',{p_company_id:company.id})).find(x=>x.id===row.id);assert.equal(saved.location_kind,kind);assert.equal(saved.status,'published');
   }
  });
  await test('real private Storage upload, registration and signed read; foreign write denied',async()=>{
@@ -158,7 +183,8 @@ try{
   await open('account-home.html');await page.locator('#logout').click();await page.waitForURL('**/account-login.html');await login(emails[0]);
   await open('account-profile.html?company_id='+company.id);await page.locator('#profile-fields:not([disabled])').waitFor();await page.locator('#description').fill('Browser company persisted');await page.locator('#save').click();await page.locator('#save-state').filter({hasText:'Изменения сохранены'}).waitFor();
   await page.reload();await page.locator('#profile-fields:not([disabled])').waitFor();assert.equal(await page.locator('#description').inputValue(),'Browser company persisted');
-  await open('account-branches.html?company_id='+company.id);await page.locator('#new-name').fill('Browser Branch');await page.locator('#new-address').fill('Street 2');await page.locator('#new-city').fill('City');await page.locator('#branch-submit:not([disabled])').waitFor();await page.locator('#branch-submit').click();await page.locator('#branches').getByText('Browser Branch',{exact:true}).waitFor();
+  await open('account-branches.html?company_id='+company.id);await page.locator('#branches').getByText('Local location',{exact:true}).waitFor();assert.equal(await page.locator('#branches').getByText('Primary 1',{exact:true}).count(),0);assert.equal(await page.locator('#branches').getByText('Unresolved 2',{exact:true}).count(),0);await page.locator('#new-name').fill('Browser Branch');await fillConfirmedBranchAddress(page);await page.locator('#branch-submit').click();await page.locator('#branches').getByText('Browser Branch',{exact:true}).waitFor();
+  const savedBranch=ok(await a.rpc('get_my_company_locations',{p_company_id:company.id})).find(x=>x.name==='Browser Branch');assert(savedBranch);assert.equal(savedBranch.location_kind,'branch');assert.equal(savedBranch.address,'Test Street, 12');
   await open('account-services.html?company_id='+company.id);await page.locator('#svc-name').fill('Browser Service');await page.locator('#svc-submit').click();await page.locator('#services').getByText('Browser Service',{exact:true}).waitFor();
   await open('account-media.html?company_id='+company.id);await page.locator('#active-company-name').filter({hasText:'Company Edited'}).waitFor();
   const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=4;return c.toDataURL('image/png').split(',')[1];});
