@@ -7,7 +7,7 @@
 <aside class="response"><small>ДОБАВИТЬ Q&A</small><h2>Новый вопрос и ответ</h2><label>Вопрос<textarea id="q" rows="3" maxlength="1000" placeholder="Вопрос клиента"></textarea></label><label>Ответ<textarea id="a" rows="5" maxlength="4000" placeholder="Официальный ответ"></textarea></label><label>Категория<input id="cat" maxlength="120" placeholder="Необязательно"></label><label>Программа / услуга<input id="program" maxlength="160" placeholder="Необязательно"></label><label class="publish-toggle"><input id="publish" type="checkbox" checked><span>Опубликовать сразу</span></label><button id="save" type="button">Сохранить</button><p id="state" class="response-state" role="status" aria-live="polite"></p></aside></section>
 <div class="rule"><b>Важно:</b> публикуйте только проверенные ответы. Черновик не должен попадать в публичный профиль.</div></main>
 <script type="module">
-import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
+import{createClient}from'./supabase-sdk-2-115-0.js';
 const s=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-'),$=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let company=null,items=[],canWrite=false;
 const requested=new URLSearchParams(location.search).get('company_id')??localStorage.getItem('otzovik_active_company_id')??sessionStorage.getItem('otzovik_active_company_id');

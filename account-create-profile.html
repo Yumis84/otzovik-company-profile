@@ -24,7 +24,7 @@ h1{font-size:clamp(27px,5vw,38px);margin:28px 0 8px}p{color:#667085;line-height:
 <p id="status" role="status">Профиль специалиста создаётся как черновик. Публикация будет доступна после отдельной проверки.</p>
 </main>
 <script type="module">
-import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
+import{createClient}from'./supabase-sdk-2-115-0.js';
 const s=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');
 const {data:{session},error}=await s.auth.getSession();
 if(error||!session)location.replace('account-login.html?next='+encodeURIComponent('account-create-profile.html'));

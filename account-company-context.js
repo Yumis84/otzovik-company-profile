@@ -29,7 +29,7 @@ mount();
 installCompactNavigation(document.querySelector('main nav[aria-label]'));
 revealActiveNav();
 
-async function load(){const nameEl=document.getElementById('active-company-name'),avatar=document.getElementById('active-company-avatar');try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm');const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
+async function load(){const nameEl=document.getElementById('active-company-name'),avatar=document.getElementById('active-company-avatar');try{const {createClient}=await import('./supabase-sdk-2-115-0.js');const sb=createClient(SUPABASE_URL,SUPABASE_KEY);
 const {observePageSession}=await import('./account-session-guard.js');
 const guard=observePageSession(sb.auth,()=>{setCompanyAvatarPublicLink(avatar,null);nameEl.textContent='Выберите профиль заново';avatar.textContent='К';});
 addEventListener('storage',e=>{if((e.key===null||e.key==='otzovik_active_company_id')&&e.newValue!==requestedCompanyId)guard.invalidate()});

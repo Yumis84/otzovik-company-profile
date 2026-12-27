@@ -32,7 +32,7 @@ const params=new URLSearchParams(location.search),urlCompanyId=params.get('compa
 // Preserve only the new catalog link's selected company; authorization remains at destination.
 function keepCatalogContext(id){const a=document.querySelector('main nav a[href^="account-business-services.html"]');if(!a)return;const u=new URL('account-business-services.html',location.href);if(id!==null&&id!==undefined)u.searchParams.set('company_id',id);a.setAttribute('href',u.pathname.split('/').pop()+u.search)}
 keepCatalogContext(requestedCompanyId);
-import{createClient}from'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';const s=getCompanyPageSession(()=>createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-')).client;
+import{createClient}from'./supabase-sdk-2-115-0.js';const s=getCompanyPageSession(()=>createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-')).client;
 const pageSession=getCompanyPageSession(()=>s);
 const el=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),period=v=>v==='month'?'месяц':v==='year'?'год':v==='none'?'без периода':(v||'—');
 const errorCode=e=>String(e?.code||e?.cause?.code||'').toUpperCase();

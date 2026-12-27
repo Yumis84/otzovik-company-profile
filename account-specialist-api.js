@@ -1,4 +1,4 @@
-import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/+esm';
+import {createClient} from './supabase-sdk-2-115-0.js';
 import {createPageSessionFence} from './account-specialist-session-fence.js';
 import {isUUID,navigation} from './account-specialist-ui.js';
 export const sb=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');
