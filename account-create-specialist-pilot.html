@@ -27,7 +27,7 @@
 import {bindLocality,mountCreateAddress} from './account-location-picker.js?v=4';
 import {observePageSession} from './account-session-guard.js';
 import {isUUID,navigation} from './account-specialist-ui.js';
-import {suggestSpecialistSlug,publishSavedSpecialist,confirmedDirectURL} from './account-specialist-direct-publish.mjs';
+import {suggestSpecialistSlug,publishSavedSpecialist,confirmedDirectURL} from './account-specialist-direct-publish.js';
 import{createClient}from'./supabase-sdk-2-115-0.js';
 const s=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');
 const form=document.getElementById('preview'),save=document.getElementById('save'),note=document.getElementById('save-note'),fields=document.getElementById('fields');
