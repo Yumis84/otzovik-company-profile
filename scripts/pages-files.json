@@ -65,5 +65,7 @@
   "account-company-address.js",
   "account-location-picker.js",
   "account-location-picker.css",
-  "account-profile-location.js"
+  "account-profile-location.js",
+  "account-create-specialist-pilot.html",
+  "account-specialist-direct-publish.mjs"
 ]

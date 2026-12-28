@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Профиль специалиста | Отзыв.com</title>
+<link rel="stylesheet" href="account-preview.css"><link rel="stylesheet" href="account-specialist-ui.css">
+<style>
+.field{display:block;margin:18px 0;font-size:14px;font-weight:750}
+.slug-field{display:flex;align-items:stretch;margin-top:7px;border:1px solid #d0d5dd;border-radius:9px;overflow:hidden;background:#fff}.slug-field:focus-within{outline:2px solid #84caff;outline-offset:1px}.slug-field input{margin:0;border:0;border-radius:0;min-width:0;flex:1;padding:12px 2px;outline:none}.slug-part{display:flex;align-items:center;padding:0 8px;color:#667085;font-weight:500;white-space:nowrap;background:transparent}.slug-part:first-child{padding-left:12px;padding-right:3px}.slug-part:last-child{padding-left:2px;padding-right:12px}.slug-preview{display:block;margin-top:8px;color:#475467;font-size:13px;font-weight:500;overflow-wrap:anywhere}.slug-preview strong{color:#175cd3;font-weight:750}textarea{min-height:100px;resize:vertical}.notice{background:#eff8ff;border:1px solid #b2ddff;border-radius:10px;padding:14px}
+.hint{font-size:12px}
+.location-options{list-style:none;padding:0;margin:4px 0;border:1px solid #d0d5dd;border-radius:10px;overflow:auto;max-height:190px}.location-options[hidden]{display:none!important}.location-options li+li{border-top:1px solid #d0d5dd}.location-options button{width:100%;min-height:44px;background:white;color:#101828;border:0;border-radius:0;text-align:left;overflow-wrap:anywhere;font:inherit;font-weight:500;cursor:pointer;padding:9px 10px}.location-options button:hover,.location-options [aria-selected=true]{background:#f2f4f7}</style><link rel="stylesheet" href="account-location-picker.css?v=4"></head>
+<body><header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><b role="link" tabindex="0" onclick="location.href='account-home.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();location.href='account-home.html'}" style="cursor:pointer">ЛИЧНЫЙ КАБИНЕТ</b></div></header><main class="wrap">
+<nav class="editor-nav" aria-label="Навигация кабинета"><a href="account-home.html">Мои профили</a></nav><section id="specialist-context" class="specialist-context" hidden></section>
+<section class="intro"><div><small>ПРОФИЛЬ СПЕЦИАЛИСТА</small><h1 id="profile-heading">Индивидуальный специалист</h1><p class="specialist-public-action">Фото и портфолио можно будет добавить позже.</p></div></section>
+<div class="specialist-editor" id="profile"><section class="card"><a id="choose-profile-type" href="account-create-profile.html" hidden>← Выбор типа профиля</a>
+<p class="notice" role="status"><strong>Тест публикации профиля «Моторист».</strong> После создания посетители увидят имя, профессию, специализацию, город и описание. Рабочий адрес пока не публикуется.</p>
+<form id="preview"><fieldset id="fields" disabled style="border:0;padding:0;margin:0;min-width:0">
+<label class="field">Публичное имя *<input name="display_name" required minlength="2" maxlength="150" autocomplete="name" placeholder="Как вас будут видеть клиенты"></label>
+<label class="field">Адрес профиля *<span class="slug-field"><span class="slug-part">https://</span><input name="slug" required minlength="3" maxlength="63" pattern="[a-z0-9][a-z0-9\-]*[a-z0-9]" placeholder="master-ivan" aria-label="Имя адреса профиля"><span class="slug-part">.отзыв.com</span></span><span class="slug-preview">После публикации: <strong id="specialist-url">https://master-ivan.отзыв.com/</strong></span></label>
+<label class="field">Профессия *<input name="profession" required maxlength="120" placeholder="Например, фотограф"></label>
+<label class="field">Специализация<input name="specialization" maxlength="160" placeholder="Например, предметная съёмка"></label>
+<div class="field"><label>Населённый пункт<input id="specialist-city" name="city" maxlength="120" placeholder="Город, посёлок (необязательно)" autocomplete="off" readonly></label><ul id="specialist-city-options" class="otz-location-options" hidden></ul><p id="specialist-city-result" class="hint" role="status">Для онлайн-работы можно оставить пустым.</p></div><div class="field"><label>Рабочий адрес<input id="specialist-work-address" type="search" placeholder="Улица и номер дома" autocomplete="off" disabled maxlength="500"></label><ul id="specialist-address-options" class="otz-location-options" hidden></ul><p class="hint" id="specialist-address-result" role="status">Адрес сохраняется в черновике, не публикуется автоматически.</p></div>
+<label class="field">Описание<textarea name="description" maxlength="2000" placeholder="Опишите опыт, услуги и подход к работе"></textarea></label>
+<p class="hint">Заполните имя, профессию и адрес профиля. Остальное можно добавить позже. Отзывы и вопросы подключаются автоматически после публикации.</p>
+<button type="submit" id="save" disabled>Создать профиль</button><button type="button" id="withdraw-publication" hidden>Снять с публикации</button>
+</fieldset><p id="save-note" class="hint" role="status" aria-live="polite">Загружаем профиль…</p>
+</form></section></div></main>
+<script type="module">
+import {bindLocality,mountCreateAddress} from './account-location-picker.js?v=4';
+import {observePageSession} from './account-session-guard.js';
+import {isUUID,navigation} from './account-specialist-ui.js';
+import {suggestSpecialistSlug,publishSavedSpecialist,confirmedDirectURL} from './account-specialist-direct-publish.mjs';
+import{createClient}from'./supabase-sdk-2-115-0.js';
+const s=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');
+const form=document.getElementById('preview'),save=document.getElementById('save'),note=document.getElementById('save-note'),fields=document.getElementById('fields');
+const params=new URLSearchParams(location.search);
+const PILOT_ID='7ed5e57a-a5eb-4cd0-a080-e85fc2d25fae';
+let editing=true;
+document.getElementById('choose-profile-type').hidden=editing;
+let editId=params.get('id');
+let ready=false,busy=false,localityPicker=null,workAddressPicker=null,selectedCity=null,locationBase={city:'',fias_id:null,address:''};
+const cityField=document.getElementById('specialist-city'),addressField=document.getElementById('specialist-work-address');
+const callLocation=async(mode,extra={})=>{if(!sessionGuard.current())throw Error('session');const r=await s.functions.invoke('company-locality-pilot',{body:{mode,...extra}});if(!sessionGuard.current()||r.error)throw Error('location unavailable');return r.data};
+async function setupLocation(){
+ locationBase.city=cityField.value;
+ try{
+  const capable=await callLocation('create-address-status');if(capable?.enabled!==true)return;
+  if(editing){const r=await s.rpc('get_my_specialist_work_location',{p_id:editId});if(r.error||!sessionGuard.current())return;const x=r.data;if(x?.specialist_id===editId&&x.city===cityField.value)locationBase={city:x.city,fias_id:x.fias_id,address:x.address||''};}
+  if(!sessionGuard.current())return;
+  addressField.value=locationBase.address;
+  workAddressPicker=mountCreateAddress({input:addressField,list:document.getElementById('specialist-address-options'),status:document.getElementById('specialist-address-result'),nextInput:form.elements.namedItem('description'),search:async(query,id)=>(await callLocation('create-address-search',{locality_fias_id:id,query})).rows});
+  workAddressPicker.reset(locationBase.fias_id,locationBase.address);
+  cityField.readOnly=false;cityField.setAttribute('role','combobox');cityField.setAttribute('aria-autocomplete','list');cityField.setAttribute('aria-controls','specialist-city-options');cityField.setAttribute('aria-expanded','false');
+  localityPicker=bindLocality({input:cityField,list:document.getElementById('specialist-city-options'),status:document.getElementById('specialist-city-result'),search:async query=>(await callLocation('search',{query})).rows,onInvalidate:()=>{selectedCity=null;workAddressPicker.reset(null)},onSelect:row=>{selectedCity=row;workAddressPicker.reset(row.fias_id,row.name===locationBase.city?locationBase.address:'')}});
+ }catch{}
+}
+const sections=document.querySelector(".editor-nav"), profileHeading=document.getElementById("profile-heading");
+const slugInput=form.elements.namedItem('slug'),urlPreview=document.getElementById('specialist-url');
+function showSections(id,name=""){navigation(sections,id,"profile",name);profileHeading.textContent=name||"Индивидуальный специалист";}
+function clearShell(){showSections(null);urlPreview.textContent='';}
+showSections(null);
+let slugTouched=editing,pendingPublicationRequest=null,shownPublication=null;
+const withdraw=document.getElementById('withdraw-publication');
+const sessionGuard=observePageSession(s.auth,()=>{
+ ready=false;localityPicker?.destroy();workAddressPicker?.destroy();clearShell();hidePublicLink();urlPreview.textContent='';form.reset();fields.disabled=true;save.disabled=true;pendingPublicationRequest=null;
+ note.textContent='Сессия изменилась. Откройте «Мои профили» заново.';
+});
+function updateUrlPreview(){const slug=slugInput.value.trim().toLowerCase();urlPreview.textContent='https://'+(slug||'ваше-имя')+'.отзыв.com/';}
+
+function hidePublicLink(){shownPublication=null;withdraw.hidden=true;updateUrlPreview();}
+function showPublicLink(url){const a=document.createElement('a');a.href=url;a.textContent='https://'+slugInput.value+'.отзыв.com/';a.rel='noopener';a.target='_blank';urlPreview.replaceChildren(a);withdraw.hidden=false;shownPublication=url;}
+slugInput.addEventListener('input',()=>{slugTouched=true;hidePublicLink();});
+form.elements.namedItem('display_name').addEventListener('input',e=>{if(!editing&&!slugTouched){slugInput.value=suggestSpecialistSlug(e.target.value);updateUrlPreview();}});
+updateUrlPreview();
+async function ownerPublication(id){const r=await s.rpc('get_my_specialist_publication_v1',{p_specialist_id:id});if(!sessionGuard.current()||r.error)throw Error('owner publication unavailable');return r.data;}
+function requestId(id,version){if(!pendingPublicationRequest||pendingPublicationRequest.id!==id||pendingPublicationRequest.version!==version)pendingPublicationRequest={id,version,req:crypto.randomUUID()};return pendingPublicationRequest.req;}
+async function restorePublicLink(id,slug){try{const x=await ownerPublication(id);if(x.specialist_id!==id||x.slug!==slug||x.mode!=='direct_text'||x.state!=='published'||!x.public_enabled)return;const u=await confirmedDirectURL({id,slug,revision:x.selected_revision_id,sessionCurrent:()=>sessionGuard.current()});if(u&&sessionGuard.current())showPublicLink(u);}catch{}}
+withdraw.addEventListener('click',async()=>{if(!editing||busy||!shownPublication||!sessionGuard.current())return;busy=true;save.disabled=true;withdraw.disabled=true;try{const r=await s.rpc('unpublish_my_specialist_v1',{p_specialist_id:editId});if(!sessionGuard.current())return;if(r.error||r.data?.published!==false)throw Error('withdraw');const x=await ownerPublication(editId);if(x.state!=='unpublished')throw Error('withdraw');hidePublicLink();note.textContent='Профиль снят с публикации.';}catch{if(sessionGuard.current())note.textContent='Не удалось подтвердить снятие. Обновите страницу.';}finally{busy=false;save.disabled=!ready;withdraw.disabled=false;}});
+
+const failLoad=message=>{clearShell();note.textContent=message;fields.disabled=true;save.disabled=true;};
+async function initialize(){
+ try{
+  if(editId!==PILOT_ID){failLoad('Этот адрес предназначен только для согласованного тестового профиля.');return;}
+  const {data,error}=await s.auth.getSession();
+  if(!sessionGuard.observe(data?.session))return;
+  if(error||!data?.session){
+   const next='account-create-specialist-pilot.html'+(editing?'?id='+encodeURIComponent(editId||''):'');
+   location.replace('account-login.html?next='+encodeURIComponent(next));return;
+  }
+  if(editing){
+   if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(editId||'')){failLoad('Некорректная ссылка на черновик.');return;}
+   const result=await s.rpc('get_my_specialists');
+   if(!sessionGuard.current())return;
+   if(result.error){failLoad('Не удалось загрузить черновик. Обновите страницу и попробуйте снова.');return;}
+   const item=Array.isArray(result.data)?result.data.find(x=>x.id===editId):null;
+   if(!item||item.profile_status!=='draft'){failLoad('Черновик не найден или недоступен.');return;}
+   for(const key of ['display_name','slug','profession','specialization','city','description'])form.elements.namedItem(key).value=item[key]||'';
+   form.elements.namedItem('slug').readOnly=true;updateUrlPreview();
+   save.textContent='Сохранить и опубликовать тестовый профиль';showSections(editId,item.display_name);
+  }
+  await setupLocation();if(!sessionGuard.current())return;ready=true;fields.disabled=false;save.disabled=false;note.textContent='Изменения появятся на публичной странице после сохранения.';if(editing)await restorePublicLink(editId,slugInput.value);
+ }catch{if(sessionGuard.current())failLoad('Не удалось загрузить профиль. Проверьте соединение и обновите страницу.');}
+}
+form.addEventListener('submit',async event=>{
+ event.preventDefault();if(!ready||busy||!form.reportValidity())return;
+ const fd=new FormData(form),name=String(fd.get('display_name')||'').trim(),slug=String(fd.get('slug')||'').trim().toLowerCase(),profession=String(fd.get('profession')||'').trim();
+ if(name.length<2||name.length>150||!profession||profession.length>120||!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(slug)||slug.startsWith('xn--')||['www','api','admin','test','test2','account','login','profiles','specialists'].includes(slug)){
+  note.textContent='Проверьте имя, профессию и адрес: 3–63 латинских символа, цифры или дефис. Служебные адреса недоступны.';return;
+ }
+ busy=true;save.disabled=true;withdraw.disabled=true;note.textContent='Сохраняем профиль…';
+ try{
+  const city=String(fd.get('city')||'').trim(),address=addressField.value.trim(),changed=city!==locationBase.city||address!==locationBase.address;
+  const house=workAddressPicker?.selected(),fias=selectedCity?.name===city?selectedCity.fias_id:(city===locationBase.city?locationBase.fias_id:null);
+  if(changed&&((city&&!fias)||(address&&(!house||house.city!==fias||house.address!==address)))){note.textContent='Выберите населённый пункт и точный рабочий адрес из подсказок либо оставьте адрес пустым.';if(city&&!fias)cityField.focus();else workAddressPicker?.focusIncomplete();return}
+  const fields={...(editing?{p_id:editId}:{p_slug:slug}),p_display_name:name,p_profession:profession,p_specialization:String(fd.get('specialization')||'').trim()||null,p_city:city||null,p_description:String(fd.get('description')||'').trim()||null};
+  document.getElementById('fields').disabled=true;
+  const {data,error}=changed?await s.functions.invoke('company-locality-pilot',{body:{mode:'specialist-locality-save',specialist_id:editing?editId:null,slug,display_name:name,profession,specialization:fields.p_specialization,description:fields.p_description,locality_fias_id:city?fias:null,...(house?{address_query:house.query,address_house_id:house.houseId}:{})}}):await s.rpc(editing?'update_my_specialist_draft':'create_my_specialist_draft',fields);
+  if(!sessionGuard.current())return;
+  if(error){
+   note.textContent=['42883','PGRST202'].includes(error.code)?'Сохранение временно недоступно. Попробуйте позже.':error.code==='23505'?'Адрес уже занят. Выберите другой.':error.code==='42501'?'Черновик недоступен или сессия истекла. Войдите снова.':'Не удалось сохранить. Проверьте поля и попробуйте снова.';return;
+  }
+  if(!isUUID(data?.id)||data.profile_status!=='draft'||(editing&&data.id!==editId))throw new Error('Unexpected response');
+  if(!editing){
+   editId=data.id;editing=true;
+   const url=new URL(location.href);url.searchParams.set('id',editId);history.replaceState(null,'',url.pathname+url.search+url.hash);
+   document.getElementById('choose-profile-type').hidden=true;slugInput.value=slug;slugInput.readOnly=true;updateUrlPreview();save.textContent='Сохранить и обновить профиль';
+  }
+  if(changed){locationBase={city,fias_id:city?fias:null,address};selectedCity=null;workAddressPicker?.reset(locationBase.fias_id,locationBase.address);}
+  showSections(editId,data.display_name||name);note.textContent='Проверяем публичную страницу…';
+  const pub=await publishSavedSpecialist({id:editId,slug,fields:{display_name:name,profession,specialization:fields.p_specialization,city:fields.p_city,description:fields.p_description},readOwner:ownerPublication,requestId,sessionCurrent:()=>sessionGuard.current(),publish:async({id,version,requestId:rid})=>{const r=await s.rpc('publish_my_specialist_text_v1',{p_specialist_id:id,p_expected_version:version,p_request_id:rid,p_consent:true});if(r.error)throw Error('publication');return r.data;}});
+  if(!sessionGuard.current())return;
+  if(pub.status==='published'){showPublicLink(pub.url);note.textContent='Профиль доступен по публичной ссылке.';}
+  else{hidePublicLink();note.textContent='Профиль сохранён, но публичную ссылку пока не удалось подтвердить. Нажмите «Сохранить и обновить профиль» повторно.';}
+ }catch{if(sessionGuard.current())note.textContent='Не удалось подтвердить сохранение. Проверьте «Мои профили» перед повторной попыткой.';}
+ finally{busy=false;document.getElementById('fields').disabled=!ready;save.disabled=!ready;withdraw.disabled=false;}
+});
+await initialize();
+</script></body></html>
