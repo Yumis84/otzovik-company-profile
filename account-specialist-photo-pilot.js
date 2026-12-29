@@ -24,7 +24,7 @@ async function prepareImage(blob,type){
 }
 function b64(blob){return new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(String(reader.result).split(',')[1]);reader.onerror=no;reader.readAsDataURL(blob);});}
 async function regenerate(f){const file=f.file.files?.[0];clearForm(f);const current=f.epoch;buttons();if(!file)return;
- try{const img=await prepareImage(file,f.kind);if(current!==f.epoch||!guard.current())return;f.prepared=img;f.requestId=crypto.randomUUID();f.previewUrl=URL.createObjectURL(img);f.preview.src=f.previewUrl;f.preview.hidden=false;if(f.kind==='avatar'){el('avatar').hidden=true;el('avatar-empty').hidden=true;}if(f.kind==='portfolio')el('portfolio-details').hidden=false;msg('Изображение подготовлено. Нажмите кнопку загрузки.');}
+ try{const img=await prepareImage(file,f.kind);if(current!==f.epoch||!guard.current())return;f.prepared=img;f.requestId=crypto.randomUUID();f.previewUrl=URL.createObjectURL(img);f.preview.src=f.previewUrl;f.preview.hidden=false;if(f.kind==='avatar'){el('avatar').hidden=true;el('avatar-empty').hidden=true;}if(f.kind==='portfolio')el('portfolio-details').hidden=false;msg(f.kind==='avatar'?'Нажмите «Сохранить аватар».':'Изображение подготовлено. Нажмите «Загрузить работу».');}
  catch{if(current===f.epoch&&guard.current())msg('Не удалось обработать изображение. Попробуйте другое фото.');}buttons();}
 async function fillImage(img,p){try{const bytes=await call({action:'owner_image',media_id:p.id},true);if(!guard.current()||!img.isConnected)return false;const u=URL.createObjectURL(bytes);urls.push(u);img.src=u;return true;}catch{return false;}}
 async function loadPhotos(preserve=false){
@@ -35,21 +35,35 @@ async function loadPhotos(preserve=false){
  clearURLs();grid.replaceChildren();const avatar=el('avatar');avatar.hidden=true;el('avatar-empty').hidden=false;
  const shownAvatar=valid.find(p=>p.kind==='avatar'&&selected.has(p.id));
  if(shownAvatar&&await fillImage(avatar,shownAvatar)){avatar.hidden=false;el('avatar-empty').hidden=true;}
- el('avatar-note').textContent=shownAvatar&&!publishedIds.has(shownAvatar.id)?'Новое фото загружено. Сохраните изменения, чтобы заменить прежнее.':'Новое фото заменит прежнее после сохранения.';
+ el('avatar-note').textContent=shownAvatar&&!publishedIds.has(shownAvatar.id)?'Новое фото загружено, но публикация ещё не подтверждена.':'После сохранения новое фото сразу заменит прежнее.';
  const portfolio=valid.filter(p=>p.kind==='portfolio');el('portfolio-empty').hidden=portfolio.length>0;
  for(const p of portfolio){if(!guard.current())return;const tile=document.createElement('label');tile.className='tile';const img=document.createElement('img');img.alt=p.caption||'Работа';tile.append(img);const choice=document.createElement('input');choice.type='checkbox';choice.checked=selected.has(p.id);choice.setAttribute('aria-label','Показать работу посетителям');choice.addEventListener('change',()=>{if(choice.checked)selected.add(p.id);else selected.delete(p.id);selectionRequest=null;buttons();});tile.append(choice);const caption=document.createElement('span');caption.textContent=p.caption||'Работа';tile.append(caption);grid.append(tile);await fillImage(img,p);}
  buttons();
 }
-async function uploadForm(f){if(busy||!ready||!f.prepared||!f.requestId)return;busy=true;buttons();msg('Загружаем в закрытое хранилище…');
- try{const x=await call({action:'upload',request_id:f.requestId,kind:f.kind,mime:f.prepared.type,caption:f.kind==='portfolio'?el('caption').value.trim():null,data:await b64(f.prepared)});if(x.status!=='ready'||x.kind!==f.kind||!UUID.test(x.id))throw Error('upload');
- if(f.kind==='avatar'){const items=await rpc('get_my_specialist_direct_photo_options_v1',{p_specialist_id:ID});for(const p of items)if(p.kind==='avatar')selected.delete(p.id);}
- selected.add(x.id);selectionRequest=null;await loadPhotos(true);clearForm(f);msg('Фото загружено. Нажмите «Сохранить фото на странице».');}
- catch{if(guard.current())msg('Загрузка не подтверждена. Повторите с тем же файлом.');}finally{busy=false;buttons();}}
-for(const f of Object.values(forms)){f.choose.addEventListener('click',()=>{if(!f.file.disabled)f.file.click();});f.file.addEventListener('change',()=>regenerate(f));f.upload.addEventListener('click',()=>uploadForm(f));}
-publish.addEventListener('click',async()=>{if(busy||!ready||!dirty())return;busy=true;buttons();msg('Проверяем выбранные фотографии…');try{const state=await rpc('get_my_specialist_publication_v1',{p_specialist_id:ID});if(state.specialist_id!==ID||state.slug!==SLUG||!state.public_enabled||state.state!=='published')throw Error('profile');
- const ids=[...selected];const signature=JSON.stringify([state.version,ids]);if(!selectionRequest||selectionRequest.signature!==signature)selectionRequest={signature,id:crypto.randomUUID()};
+async function saveSelection(state,ids){if(state.specialist_id!==ID||state.slug!==SLUG||!state.public_enabled||state.state!=='published')throw Error('profile');
+ const signature=JSON.stringify([state.version,ids]);if(!selectionRequest||selectionRequest.signature!==signature)selectionRequest={signature,id:crypto.randomUUID()};
  const r=await rpc('publish_my_specialist_photos_v1',{p_specialist_id:ID,p_expected_version:state.version,p_request_id:selectionRequest.id,p_consent:true,p_photo_ids:ids});if(r.specialist_id!==ID||!r.published||!UUID.test(r.revision_id))throw Error('publish');
  const url=await confirmedDirectURL({id:ID,slug:SLUG,revision:r.revision_id,sessionCurrent:()=>guard.current()});const proof=await rpc('get_public_specialist_direct_photos_v1',{p_slug:SLUG});
- if(!url||proof.profile_id!==ID||proof.revision_id!==r.revision_id||JSON.stringify(proof.photos.map(x=>x.id))!==JSON.stringify(ids))throw Error('verify');selectionRequest=null;await loadPhotos();msg('Фотографии опубликованы. Проверьте публичную страницу.');}catch{if(guard.current())msg('Не удалось подтвердить публикацию фотографий. Обновите страницу.');}finally{busy=false;buttons();}});
+ if(!url||proof.profile_id!==ID||proof.revision_id!==r.revision_id||JSON.stringify(proof.photos.map(x=>x.id))!==JSON.stringify(ids))throw Error('verify');selectionRequest=null;}
+async function saveAvatarOnly(id){
+ const state=await rpc('get_my_specialist_publication_v1',{p_specialist_id:ID});
+ const current=await rpc('get_public_specialist_direct_photos_v1',{p_slug:SLUG});
+ if(current?.profile_id!==ID||current?.revision_id!==state.selected_revision_id||!Array.isArray(current.photos))throw Error('stale profile');
+ const ids=[...current.photos.filter(p=>p.kind==='portfolio').map(p=>p.id),id];
+ if(current.photos.some(p=>p.kind==='avatar'&&p.id===id)){return;}
+ await saveSelection(state,ids);
+}
+async function uploadForm(f){if(busy||!ready||!f.prepared||!f.requestId)return;busy=true;buttons();msg('Загружаем в закрытое хранилище…');
+ try{const x=await call({action:'upload',request_id:f.requestId,kind:f.kind,mime:f.prepared.type,caption:f.kind==='portfolio'?el('caption').value.trim():null,data:await b64(f.prepared)});if(x.status!=='ready'||x.kind!==f.kind||!UUID.test(x.id))throw Error('upload');
+ if(f.kind==='avatar'){const items=await rpc('get_my_specialist_direct_photo_options_v1',{p_specialist_id:ID});await saveAvatarOnly(x.id);for(const p of items)if(p.kind==='avatar')selected.delete(p.id);selected.add(x.id);await loadPhotos(true);clearForm(f);msg('Аватар сохранён. Портфолио не изменено.');}else{selected.add(x.id);selectionRequest=null;await loadPhotos(true);clearForm(f);msg('Работа загружена. Нажмите «Сохранить портфолио».');}}
+ catch{if(guard.current())msg(f.kind==='avatar'?'Сохранение аватара не подтверждено. Повторите с тем же файлом.':'Загрузка не подтверждена. Повторите с тем же файлом.');}finally{busy=false;buttons();}}
+for(const f of Object.values(forms)){f.choose.addEventListener('click',()=>{if(!f.file.disabled)f.file.click();});f.file.addEventListener('change',()=>regenerate(f));f.upload.addEventListener('click',()=>uploadForm(f));}
+publish.addEventListener('click',async()=>{if(busy||!ready||!dirty())return;busy=true;buttons();msg('Проверяем выбранные работы…');try{
+ const state=await rpc('get_my_specialist_publication_v1',{p_specialist_id:ID});
+ const current=await rpc('get_public_specialist_direct_photos_v1',{p_slug:SLUG});if(current?.profile_id!==ID||current?.revision_id!==state.selected_revision_id||!Array.isArray(current.photos))throw Error('stale profile');
+ const options=await rpc('get_my_specialist_direct_photo_options_v1',{p_specialist_id:ID});
+ const portfolioIds=options.filter(p=>p.kind==='portfolio'&&selected.has(p.id)).map(p=>p.id);
+ const ids=[...current.photos.filter(p=>p.kind==='avatar').map(p=>p.id),...portfolioIds];await saveSelection(state,ids);
+ await loadPhotos();msg('Портфолио сохранено.');}catch{if(guard.current())msg('Не удалось подтвердить публикацию портфолио. Обновите страницу.');}finally{busy=false;buttons();}});
 async function init(){try{const a=await s.auth.getSession();if(!guard.observe(a.data?.session))return;if(!a.data?.session){location.replace('account-login.html?next='+encodeURIComponent('account-specialist-photo-pilot.html'));return;}const profiles=await rpc('get_my_specialists',{});const p=profiles.find(x=>x.id===ID&&x.slug===SLUG);if(!p)throw Error('owner');el('name').textContent=p.display_name;const cap=await rpc('get_my_specialist_upload_capability',{p_specialist_id:ID});if(!cap.enabled)throw Error('closed');await call({action:'prepare'});await loadPhotos();ready=true;buttons();msg('Можно добавить фото.');}catch{if(guard.current())msg('Тестовый профиль или загрузка пока недоступны.');}}
 await init();
