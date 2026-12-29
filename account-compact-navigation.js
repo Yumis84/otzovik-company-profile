@@ -1,6 +1,6 @@
 // Presentation-only mobile view of the existing cabinet navigation.
 // The original navigation remains the source of routes, order and visibility.
-const installations=new WeakMap();
+const installations=globalThis[Symbol.for('otzovik.cabinet.compactNav.installations')]??=new WeakMap();
 let sequence=0;
 
 export function installCompactNavigation(nav){
@@ -13,14 +13,14 @@ export function installCompactNavigation(nav){
   style.textContent=`
    .account-compact-nav{display:none;position:relative;margin:12px 0}
    .account-compact-nav-toggle{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;color:#344054;font:700 14px system-ui;cursor:pointer;text-align:left}
-   .account-compact-nav-toggle strong{color:#175cd3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+   .account-compact-nav-toggle strong{color:#175cd3;font-size:17px;font-weight:800;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
    .account-compact-nav-toggle span{flex:none}
    .account-compact-nav-menu{position:absolute;z-index:30;top:calc(100% + 6px);left:0;right:0;padding:6px;border:1px solid #d0d5dd;border-radius:10px;background:#fff;box-shadow:0 12px 28px rgba(16,24,40,.18)}
    .account-compact-nav-menu[hidden]{display:none!important}
    .account-compact-nav-menu a{display:block;min-height:44px;padding:11px;border-radius:8px;color:#344054;font:700 14px system-ui;text-decoration:none}
    .account-compact-nav-menu a[aria-current="page"]{color:#175cd3;background:#eaf2ff}
    .account-compact-nav-toggle:focus-visible,.account-compact-nav-menu a:focus-visible{outline:2px solid #175cd3;outline-offset:2px}
-   @media(max-width:600px){.account-compact-nav{display:block}.account-compact-nav+nav{display:none!important}}
+   @media(max-width:600px){.account-compact-nav{display:block}.account-compact-nav+nav{display:none!important}.cabinet-mobile-title-repeat{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}}
   `;
   document.head.append(style);
  }
@@ -39,6 +39,13 @@ export function installCompactNavigation(nav){
   const originals=[...nav.querySelectorAll('a')];
   const active=originals.find(link=>link.matches('.active,[aria-current="page"]'));
   current.textContent=active?.textContent.trim()||'Разделы кабинета';
+  const heading=nav.closest('main')?.querySelector('.intro h1');
+  const page=location.pathname.split('/').pop();
+  const aliases={'account-media.html':['Фото','Логотип и фотографии'],'account-ai-assistant.html':['AI-ассистент','AI-ассистент компании'],'account-access.html':['Доступ','Доступ к компании'],'account-services.html':['Услуги','Управление услугами']};
+  const sectionName=active?.textContent.trim(),headingText=heading?.textContent.trim();
+  const companyPage=['account-profile.html','account-branches.html','account-services.html','account-media.html','account-sources.html','account-billing.html','account-ai-assistant.html','account-notifications.html','account-analytics.html','account-access.html'].includes(page);
+  const repeated=companyPage&&!!sectionName&&(headingText===sectionName||(aliases[page]?.[0]===sectionName&&aliases[page]?.[1]===headingText)||(page==='account-profile.html'&&sectionName==='Профиль'&&heading?.id==='company-name'));
+  heading?.classList.toggle('cabinet-mobile-title-repeat',!!repeated);
   button.setAttribute('aria-label','Разделы кабинета. Текущий раздел: '+current.textContent);
   for(const link of originals){const copy=link.cloneNode(true);copy.removeAttribute('id');copy.removeAttribute('class');if(link===active)copy.setAttribute('aria-current','page');else copy.removeAttribute('aria-current');menu.append(copy)}
  }
@@ -55,7 +62,7 @@ export function installCompactNavigation(nav){
  // Release a removed shell and its cloned routes.
  const lifecycle=new MutationObserver(()=>{if(!nav.isConnected||!host.isConnected)destroy()});
  lifecycle.observe(nav.parentNode,{childList:true});
- function destroy(){observer.disconnect();lifecycle.disconnect();document.removeEventListener('click',outside);close();menu.replaceChildren();current.textContent='';button.removeAttribute('aria-label');host.remove();installations.delete(nav)}
+ function destroy(){nav.closest('main')?.querySelector('.intro h1.cabinet-mobile-title-repeat')?.classList.remove('cabinet-mobile-title-repeat');observer.disconnect();lifecycle.disconnect();document.removeEventListener('click',outside);close();menu.replaceChildren();current.textContent='';button.removeAttribute('aria-label');host.remove();installations.delete(nav)}
  refresh();
  const api={refresh,close,destroy};installations.set(nav,api);return api;
 }
