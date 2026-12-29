@@ -97,6 +97,14 @@
  .ord .actions svg{width:15px}
 }
 @media(min-width:851px){.ord .p-menu section>.cat{display:none}}
+
+/* Submenu switches panels without navigating to a scroll anchor. */
+#catalog[data-services-tab] .pane{display:none!important}
+#catalog[data-services-tab] .pane.is-active-pane{display:block!important}
+#catalog[data-services-tab] .tabs a{color:var(--mut)!important;border-color:transparent!important}
+#catalog[data-services-tab] .tabs a[aria-current="page"]{color:var(--blue)!important;border-color:var(--blue)!important}
+#catalog[data-services-tab] .actions{display:none!important}
+#catalog[data-services-tab="menu"] .actions{display:flex!important}
 </style></head>
 <body><header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><a class="account-home-link" href="account-home.html">ЛИЧНЫЙ КАБИНЕТ</a></div></header>
 <main class="wrap"><nav aria-label="Навигация кабинета"><a href="account-home.html">Мои компании</a><a href="account-profile.html">Профиль</a><a href="account-branches.html">Филиалы</a><a href="account-services.html">Услуги</a><a href="account-media.html">Фото</a><a href="account-sources.html">Источники рейтингов</a><a href="account-billing.html">Тариф и оплата</a><a class="active" aria-current="page" href="#catalog">Сервисы</a><a href="account-ai-assistant.html">AI-ассистент</a><a href="account-notifications.html">Уведомления</a><a href="account-analytics.html">Статистика</a></nav>
@@ -109,4 +117,33 @@
 <div class="pane p-current"><div class="pair"><section class="box"><h2>Текущие заказы</h2><div class="empty"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16l1 14H3ZM9 10V6a3 3 0 1 1 6 0v4"/></svg><h3>Карточки заказов</h3><p>После запуска здесь появятся состав заказа и его текущий статус.</p></div></section><section class="box"><h2>История заказов</h2><div class="empty"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v5H3zM5 9v12h14V9M10 13h4"/></svg><h3>Завершённые и отклонённые</h3><p>Здесь можно будет посмотреть предыдущие заказы этой точки.</p></div></section></div></div>
 <div class="pane p-link"><section class="box"><h2>Ссылка и QR-код</h2><div class="empty"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4M14 19v2h3M21 21h.1M21 14h.1"/></svg><h3>Меню для покупателей</h3><p>После запуска здесь появятся ссылка и QR-код для меню точки. Покупатель сможет заказать без регистрации.</p></div></section></div>
 <p class="tip" id="availability">Готовится к запуску. Редактирование меню и приём заказов пока недоступны.</p></section></main>
-<script defer src="account-mobile-swipe.js?v=6"></script></body></html>
+
+<script>
+(function(){
+ const root=document.getElementById('catalog'), tabs=document.getElementById('orders-sections');
+ if(!root||!tabs)return;
+ const allowed=new Set(['menu','archive','channels','settings','current','link']);
+ let switching=false;
+ function releaseSpace(){root.style.minHeight='';root.style.alignContent=''}
+ function keepScrollSpace(y){const max=()=>Math.max(0,document.documentElement.scrollHeight-window.innerHeight);if(y<=max())return;root.style.alignContent='start';const natural=root.getBoundingClientRect().height;let height=Math.ceil(natural+y-max()+Math.max(0,window.innerHeight-document.body.getBoundingClientRect().height)+2);root.style.minHeight=height+'px';if(y>max())root.style.minHeight=Math.ceil(height+y-max()+2)+'px'}
+ addEventListener('scroll',()=>{if(!switching&&window.scrollY<=1&&root.style.minHeight)releaseSpace()},{passive:true});
+ function route(hash){const key=String(hash).replace(/^#orders-/,'');return allowed.has(key)?key:'menu'}
+ function activate(key){
+  root.dataset.servicesTab=key;
+  for(const item of root.querySelectorAll('.pane'))item.classList.toggle('is-active-pane',item.classList.contains('p-'+key));
+  for(const link of tabs.querySelectorAll('a')){if(link.getAttribute('href')==='#orders-'+(key==='archive'?'menu':key))link.setAttribute('aria-current','page');else link.removeAttribute('aria-current')}
+ }
+ function applyLocation(){activate(route(location.hash))}
+ applyLocation();
+ root.addEventListener('click',event=>{
+  const link=event.target.closest('a[href^="#orders-"]');
+  if(!link||!root.contains(link)||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const hash=link.getAttribute('href'),key=route(hash);if(!allowed.has(hash.slice(8)))return;
+  event.preventDefault();const y=window.scrollY,x=window.scrollX;
+  if(location.hash!==hash)history.pushState(null,'',hash);
+  switching=true;releaseSpace();activate(key);keepScrollSpace(y);
+  requestAnimationFrame(()=>{window.scrollTo({left:x,top:y,behavior:'instant'});switching=false});
+ });
+ addEventListener('popstate',applyLocation);addEventListener('hashchange',applyLocation);
+})();
+</script><script defer src="account-mobile-swipe.js?v=6"></script></body></html>
