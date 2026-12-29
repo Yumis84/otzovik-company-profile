@@ -59,7 +59,8 @@ async function setupLocation(){
 const sections=document.querySelector(".editor-nav"), profileHeading=document.getElementById("profile-heading");
 const slugInput=form.elements.namedItem('slug'),urlPreview=document.getElementById('specialist-url');
 let contextAvatarUrl=null,disposeMedia=null;function applyContextAvatar(url=contextAvatarUrl){contextAvatarUrl=url;const node=document.querySelector('#specialist-context .specialist-context-avatar');if(!node)return;if(url){const img=document.createElement('img');img.src=url;img.alt='';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block';node.replaceChildren(img);}else if(node.querySelector('img'))node.textContent=[...String(profileHeading.textContent||'С').trim()][0]?.toUpperCase()||'С';}
-function showSections(id,name=""){navigation(sections,id,"profile",name);profileHeading.textContent=name||"Индивидуальный специалист";applyContextAvatar();}
+function applyContextPublicLink(url){const title=document.querySelector('#specialist-context .specialist-context-copy strong');if(!title)return;let link=title.closest('a.cabinet-context-public-name');const slug=slugInput.value.trim().toLowerCase(),safe=/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(slug)&&!slug.startsWith('xn--')&&url==='https://'+slug+'.xn--b1ajuq0c.com/'?url:null;if(!safe){if(link)link.replaceWith(title);return;}if(!link){link=document.createElement('a');link.className='cabinet-context-public-name';title.replaceWith(link);link.append(title);}link.href=safe;link.target='_blank';link.rel='noopener noreferrer';link.title='Открыть публичный профиль';link.setAttribute('aria-label','Открыть публичный профиль специалиста в новой вкладке');}
+ function showSections(id,name=""){navigation(sections,id,"profile",name);profileHeading.textContent=name||"Индивидуальный специалист";applyContextAvatar();if(id)applyContextPublicLink(shownPublication);}
 function clearShell(){showSections(null);urlPreview.textContent='';}
 showSections(null);
 let slugTouched=editing,pendingPublicationRequest=null,shownPublication=null;
@@ -73,8 +74,8 @@ function updateUrlPreview(){const slug=slugInput.value.trim().toLowerCase();urlP
 
 function stopMedia(){disposeMedia?.();disposeMedia=null;applyContextAvatar(null);document.getElementById('specialist-avatar-section').hidden=true;document.getElementById('specialist-portfolio-section').hidden=true;}
 function startMedia(){if(disposeMedia||!editing||!isUUID(editId)||!sessionGuard.current())return;try{disposeMedia=mountSpecialistPhotos({client:s,sessionCurrent:()=>sessionGuard.current(),profileId:editId,slug:slugInput.value,onAvatar:applyContextAvatar,onReady:()=>{document.getElementById('specialist-avatar-section').hidden=false;document.getElementById('specialist-portfolio-section').hidden=false;}});}catch{}}
-function hidePublicLink(){stopMedia();shownPublication=null;updateUrlPreview();}
-function showPublicLink(url){const a=document.createElement('a');a.href=url;a.textContent='https://'+slugInput.value+'.отзыв.com/';a.rel='noopener';a.target='_blank';urlPreview.replaceChildren(a);shownPublication=url;startMedia();}
+function hidePublicLink(){stopMedia();shownPublication=null;applyContextPublicLink(null);updateUrlPreview();}
+function showPublicLink(url){const a=document.createElement('a');a.href=url;a.textContent='https://'+slugInput.value+'.отзыв.com/';a.rel='noopener';a.target='_blank';urlPreview.replaceChildren(a);shownPublication=url;applyContextPublicLink(url);startMedia();}
 slugInput.addEventListener('input',()=>{slugTouched=true;hidePublicLink();});
 form.elements.namedItem('display_name').addEventListener('input',e=>{if(!editing&&!slugTouched){slugInput.value=suggestSpecialistSlug(e.target.value);updateUrlPreview();}});
 updateUrlPreview();
