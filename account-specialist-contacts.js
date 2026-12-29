@@ -1,29 +1,60 @@
-import {installValidation,validateForm} from './account-specialist-ui.js';
+import {installValidation,validateForm,fieldError} from './account-specialist-ui.js';
 import {prepareChannelValue,phoneValue,phoneDisplayValue} from './account-specialist-channel-rules.js';
 import {context,rpc,message,status,sectionCurrent,sectionInvalidated,requireCurrent,onSectionInvalidation} from './account-specialist-api.js?v=2';
-const form=document.getElementById('contacts-form'),fields=document.getElementById('fields');let id,version=0,busy=false,ready=false,baseline='',publicFormats=null;
+const form=document.getElementById('contacts-form'),fields=document.getElementById('fields');
+let id,version=0,busy=false,ready=false,baseline='',snapshot=null;
 installValidation(form);
-onSectionInvalidation(()=>{id=null;ready=false;baseline='';publicFormats=null;version=0;form.reset();fields.disabled=true;fields.dataset.uncertain='true';});
 const mapping={phone:'phone',email:'email',website:'website',area:'service_area',qualifications:'qualifications'};
-function values(){const args={p_work_formats:[...form.querySelectorAll('[name=format]:checked')].map(x=>x.value)};for(const [key,prop] of Object.entries(mapping))args['p_'+prop]=(key==='phone'?phoneValue(document.getElementById(key).value):document.getElementById(key).value.trim())||null;return args;}
+const channelKinds=['max','telegram','whatsapp','vk','instagram'];
+const reservedTelegram=new Set(['share','proxy','socks','login','joinchat','addstickers','addemoji','boost','giftcode','invoice','iv','c','s','bg','contact','confirmphone','setlanguage','auth','call','addlist','m','web','nft','auction','addtheme']);
+const reservedVk=new Set(['away','away.php','login','oauth','share','cc','im','feed','settings','search','apps']);
+const reservedInstagram=new Set(['accounts','explore','reels','reel','stories','direct','p','about','legal','developer','challenge','privacy','terms']);
+const el=id=>document.getElementById(id);
+function publicPhone(value){let s=String(value??'').trim().replace(/[\s()-]/g,'');if(/^8[0-9]{10}$/.test(s))s='+7'+s.slice(1);else if(/^7[0-9]{10}$/.test(s))s='+'+s;if(!/^\+[1-9][0-9]{7,14}$/.test(s))throw Error('Укажите полный номер с кодом страны.');return s;}
+function publicEmail(value){const s=String(value??'').trim();if(s.length>320||!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:[.][A-Za-z0-9-]+)+$/.test(s))throw Error('Укажите действующий e-mail.');return s;}
+function normalizeMessenger(kind,value){
+ let s=String(value??'').trim();if(!s)return null;
+ if(kind==='whatsapp'){const m=/^(?:https:\/\/)?wa[.]me\/([1-9][0-9]{7,14})\/?$/.exec(s);return 'https://wa.me/'+(m?m[1]:publicPhone(s).slice(1));}
+ if(kind==='telegram'){
+  const direct=/^(?:https:\/\/)?(?:t[.]me|telegram[.]me)\/(\+[1-9][0-9]{7,14})\/?$/.exec(s);if(direct)return 'https://t.me/'+direct[1];
+  if(/^\+?[0-9\s()-]+$/.test(s))return 'https://t.me/'+publicPhone(s);
+  const x=/^(?:@|(?:https:\/\/)?(?:t[.]me|telegram[.]me)\/)?([A-Za-z][A-Za-z0-9_]{0,31})\/?$/.exec(s);const k=x?.[1]?.toLowerCase();if(k&&!reservedTelegram.has(k))return 'https://t.me/'+k;
+  throw Error('Введите номер, @имя или персональную ссылку Telegram.');
+ }
+ if(kind==='max'){const m=/^https:\/\/max[.]ru\/u\/([A-Za-z0-9_-]{1,250})\/?$/.exec(s);if(m)return 'https://max.ru/u/'+m[1];throw Error('Вставьте персональную ссылку из MAX (https://max.ru/u/…).');}
+ if(kind==='vk'){const m=/^(?:https:\/\/)?(?:vk[.]com|m[.]vk[.]com)\/([A-Za-z0-9_.-]{1,80})\/?$/.exec(s);const k=m?.[1]?.toLowerCase();if(k&&!reservedVk.has(k))return 'https://vk.com/'+k;throw Error('Вставьте прямую ссылку на профиль ВКонтакте.');}
+ if(kind==='instagram'){const m=/^(?:https:\/\/)?(?:www[.])?instagram[.]com\/([A-Za-z0-9._]{1,30})\/?$/.exec(s);const k=m?.[1]?.toLowerCase();if(k&&!reservedInstagram.has(k))return 'https://www.instagram.com/'+k+'/';throw Error('Вставьте ссылку на профиль Instagram.');}
+ throw Error('Неизвестный тип ссылки.');
+}
+function showMessenger(kind=null){for(const k of channelKinds){const panel=el('messenger-'+k),btn=form.querySelector('[data-contact-kind="'+k+'"]');panel.hidden=k!==kind;btn.setAttribute('aria-expanded',String(k===kind));}}
+function refreshMessengerButtons(){for(const k of channelKinds){const btn=form.querySelector('[data-contact-kind="'+k+'"]');btn.classList.toggle('has-value',!!el('contact-'+k).value.trim());}}
+for(const k of channelKinds){const btn=form.querySelector('[data-contact-kind="'+k+'"]'),input=el('contact-'+k),clear=form.querySelector('[data-clear-kind="'+k+'"]');btn.onclick=()=>{const open=el('messenger-'+k).hidden;showMessenger(open?k:null);if(open)input.focus();};input.addEventListener('input',refreshMessengerButtons);clear.onclick=()=>{input.value='';input.setCustomValidity('');input.removeAttribute('aria-invalid');refreshMessengerButtons();showMessenger(null);};}
+function values(){
+ const args={p_work_formats:[...form.querySelectorAll('[name=format]:checked')].map(x=>x.value),p_publish_phone:el('publish-phone').checked,p_publish_email:el('publish-email').checked,p_messengers:{}};
+ for(const [key,prop] of Object.entries(mapping))args['p_'+prop]=(key==='phone'?phoneValue(el(key).value):el(key).value.trim())||null;
+ for(const k of channelKinds){const input=el('contact-'+k);try{const href=normalizeMessenger(k,input.value);if(href)args.p_messengers[k]=href;}catch(e){showMessenger(k);fieldError(input,e.message);throw e;}}
+ return args;
+}
 const sameFormats=(a,b)=>Array.isArray(a)&&Array.isArray(b)&&JSON.stringify([...a].sort())===JSON.stringify([...b].sort());
+const sameMessengers=(a,b)=>channelKinds.every(k=>(a?.[k]??null)===(b?.[k]??null));
+function expectedPublic(args){let phone=null,email=null;if(args.p_publish_phone){try{phone=publicPhone(args.p_phone);}catch(e){fieldError(el('phone'),e.message);throw e;}}if(args.p_publish_email){try{email=publicEmail(args.p_email);}catch(e){fieldError(el('email'),e.message);throw e;}}return {phone,email,messengers:args.p_messengers};}
 const validSettings=data=>!!data&&data.specialist_id===id&&data.contact_visibility==='private'&&Number.isInteger(data.version)&&data.version>=0&&Array.isArray(data.work_formats);
-function fill(data){requireCurrent();if(!validSettings(data))throw Error('Не удалось подтвердить настройки специалиста.');version=data.version;for(const [key,prop] of Object.entries(mapping))document.getElementById(key).value=key==='phone'?phoneDisplayValue(data[prop]):data[prop]??'';for(const c of form.querySelectorAll('[name=format]'))c.checked=data.work_formats.includes(c.value);baseline=JSON.stringify(values());publicFormats=Array.isArray(data.public_work_formats)?data.public_work_formats:null;}
-const phone=document.getElementById('phone');phone.autocomplete='tel';phone.onblur=()=>{if(!phone.value.trim())phone.value='+7';};
-const website=document.getElementById('website');website.oninput=()=>{website.setCustomValidity('');website.removeAttribute('aria-invalid');};
+function matchesPublic(data,args,want){return !!data&&sameFormats(data.public_work_formats,args.p_work_formats)&&(data.public_phone??null)===want.phone&&(data.public_email??null)===want.email&&sameMessengers(data.public_messengers,want.messengers);}
+function matchesSaved(data,args,want,previous){return validSettings(data)&&data.version>previous&&sameFormats(data.work_formats,args.p_work_formats)&&matchesPublic(data,args,want)&&Object.entries(mapping).every(([key,prop])=>(data[prop]??null)===(args['p_'+prop]??null));}
+function fill(data){requireCurrent();if(!validSettings(data))throw Error('Не удалось подтвердить настройки специалиста.');version=data.version;for(const [key,prop] of Object.entries(mapping))el(key).value=key==='phone'?phoneDisplayValue(data[prop]):data[prop]??'';for(const c of form.querySelectorAll('[name=format]'))c.checked=data.work_formats.includes(c.value);el('publish-phone').checked=!!data.public_phone;el('publish-email').checked=!!data.public_email;for(const k of channelKinds)el('contact-'+k).value=data.public_messengers?.[k]??'';refreshMessengerButtons();showMessenger(null);baseline=JSON.stringify(values());snapshot=data;}
+onSectionInvalidation(()=>{id=null;ready=false;baseline='';snapshot=null;version=0;form.reset();fields.disabled=true;fields.dataset.uncertain='true';});
+const phone=el('phone');phone.autocomplete='tel';phone.onblur=()=>{if(!phone.value.trim())phone.value='+7';};
 form.onsubmit=async e=>{
  e.preventDefault();if(!sectionCurrent()||busy||!id||!ready||fields.dataset.uncertain)return;
- website.setCustomValidity('');website.removeAttribute('aria-invalid');
- const raw=prepareChannelValue(website.value);
- if(raw)try{const url=new URL(raw);if(url.protocol!=='https:'||!url.hostname||url.username||url.password||/[\x00-\x20\x7f]/.test(raw))throw Error();}catch{const text='Укажите полную ссылку на сайт, начинающуюся с https://.';website.setCustomValidity(text);website.setAttribute('aria-invalid','true');website.focus();website.reportValidity();status('Сайт: '+text);return;}
+ let args,want;try{args=values();want=expectedPublic(args);}catch(e){status(e.message);return;}
  if(!validateForm(form))return;
- website.value=raw;
- const args=values(),changed=JSON.stringify(args)!==baseline||!sameFormats(publicFormats,args.p_work_formats);
+ const changed=JSON.stringify(args)!==baseline||!matchesPublic(snapshot,args,want);
  busy=true;fields.disabled=true;form.setAttribute('aria-busy','true');status('Сохраняем…');
  try{
-  if(changed){let saved,reconciled=false;try{saved=await rpc('save_my_specialist_settings_public_formats_v1',{p_specialist_id:id,p_version:version,...args,p_publish_formats:true});requireCurrent();}catch(e){requireCurrent();let checked;try{checked=await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();}catch{requireCurrent();fields.dataset.uncertain='true';throw Error('Не удалось проверить результат сохранения. Обновите страницу.');}if(validSettings(checked)&&checked.version===version)throw e;saved=checked;reconciled=true;}if(reconciled||!validSettings(saved)||saved.version<=version||!sameFormats(saved.work_formats,args.p_work_formats)||!sameFormats(saved.public_work_formats,args.p_work_formats)||!Object.entries(mapping).every(([key,prop])=>(saved[prop]??null)===(args['p_'+prop]??null))){let verified;try{verified=reconciled?saved:await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();}catch(e){requireCurrent();fields.dataset.uncertain='true';throw Error('Не удалось проверить сохранение основных полей. Обновите страницу перед повторной попыткой.');}const same=validSettings(verified)&&verified.version>version&&sameFormats(verified.work_formats,args.p_work_formats)&&sameFormats(verified.public_work_formats,args.p_work_formats)&&Object.entries(mapping).every(([key,prop])=>(verified[prop]??null)===(args['p_'+prop]??null));if(!same){fields.dataset.uncertain='true';throw Error('Не удалось подтвердить сохранение основных полей. Обновите страницу перед повторной попыткой.');}saved=verified;}fill(saved);}
-  requireCurrent();status('Контакты сохранены только для вас. Формат работы сохранён для публичного профиля.');
+  if(changed){let saved;const previous=version;try{saved=await rpc('save_my_specialist_settings_public_contacts_v1',{p_specialist_id:id,p_version:previous,...args,p_publish_formats:true,p_publish_contacts:true});requireCurrent();}catch(e){requireCurrent();try{saved=await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();}catch{requireCurrent();fields.dataset.uncertain='true';throw Error('Не удалось проверить результат сохранения. Обновите страницу.');}if(validSettings(saved)&&saved.version===previous)throw e;}
+   if(!matchesSaved(saved,args,want,previous)){let checked;try{checked=await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();}catch{requireCurrent();fields.dataset.uncertain='true';throw Error('Не удалось проверить сохранение контактов. Обновите страницу.');}if(!matchesSaved(checked,args,want,previous)){fields.dataset.uncertain='true';throw Error('Не удалось подтвердить сохранение контактов. Обновите страницу.');}saved=checked;}fill(saved);}
+  requireCurrent();status('Контакты сохранены. В профиле видны только выбранные контакты и форматы работы.');
  }catch(e){if(!sectionCurrent())return;status(message(e));}
  finally{busy=false;fields.disabled=!sectionCurrent()||fields.dataset.uncertain==='true';form.removeAttribute('aria-busy');}
 };
-const retry=document.createElement('button');retry.type='button';retry.id='retry-contacts';retry.textContent='Повторить загрузку контактов';retry.hidden=true;document.getElementById('status').after(retry);let loading=false;async function initialize(){if(sectionInvalidated()||loading||ready)return;loading=true;retry.disabled=true;try{if(!id)id=await context('contacts');requireCurrent();const data=await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();if(!validSettings(data))throw Error('Не удалось загрузить настройки. Повторите попытку.');fill(data);ready=true;fields.disabled=false;retry.hidden=true;status('Контакты видны только вам. Выбранные форматы работы будут публичными.');}catch(e){fields.disabled=true;if(sectionInvalidated())return;retry.hidden=false;status(message(e));}finally{loading=false;retry.disabled=sectionInvalidated();}}retry.onclick=initialize;await initialize();
+const retry=document.createElement('button');retry.type='button';retry.id='retry-contacts';retry.textContent='Повторить загрузку контактов';retry.hidden=true;el('status').after(retry);let loading=false;async function initialize(){if(sectionInvalidated()||loading||ready)return;loading=true;retry.disabled=true;try{if(!id)id=await context('contacts');requireCurrent();const data=await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();if(!validSettings(data))throw Error('Не удалось загрузить настройки. Повторите попытку.');fill(data);ready=true;fields.disabled=false;retry.hidden=true;status('Укажите контакты и выберите, какие показать посетителям.');}catch(e){fields.disabled=true;if(sectionInvalidated())return;retry.hidden=false;status(message(e));}finally{loading=false;retry.disabled=sectionInvalidated();}}retry.onclick=initialize;await initialize();
