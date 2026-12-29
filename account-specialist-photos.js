@@ -28,13 +28,13 @@ async function cropAvatar(file){
  const image=await createImageBitmap(file);if(!guard.current()){image.close();return null;}
  const dialog=el('avatar-crop'),canvas=el('crop-canvas'),zoom=el('crop-zoom'),apply=el('crop-apply'),cancel=el('crop-cancel');
  if(typeof dialog.showModal!=='function'){image.close();throw Error('crop unavailable');}
- const ctx=canvas.getContext('2d',{alpha:false}),base=Math.min(image.width,image.height);
+ const ctx=canvas.getContext('2d',{alpha:false}),base=Math.min(image.width,image.height),stage=320,frame=256,inset=(stage-frame)/2,frameRatio=frame/stage;
  let cx=image.width/2,cy=image.height/2,scale=1,done=false;
  zoom.value='1';apply.disabled=false;
  const hooks=new AbortController();
  const signal=hooks.signal;
  const square=()=>{const side=base/scale;cx=Math.max(side/2,Math.min(image.width-side/2,cx));cy=Math.max(side/2,Math.min(image.height-side/2,cy));return {side,x:cx-side/2,y:cy-side/2};};
- const draw=()=>{const q=square();ctx.fillStyle='#fff';ctx.fillRect(0,0,320,320);ctx.drawImage(image,q.x,q.y,q.side,q.side,0,0,320,320);};
+ const draw=()=>{const q=square(),ratio=frame/q.side;ctx.fillStyle='#e6e8eb';ctx.fillRect(0,0,stage,stage);ctx.fillStyle='#fff';ctx.fillRect(inset,inset,frame,frame);ctx.drawImage(image,inset-q.x*ratio,inset-q.y*ratio,image.width*ratio,image.height*ratio);ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(0,0,stage,inset);ctx.fillRect(0,inset+frame,stage,inset);ctx.fillRect(0,inset,inset,frame);ctx.fillRect(inset+frame,inset,inset,frame);ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=3;ctx.strokeRect(inset,inset,frame,frame);ctx.strokeStyle='white';ctx.lineWidth=1.5;ctx.strokeRect(inset,inset,frame,frame);};
  return new Promise((resolve,reject)=>{
   const finish=(blob=null,error=null)=>{if(done)return;done=true;hooks.abort();cancelCrop=null;image.close();if(dialog.open)dialog.close();error?reject(error):resolve(blob);};cancelCrop=()=>finish();
   zoom.addEventListener('input',()=>{scale=Math.max(1,Math.min(3,Number(zoom.value)||1));draw();},{signal});
@@ -47,13 +47,13 @@ async function cropAvatar(file){
    if(!touchPoints.has(e.pointerId)||done)return;
    const before=touchPair();touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});const after=touchPair(),rect=canvas.getBoundingClientRect();
    if(rect.width<1||rect.height<1)return;
-   const oldSide=base/scale;
-   if(before.length===1){cx-=(after[0].x-before[0].x)*oldSide/rect.width;cy-=(after[0].y-before[0].y)*oldSide/rect.height;}
+   const oldSide=base/scale,fw=rect.width*frameRatio,fh=rect.height*frameRatio;
+   if(before.length===1){cx-=(after[0].x-before[0].x)*oldSide/fw;cy-=(after[0].y-before[0].y)*oldSide/fh;}
    else{
     const oldGap=gap(...before),newGap=gap(...after);if(oldGap<2||newGap<2)return;
     const a=mid(...before),b=mid(...after);scale=Math.max(1,Math.min(3,scale*newGap/oldGap));const side=base/scale;
-    cx+=(a.x-rect.left-rect.width/2)*oldSide/rect.width-(b.x-rect.left-rect.width/2)*side/rect.width;
-    cy+=(a.y-rect.top-rect.height/2)*oldSide/rect.height-(b.y-rect.top-rect.height/2)*side/rect.height;
+    cx+=(a.x-rect.left-rect.width/2)*oldSide/fw-(b.x-rect.left-rect.width/2)*side/fw;
+    cy+=(a.y-rect.top-rect.height/2)*oldSide/fh-(b.y-rect.top-rect.height/2)*side/fh;
     zoom.value=String(scale);
    }
    draw();
