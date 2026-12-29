@@ -1,4 +1,4 @@
-import {context,rpc,message,status,sectionCurrent,requireCurrent,onSectionInvalidation} from './account-specialist-api.js';
+import {context,rpc,message,status,sectionCurrent,requireCurrent,onSectionInvalidation} from './account-specialist-api.js?v=2';
 import {text,installValidation,validateForm,fieldError,isUUID} from './account-specialist-ui.js';
 const form=document.getElementById('service-form'),fields=document.getElementById('fields'),items=document.getElementById('items');
 const saveButton=document.getElementById('save');

@@ -1,6 +1,6 @@
 import {installValidation,validateForm} from './account-specialist-ui.js';
 import {prepareChannelValue,phoneValue,phoneDisplayValue} from './account-specialist-channel-rules.js';
-import {context,rpc,message,status,sectionCurrent,sectionInvalidated,requireCurrent,onSectionInvalidation} from './account-specialist-api.js';
+import {context,rpc,message,status,sectionCurrent,sectionInvalidated,requireCurrent,onSectionInvalidation} from './account-specialist-api.js?v=2';
 const form=document.getElementById('contacts-form'),fields=document.getElementById('fields');let id,version=0,busy=false,ready=false,baseline='',publicFormats=null;
 installValidation(form);
 onSectionInvalidation(()=>{id=null;ready=false;baseline='';publicFormats=null;version=0;form.reset();fields.disabled=true;fields.dataset.uncertain='true';});
