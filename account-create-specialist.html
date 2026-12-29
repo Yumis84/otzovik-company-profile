@@ -40,7 +40,7 @@ document.getElementById('choose-profile-type').hidden=editing;
 let editId=params.get('id');
 let ready=false,busy=false,localityPicker=null,workAddressPicker=null,selectedCity=null,locationBase={city:'',fias_id:null,address:''};
 const cityField=document.getElementById('specialist-city'),addressField=document.getElementById('specialist-work-address'),addressBlock=document.getElementById('specialist-work-address-field');
- function resetWorkAddress(id,value=''){workAddressPicker?.reset(id,value);addressBlock.hidden=!id;}
+ function resetWorkAddress(id,value='',keepVisible=false){workAddressPicker?.reset(id,value);addressBlock.hidden=!id&&!keepVisible;}
 const callLocation=async(mode,extra={})=>{if(!sessionGuard.current())throw Error('session');const r=await s.functions.invoke('company-locality-pilot',{body:{mode,...extra}});if(!sessionGuard.current()||r.error)throw Error('location unavailable');return r.data};
 async function setupLocation(){
  locationBase.city=cityField.value;
@@ -50,7 +50,8 @@ async function setupLocation(){
   if(!sessionGuard.current())return;
   addressField.value=locationBase.address;
   workAddressPicker=mountCreateAddress({input:addressField,list:document.getElementById('specialist-address-options'),status:document.getElementById('specialist-address-result'),nextInput:form.elements.namedItem('description'),search:async(query,id)=>(await callLocation('create-address-search',{locality_fias_id:id,query})).rows});
-  resetWorkAddress(locationBase.fias_id,locationBase.address);
+  resetWorkAddress(locationBase.fias_id,locationBase.address,Boolean(locationBase.city));
+  if(locationBase.city&&!locationBase.fias_id)document.getElementById('specialist-address-result').textContent='Выберите сохранённый город из подсказок ещё раз и сохраните профиль.';
   cityField.readOnly=false;cityField.setAttribute('role','combobox');cityField.setAttribute('aria-autocomplete','list');cityField.setAttribute('aria-controls','specialist-city-options');cityField.setAttribute('aria-expanded','false');
   localityPicker=bindLocality({input:cityField,list:document.getElementById('specialist-city-options'),status:document.getElementById('specialist-city-result'),search:async query=>(await callLocation('search',{query})).rows,initial:locationBase.fias_id?{name:locationBase.city,fias_id:locationBase.fias_id}:null,onInvalidate:()=>{selectedCity=null;resetWorkAddress(null)},onSelect:row=>{selectedCity=row;resetWorkAddress(row.fias_id,row.fias_id===locationBase.fias_id?locationBase.address:'')}});
  }catch{}
@@ -112,8 +113,9 @@ form.addEventListener('submit',async event=>{
  }
  busy=true;save.disabled=true;note.textContent='Сохраняем профиль…';
  try{
-  const city=String(fd.get('city')||'').trim(),address=addressField.value.trim(),changed=city!==locationBase.city||address!==locationBase.address;
+  const city=String(fd.get('city')||'').trim(),address=addressField.value.trim();
   const house=workAddressPicker?.selected(),fias=selectedCity?.name===city?selectedCity.fias_id:(city===locationBase.city?locationBase.fias_id:null);
+  const changed=city!==locationBase.city||address!==locationBase.address||fias!==locationBase.fias_id;
   if(changed&&((city&&!fias)||(address&&(!house||house.city!==fias||house.address!==address)))){note.textContent='Выберите населённый пункт и точный рабочий адрес из подсказок либо оставьте адрес пустым.';if(city&&!fias)cityField.focus();else workAddressPicker?.focusIncomplete();return}
   const fields={...(editing?{p_id:editId}:{p_slug:slug}),p_display_name:name,p_profession:profession,p_specialization:String(fd.get('specialization')||'').trim()||null,p_city:city||null,p_description:String(fd.get('description')||'').trim()||null};
   document.getElementById('fields').disabled=true;
