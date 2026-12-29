@@ -9,7 +9,7 @@ export function navigation(node,id,active='profile',name=''){
  installCompactNavigation(node)?.close();
  const plaque=document.getElementById('specialist-context');
  if(plaque){
-  if(verified)mountCabinetContextCard(plaque,{kind:'specialist',variant:'specialist',label:'Редактируется специалист',name,avatarText:[...String(name??'').trim()][0]?.toUpperCase()||'С',changeLabel:'Сменить специалиста'});
+  if(verified){mountCabinetContextCard(plaque,{kind:'specialist',variant:'specialist',label:'Редактируется специалист',name,avatarText:[...String(name??'').trim()][0]?.toUpperCase()||'С',changeLabel:''});const change=plaque.querySelector('.specialist-context-change');if(change){change.hidden=true;change.style.display='none';}}
   else clearCabinetContextCard(plaque);
  }
 }
