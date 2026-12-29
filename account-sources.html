@@ -3,8 +3,8 @@
 <body><header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><b role="link" tabindex="0" onclick="location.href='account-home.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();location.href='account-home.html'}" style="cursor:pointer">ЛИЧНЫЙ КАБИНЕТ</b></div></header><main class="wrap">
 <nav aria-label="Навигация кабинета"><a href="account-home.html">Мои компании</a><a href="account-profile.html">Профиль</a><a href="account-branches.html">Филиалы</a><a href="account-services.html">Услуги</a><a href="account-media.html">Фото</a><a class="active" href="#sources">Источники рейтингов</a><a href="account-billing.html">Тариф и оплата</a><a href="account-business-services.html">Сервисы</a><a href="account-ai-assistant.html">AI-ассистент</a><a href="account-notifications.html">Уведомления</a><a href="account-analytics.html">Статистика</a></nav>
 <section class="intro"><div><small>ВНЕШНИЕ РЕЙТИНГИ</small><h1>Источники рейтингов</h1><p>Добавьте карточки компании на внешних площадках. В профиле появится виджет рейтинга соответствующей площадки или ссылка на отзывы. Тексты внешних отзывов не импортируются.</p><p class="company-context" id="company-context" hidden style="display:none">Определяем текущую компанию…</p></div></section>
-<section class="panel" id="sources"><div class="panel-head"><div><small>ПОДКЛЮЧЕНИЕ</small><h2>Добавить источник рейтинга</h2></div></div>
-<div class="provider-forms">
+<section class="panel" id="sources" aria-busy="true"><div class="panel-head"><div><small>ПОДКЛЮЧЕНИЕ</small><h2>Добавить источник рейтинга</h2></div></div>
+<p id="sources-loading" class="state" role="status">Загружаем источники рейтингов…</p><div class="provider-forms" hidden>
  <section class="provider-form" data-provider-block="yandex" aria-labelledby="provider-ya"><h3 id="provider-ya">Яндекс Карты</h3><p id="ya-hint">Вставьте прямую ссылку на карточку компании. Яндекс покажет рейтинг и отзывы в профиле.</p>
   <div id="yandex-connected" class="source-list" hidden></div><form class="provider-fields" id="source-form"><label for="source-url">Ссылка на карточку</label><input id="source-url" type="url" required inputmode="url" placeholder="https://yandex.ru/maps/org/…" aria-describedby="ya-hint"><button type="submit">Подключить Яндекс</button></form>
   <p class="state" id="form-state" role="status"></p></section>
@@ -15,7 +15,7 @@
   <form class="provider-fields" data-embed-provider="google"><label for="google-input">Ссылка на карточку</label><textarea id="google-input" rows="2" required maxlength="6000" aria-describedby="google-hint" placeholder="Вставьте ссылку Google Maps"></textarea><button type="submit">Подключить</button></form>
   <div data-embed-preview></div></div><p class="state" data-embed-status role="status"></p></section>
 </div></section>
-<section class="panel" id="saved-sources"><div class="panel-head"><div><small>ПОДКЛЮЧЕНИЯ</small><h2>Сохранённые источники</h2></div><span id="source-count">—</span></div><div class="source-list" id="source-list"><div class="empty">Загрузка источников…</div></div><p class="state" id="sources-action-state" role="status"></p></section>
+<section class="panel" id="saved-sources" hidden><div class="panel-head"><div><small>ПОДКЛЮЧЕНИЯ</small><h2>Сохранённые источники</h2></div><span id="source-count">—</span></div><div class="source-list" id="source-list"><div class="empty">Загрузка источников…</div></div><p class="state" id="sources-action-state" role="status"></p></section>
 <section class="panel"><div class="panel-head"><div><small>КАК ЭТО РАБОТАЕТ</small><h2>Один реестр — три применения</h2></div></div><div class="info-grid"><article><b>Публичный профиль</b><span>Яндекс Карты показывают живой рейтинг. Ссылки 2ГИС и Google Maps открывают отзывы на этих площадках.</span></article><article><b>Виджет рейтингов</b><span>Каждая площадка отображается отдельно, без искусственного общего рейтинга.</span></article><article><b>Статистика</b><span>Количество подключённых источников и агрегированные метрики берутся из этого же реестра.</span></article></div></section>
 </main>
 <style>
@@ -33,7 +33,7 @@
 #source-delete button:disabled{opacity:.55;cursor:wait}
 #source-delete-error:not(:empty){color:#b42318}
 
-#source-form[hidden],#yandex-connected[hidden],#saved-sources[hidden],#provider-ya[hidden],#ya-hint[hidden]{display:none!important}
+#sources-loading[hidden],.provider-forms[hidden],#source-form[hidden],#yandex-connected[hidden],#saved-sources[hidden],#provider-ya[hidden],#ya-hint[hidden]{display:none!important}
 #yandex-connected .source-card{grid-template-columns:32px minmax(0,1fr);gap:8px;padding:10px}
 #yandex-connected .source-logo{width:32px;height:32px}
 #yandex-connected .source-actions{grid-column:1/-1;flex-wrap:wrap;justify-content:flex-start}
@@ -91,6 +91,9 @@ function render(rows){
  document.getElementById('source-count').textContent=other.length+' сохранено';
  document.getElementById('saved-sources').hidden=(on||rows.some(externalSlot))&&!other.length;
  box.innerHTML=other.length?other.map(renderSourceCard).join(''):'<div class="empty">Источники ещё не добавлены.</div>';
+ document.getElementById('sources-loading').hidden=true;
+ document.querySelector('.provider-forms').hidden=false;
+ document.getElementById('sources').setAttribute('aria-busy','false');
  for(const container of [connected,box,...document.querySelectorAll('[data-provider-slot]')])container.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>confirmDeletion(b.dataset.remove)));
 }
 function externalSlot(x){
@@ -290,5 +293,5 @@ form.addEventListener('submit',async e=>{
  }catch{state.textContent='Не удалось проверить подключение. Обновите список перед повтором.'}
  finally{button.disabled=false}
 });
-try{await load()}catch(e){document.getElementById('company-context').textContent='Компания не определена';document.getElementById('source-list').innerHTML='<div class="empty">'+esc(e.message||'Не удалось загрузить источники.')+'</div>'}
+try{await load()}catch(e){document.getElementById('company-context').textContent='Компания не определена';const loading=document.getElementById('sources-loading');loading.textContent=e.message||'Не удалось загрузить источники. Обновите страницу.';loading.hidden=false;document.getElementById('sources').setAttribute('aria-busy','false');}
 </script><script defer src="account-mobile-swipe.js?v=6"></script></body></html>
