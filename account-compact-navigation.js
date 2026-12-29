@@ -20,7 +20,7 @@ export function installCompactNavigation(nav){
    .account-compact-nav-menu a{display:block;min-height:44px;padding:11px;border-radius:8px;color:#344054;font:700 14px system-ui;text-decoration:none}
    .account-compact-nav-menu a[aria-current="page"]{color:#175cd3;background:#eaf2ff}
    .account-compact-nav-toggle:focus-visible,.account-compact-nav-menu a:focus-visible{outline:2px solid #175cd3;outline-offset:2px}
-   @media(max-width:600px){.account-compact-nav{display:block}.account-compact-nav+nav{display:none!important}.cabinet-mobile-title-repeat{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}}
+   @media(max-width:600px){.account-compact-nav{display:block}.account-compact-nav+nav{display:none!important}.cabinet-mobile-title-repeat{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}.cabinet-section-intro-compact>div>small{display:block;color:#101828;font-size:15px;font-weight:800;line-height:1.35;letter-spacing:normal;text-transform:none;margin:0 0 4px}.cabinet-section-intro-compact>div>p:not(.company-context){color:var(--muted,#667085);font-size:13px;line-height:1.4;margin:0}} @media(min-width:601px){.cabinet-section-intro-compact>div>small{text-transform:uppercase}}
   `;
   document.head.append(style);
  }
@@ -46,6 +46,11 @@ export function installCompactNavigation(nav){
   const companyPage=['account-profile.html','account-branches.html','account-services.html','account-media.html','account-sources.html','account-billing.html','account-ai-assistant.html','account-notifications.html','account-analytics.html','account-access.html'].includes(page);
   const repeated=companyPage&&!!sectionName&&(headingText===sectionName||(aliases[page]?.[0]===sectionName&&aliases[page]?.[1]===headingText)||(page==='account-profile.html'&&sectionName==='Профиль'&&heading?.id==='company-name'));
   heading?.classList.toggle('cabinet-mobile-title-repeat',!!repeated);
+  const intro=heading?.closest('.intro');
+  intro?.classList.toggle('cabinet-section-intro-compact',!!repeated);
+  const caption=intro?.querySelector(':scope > div > small');
+  const captions={'ПРОФИЛЬ КОМПАНИИ':'Профиль компании','УПРАВЛЕНИЕ ФИЛИАЛАМИ':'Управление филиалами','УПРАВЛЕНИЕ УСЛУГАМИ':'Управление услугами','МЕДИА КОМПАНИИ':'Медиа компании','ВНЕШНИЕ РЕЙТИНГИ':'Внешние рейтинги','ПОДПИСКА КОМПАНИИ':'Подписка компании','ДОПОЛНИТЕЛЬНАЯ УСЛУГА':'Дополнительная услуга','СООБЩЕНИЯ ВЛАДЕЛЬЦУ':'Сообщения владельцу','ВИДИМОСТЬ ПРОФИЛЯ':'Видимость профиля','КОМАНДА':'Команда'};
+  if(repeated&&caption&&captions[caption.textContent.trim()])caption.textContent=captions[caption.textContent.trim()];
   button.setAttribute('aria-label','Разделы кабинета. Текущий раздел: '+current.textContent);
   for(const link of originals){const copy=link.cloneNode(true);copy.removeAttribute('id');copy.removeAttribute('class');if(link===active)copy.setAttribute('aria-current','page');else copy.removeAttribute('aria-current');menu.append(copy)}
  }
@@ -62,7 +67,7 @@ export function installCompactNavigation(nav){
  // Release a removed shell and its cloned routes.
  const lifecycle=new MutationObserver(()=>{if(!nav.isConnected||!host.isConnected)destroy()});
  lifecycle.observe(nav.parentNode,{childList:true});
- function destroy(){nav.closest('main')?.querySelector('.intro h1.cabinet-mobile-title-repeat')?.classList.remove('cabinet-mobile-title-repeat');observer.disconnect();lifecycle.disconnect();document.removeEventListener('click',outside);close();menu.replaceChildren();current.textContent='';button.removeAttribute('aria-label');host.remove();installations.delete(nav)}
+ function destroy(){nav.closest('main')?.querySelector('.intro h1.cabinet-mobile-title-repeat')?.classList.remove('cabinet-mobile-title-repeat');nav.closest('main')?.querySelector('.cabinet-section-intro-compact')?.classList.remove('cabinet-section-intro-compact');observer.disconnect();lifecycle.disconnect();document.removeEventListener('click',outside);close();menu.replaceChildren();current.textContent='';button.removeAttribute('aria-label');host.remove();installations.delete(nav)}
  refresh();
  const api={refresh,close,destroy};installations.set(nav,api);return api;
 }
