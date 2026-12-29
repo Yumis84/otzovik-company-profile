@@ -29,7 +29,7 @@ async function cropAvatar(file){
  const dialog=el('avatar-crop'),canvas=el('crop-canvas'),zoom=el('crop-zoom'),apply=el('crop-apply'),cancel=el('crop-cancel');
  if(typeof dialog.showModal!=='function'){image.close();throw Error('crop unavailable');}
  const ctx=canvas.getContext('2d',{alpha:false}),base=Math.min(image.width,image.height);
- let cx=image.width/2,cy=image.height/2,scale=1,point=null,done=false;
+ let cx=image.width/2,cy=image.height/2,scale=1,done=false;
  zoom.value='1';apply.disabled=false;
  const hooks=new AbortController();
  const signal=hooks.signal;
@@ -38,9 +38,27 @@ async function cropAvatar(file){
  return new Promise((resolve,reject)=>{
   const finish=(blob=null,error=null)=>{if(done)return;done=true;hooks.abort();cancelCrop=null;image.close();if(dialog.open)dialog.close();error?reject(error):resolve(blob);};cancelCrop=()=>finish();
   zoom.addEventListener('input',()=>{scale=Math.max(1,Math.min(3,Number(zoom.value)||1));draw();},{signal});
-  canvas.addEventListener('pointerdown',e=>{point={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture?.(e.pointerId);},{signal});
-  canvas.addEventListener('pointermove',e=>{if(!point||e.pointerId!==point.id)return;const rect=canvas.getBoundingClientRect(),side=base/scale;if(rect.width<1||rect.height<1)return;cx-=(e.clientX-point.x)*side/rect.width;cy-=(e.clientY-point.y)*side/rect.height;point.x=e.clientX;point.y=e.clientY;draw();},{signal});
-  for(const name of ['pointerup','pointercancel'])canvas.addEventListener(name,()=>{point=null;},{signal});
+  const touchPoints=new Map();
+  const touchPair=()=>Array.from(touchPoints.values()).slice(0,2);
+  const mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+  const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0||touchPoints.size>=2)return;touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture?.(e.pointerId);},{signal});
+  canvas.addEventListener('pointermove',e=>{
+   if(!touchPoints.has(e.pointerId)||done)return;
+   const before=touchPair();touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});const after=touchPair(),rect=canvas.getBoundingClientRect();
+   if(rect.width<1||rect.height<1)return;
+   const oldSide=base/scale;
+   if(before.length===1){cx-=(after[0].x-before[0].x)*oldSide/rect.width;cy-=(after[0].y-before[0].y)*oldSide/rect.height;}
+   else{
+    const oldGap=gap(...before),newGap=gap(...after);if(oldGap<2||newGap<2)return;
+    const a=mid(...before),b=mid(...after);scale=Math.max(1,Math.min(3,scale*newGap/oldGap));const side=base/scale;
+    cx+=(a.x-rect.left-rect.width/2)*oldSide/rect.width-(b.x-rect.left-rect.width/2)*side/rect.width;
+    cy+=(a.y-rect.top-rect.height/2)*oldSide/rect.height-(b.y-rect.top-rect.height/2)*side/rect.height;
+    zoom.value=String(scale);
+   }
+   draw();
+  },{signal});
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{touchPoints.delete(e.pointerId);},{signal});
   cancel.addEventListener('click',()=>finish(),{signal});dialog.addEventListener('cancel',e=>{e.preventDefault();finish();},{signal});dialog.addEventListener('close',()=>finish(),{signal});
   apply.addEventListener('click',async()=>{if(done||!guard.current())return;apply.disabled=true;try{const q=square(),out=document.createElement('canvas'),size=Math.min(768,Math.max(1,Math.round(q.side)));out.width=out.height=size;const g=out.getContext('2d',{alpha:false});g.fillStyle='#fff';g.fillRect(0,0,size,size);g.drawImage(image,q.x,q.y,q.side,q.side,0,0,size,size);let blob=await new Promise(ok=>out.toBlob(ok,'image/webp',.84));if(!blob||blob.size>5242880)blob=await new Promise(ok=>out.toBlob(ok,'image/webp',.65));if(!blob||blob.type!=='image/webp'||blob.size>5242880)throw Error('size');finish(blob);}catch(e){finish(null,e);}},{signal});
   try{draw();dialog.showModal();}catch(e){finish(null,e);}
