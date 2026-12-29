@@ -1,0 +1,18 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Открыть профиль владельца</title><style>body{font:16px/1.5 system-ui,sans-serif;background:#f5f7fa;color:#172131;margin:0;padding:24px}main{max-width:440px;margin:6vh auto;background:white;border:1px solid #dfe5ec;padding:24px;border-radius:16px}h1{font-size:20px;margin-top:0}button,a{font:600 16px system-ui}button{padding:12px 18px;border:0;border-radius:10px;background:#1f2937;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}#status{color:#536174}a{color:#345b85}</style></head>
+<body><main><h1>Публичный профиль владельца</h1><p id="status" role="status">Проверяем права на компанию…</p><button id="open" disabled>Открыть профиль</button><p><a id="login" href="account-login.html" hidden>Войти в кабинет владельца</a></p><p><small>Откройте профиль через эту кнопку и оставьте вкладку открытой. Посетители по-прежнему видят обычный публичный профиль.</small></p></main>
+<script type="module">
+import {createClient} from './supabase-sdk-2-115-0.js';
+import {profileOrigin,bridgeAccept,prefix} from './owner-core.mjs';
+const sb=createClient('https://rzhlcszqtuhkhfibygnk.supabase.co','sb_publishable_yhqWJ1eWUznBkqKwPogTrw_xCdCbFA-');
+const slug=new URLSearchParams(location.search).get('slug'),origin=profileOrigin(slug);
+const status=document.getElementById('status'),button=document.getElementById('open'),login=document.getElementById('login');let child=null,lastNonce=null,busy=false;
+async function allowed(){if(!origin)return false;const {data,error}=await sb.auth.getUser();if(error||!data?.user)return false;const r=await sb.rpc('can_answer_my_public_company_questions_v1',{p_slug:slug});return !r.error&&r.data===true}
+try{if(await allowed()){status.textContent='Права владельца подтверждены.';button.disabled=false}else{status.textContent='Войдите под аккаунтом подтверждённого владельца этой компании.';login.hidden=false}}catch{status.textContent='Не удалось проверить права. Обновите страницу.'}
+button.onclick=()=>{lastNonce=null;child=window.open(origin+'/#feedback-question','_blank');if(!child){status.textContent='Браузер заблокировал новую вкладку. Разрешите её и нажмите ещё раз.';return}status.textContent='Профиль открыт. Не закрывайте эту вкладку, пока отвечаете.';};
+window.addEventListener('message',async event=>{
+ if(!bridgeAccept(event,child,slug))return;const d=event.data,reply=data=>event.source.postMessage({...data,slug,nonce:d.nonce},origin);
+ if(d.type===prefix+'check'){let ok=false;try{ok=await allowed()}catch{}lastNonce=ok?d.nonce:null;reply({type:prefix+'checked',allowed:ok});return}
+ if(d.type!==prefix+'answer'||d.nonce!==lastNonce||busy||typeof d.id!=='string'||!/^[0-9a-f-]{36}$/.test(d.id)||typeof d.reply!=='string'||!d.reply.trim()||d.reply.length>5000)return;
+ busy=true;try{if(!await allowed())throw Error('owner');const r=await sb.rpc('answer_my_public_company_question_v1',{p_slug:slug,p_question_id:d.id,p_reply:d.reply});if(r.error||r.data?.id!==d.id)throw Error('answer');reply({type:prefix+'answered',id:d.id,ok:true,reply:r.data.reply})}catch{reply({type:prefix+'answered',id:d.id,ok:false})}finally{busy=false}
+});
+</script></body></html>
