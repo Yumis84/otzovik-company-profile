@@ -4,7 +4,7 @@
 <nav aria-label="Навигация кабинета"><a href="account-home.html">Мои компании</a><a href="account-profile.html">Профиль</a><a href="account-branches.html">Филиалы</a><a href="account-services.html">Услуги</a><a href="account-media.html">Фото</a><a class="active" href="#sources">Источники рейтингов</a><a href="account-billing.html">Тариф и оплата</a><a href="account-business-services.html">Сервисы</a><a href="account-ai-assistant.html">AI-ассистент</a><a href="account-notifications.html">Уведомления</a><a href="account-analytics.html">Статистика</a></nav>
 <section class="intro"><div><small>ВНЕШНИЕ РЕЙТИНГИ</small><h1>Источники рейтингов</h1><p>Добавьте карточки компании на внешних площадках. В профиле появится виджет рейтинга соответствующей площадки или ссылка на отзывы. Тексты внешних отзывов не импортируются.</p><p class="company-context" id="company-context" hidden style="display:none">Определяем текущую компанию…</p></div></section>
 <section class="panel" id="sources" aria-busy="true"><div class="panel-head"><div><small>ПОДКЛЮЧЕНИЕ</small><h2>Добавить источник рейтинга</h2></div></div>
-<p id="sources-loading" class="state" role="status">Загружаем источники рейтингов…</p><div class="provider-forms" hidden>
+<p id="sources-loading" class="state" role="status" hidden>Загружаем источники рейтингов…</p><div class="provider-forms" hidden>
  <section class="provider-form" data-provider-block="yandex" aria-labelledby="provider-ya"><h3 id="provider-ya">Яндекс Карты</h3><p id="ya-hint">Вставьте прямую ссылку на карточку компании. Яндекс покажет рейтинг и отзывы в профиле.</p>
   <div id="yandex-connected" class="source-list" hidden></div><form class="provider-fields" id="source-form"><label for="source-url">Ссылка на карточку</label><input id="source-url" type="url" required inputmode="url" placeholder="https://yandex.ru/maps/org/…" aria-describedby="ya-hint"><button type="submit">Подключить Яндекс</button></form>
   <p class="state" id="form-state" role="status"></p></section>
@@ -293,5 +293,7 @@ form.addEventListener('submit',async e=>{
  }catch{state.textContent='Не удалось проверить подключение. Обновите список перед повтором.'}
  finally{button.disabled=false}
 });
-try{await load()}catch(e){document.getElementById('company-context').textContent='Компания не определена';const loading=document.getElementById('sources-loading');loading.textContent=e.message||'Не удалось загрузить источники. Обновите страницу.';loading.hidden=false;document.getElementById('sources').setAttribute('aria-busy','false');}
+const initialLoading=document.getElementById('sources-loading');
+const loadingTimer=setTimeout(()=>{if(document.getElementById('sources').getAttribute('aria-busy')==='true')initialLoading.hidden=false},500);
+try{await load()}catch(e){document.getElementById('company-context').textContent='Компания не определена';initialLoading.textContent=e.message||'Не удалось загрузить источники. Обновите страницу.';initialLoading.hidden=false;document.getElementById('sources').setAttribute('aria-busy','false');}finally{clearTimeout(loadingTimer)}
 </script><script defer src="account-mobile-swipe.js?v=6"></script></body></html>
