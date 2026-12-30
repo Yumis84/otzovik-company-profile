@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101828"><title>AI-ассистент компании — кабинет | Отзыв.com</title><link rel="icon" href="https://отзыв.com/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="account-ai-assistant.css"><script type="module" src="account-company-context.js?v=20261224-public-avatar2"></script><style>.settings label{gap:4px;margin-top:10px}.settings input,.settings textarea,.settings select{border:1px solid #d0d5dd;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:400;line-height:1.4;box-shadow:none}.settings input:not(:disabled),.settings textarea:not(:disabled),.settings select:not(:disabled){color:var(--ink)}.settings input:focus,.settings textarea:focus,.settings select:focus{border:1px solid #667085;outline:none;box-shadow:none}.settings button:not(:disabled){opacity:1;cursor:pointer}#ai-settings-feedback{margin:8px 0 0;font-size:12px;color:var(--muted)}#ai-settings-feedback[data-state="error"]{color:#b42318}</style></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101828"><title>AI-ассистент компании — кабинет | Отзыв.com</title><link rel="icon" href="https://отзыв.com/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="account-ai-assistant.css"><script type="module" src="account-company-context.js?v=20261224-public-avatar2"></script><style>.settings label{gap:4px;margin-top:10px}.settings input,.settings textarea,.settings select{border:1px solid #d0d5dd;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:400;line-height:1.4;box-shadow:none}.settings input:not(:disabled),.settings textarea:not(:disabled),.settings select:not(:disabled){color:var(--ink)}.settings input:focus,.settings textarea:focus,.settings select:focus{border:1px solid #667085;outline:none;box-shadow:none}.settings button:not(:disabled){opacity:1;cursor:pointer}#ai-settings-feedback{margin:8px 0 0;font-size:12px;color:var(--muted)}#ai-settings-feedback[data-state="error"]{color:#b42318}</style><style>.ai-preview[hidden]{display:none}.ai-preview{margin:16px 0 0;padding:16px;border:1px solid var(--line);border-radius:18px;background:#fff}.ai-preview>small{font-size:10px;font-weight:800;letter-spacing:.08em;color:var(--blue)}.ai-preview h2{margin:4px 0 12px;font-size:17px}.ai-preview-window{max-width:460px;margin:0 auto;border:1px solid #d0d5dd;border-radius:12px;overflow:hidden}.ai-preview-header{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#f8fafc;border-bottom:1px solid var(--line);font-size:14px}.ai-preview-icon{display:grid;place-items:center;flex:0 0 26px;height:26px;border-radius:50%;background:#344054;color:#fff}.ai-preview-header strong{overflow-wrap:anywhere;min-width:0}.ai-preview-history{min-height:110px;padding:12px;background:#fff}.ai-preview-bubble{margin:0;max-width:95%;padding:10px 12px;border-radius:12px 12px 12px 3px;background:#f2f4f7;color:#101828;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.ai-preview-composer{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px}.ai-preview-composer input{min-width:0;flex:1;padding:8px 10px;border:1px solid #d0d5dd;border-radius:8px;font:inherit;font-size:14px;background:#f8fafc}.ai-preview-composer button{flex:0 0 34px;height:34px;border:0;border-radius:50%;background:#344054;color:white;opacity:.45;font-size:18px}.ai-preview-note{margin:10px 0 0;color:var(--muted);font-size:12px}</style></head>
 <body>
 <header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><b role="link" tabindex="0" onclick="location.href='account-home.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();location.href='account-home.html'}" style="cursor:pointer">ЛИЧНЫЙ КАБИНЕТ</b></div></header>
 <main class="wrap">
@@ -22,6 +22,12 @@
 <div class="source-item"><b>Передача обращения</b><p>После согласия клиента — CRM, электронная почта или мессенджер.</p><span>Будет настраиваться</span></div>
 </aside>
 </section>
+<section id="ai-preview" class="ai-preview" aria-labelledby="ai-preview-title" hidden>
+<small>ТОЛЬКО В КАБИНЕТЕ</small><h2 id="ai-preview-title">Тестовый чат</h2>
+<div class="ai-preview-window"><div class="ai-preview-header"><span class="ai-preview-icon" aria-hidden="true">✦</span><strong id="ai-preview-name">AI-ассистент</strong></div>
+<div class="ai-preview-history" aria-live="polite"><p id="ai-preview-greeting" class="ai-preview-bubble"></p></div>
+<div class="ai-preview-composer"><input id="ai-preview-input" aria-label="Ваше сообщение" placeholder="Напишите сообщение" disabled><button id="ai-preview-send" type="button" disabled aria-label="Отправить">↑</button></div></div>
+<p class="ai-preview-note">Предпросмотр сохранённых настроек. Ответы станут доступны после подключения модели; заявки и сообщения посетителям не отправляются.</p></section>
 <section class="packages"><div class="packages-head"><small>ПАКЕТЫ ЗАПРОСОВ</small><h2>Стоимость AI-ассистента</h2><p>Пакет относится к одной компании. Неиспользованные запросы действуют до окончания указанного срока.</p></div><div class="package-grid"><article><span>ТЕСТ</span><h3>Бесплатный старт</h3><b>50 запросов</b><strong>0 ₽</strong><p>14 дней</p><button type="button" disabled>Выдаётся при подключении</button></article><article><span>СТАРТ</span><h3>Для небольшого объёма</h3><b>100 запросов</b><strong>Цена не утверждена</strong><p>Условия будут показаны перед подключением.</p><button type="button" disabled>Оплата пока отключена</button></article><article class="featured"><span>ПРОФИ</span><h3>Для регулярной работы</h3><b>300 запросов</b><strong>Цена не утверждена</strong><p>Условия будут показаны перед подключением.</p><button type="button" disabled>Оплата пока отключена</button></article><article><span>МАКСИМУМ</span><h3>Для активного бизнеса</h3><b>1000 запросов</b><strong>Цена не утверждена</strong><p>Условия будут показаны перед подключением.</p><button type="button" disabled>Оплата пока отключена</button></article></div></section>
 <section class="guardrails"><div><h3>Компания настраивает</h3><p>Инструкцию, тон общения, вопросы, знания и сценарий передачи обращения.</p></div><div><h3>Платформа защищает</h3><p>Системные ограничения, персональные данные, разделение компаний и секретные ключи.</p></div><div><h3>Ассистент не изменяет</h3><p>Отзывы, оценки, решения модерации и независимые сведения о репутации.</p></div></section>
 <p class="demo">AI-ассистент пока недоступен для подключения. Настройки диалога сохраняются независимо от оплаты.</p>
@@ -37,6 +43,11 @@ const controls=[...Object.values(fields),button];
 const lock=state=>controls.forEach(el=>{el.disabled=state});
 const show=(message,state='')=>{feedback.textContent=message;feedback.dataset.state=state};
 let companyId=null, saving=false;
+const renderTestPreview=data=>{
+ document.getElementById('ai-preview-name').textContent=data.assistant_name?.trim()||'AI-ассистент';
+ document.getElementById('ai-preview-greeting').textContent=data.first_message?.trim()||'Сохраните первое сообщение, чтобы оно появилось здесь.';
+ document.getElementById('ai-preview').hidden=false;
+};
 try{
  const a=await s.auth.getSession();
  if(a.error||!a.data.session)throw Error('Сначала войдите в личный кабинет.');
@@ -48,7 +59,7 @@ try{
  const result=await s.rpc('get_my_company_ai_settings_v1',{p_company_id:company.id});
  if(result.error||!result.data)throw Error('Не удалось загрузить настройки. Обновите страницу.');
  for(const [key,field] of Object.entries(fields))field.value=result.data[key]??(key==='tone'?'business':'');
- companyId=company.id;lock(false);show('');
+ companyId=company.id;renderTestPreview(result.data);lock(false);show('');
 }catch(e){lock(true);show(e.message||'Не удалось загрузить настройки.','error')}
 button.addEventListener('click',async()=>{
  if(!companyId||saving)return;
@@ -57,7 +68,7 @@ button.addEventListener('click',async()=>{
   const args={p_company_id:companyId,p_assistant_name:fields.assistant_name.value,p_first_message:fields.first_message.value,p_instruction:fields.instruction.value,p_tone:fields.tone.value};
   const result=await s.rpc('save_my_company_ai_settings_v1',args);
   if(result.error||!result.data)throw Error('Не удалось сохранить настройки. Повторите попытку.');
-  show('Настройки сохранены.');
+  renderTestPreview(result.data);show('Настройки сохранены.');
  }catch(e){show(e.message||'Не удалось сохранить настройки.','error')}
  finally{saving=false;lock(false)}
 });
