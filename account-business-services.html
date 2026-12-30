@@ -106,7 +106,9 @@
 #catalog[data-services-tab] .actions{display:none!important}
 #catalog[data-services-tab="menu"] .actions{display:flex!important}
 
-#catalog[data-services-tab="calendars"] #availability,#catalog[data-services-tab="calendars"]>.row .badge{display:none}
+#catalog[data-services-tab="calendars"] #availability{display:none}
+#catalog[data-services-tab="calendars"]>.row .badge{visibility:hidden}
+@media(min-width:851px){#catalog[data-services-tab] .actions{display:flex!important;visibility:hidden}#catalog[data-services-tab="menu"] .actions{visibility:visible}}
 .ord .calendar-box{max-width:680px}.calendar-box>p{margin-top:8px}.calendar-box fieldset{margin:16px 0;padding:0;border:0;display:grid;gap:12px}.calendar-box label{display:grid;gap:5px;font-size:13px;font-weight:650;color:#344054}.calendar-box input,.calendar-box select{box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #d0d5dd;border-radius:8px;color:#101828;background:white;font:inherit;min-height:42px}.calendar-box input:focus,.calendar-box select:focus{outline:none;border-color:#667085}.calendar-box button{border:1px solid #d0d5dd;background:white;min-height:38px;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}.calendar-box .calendar-add{background:#344054;color:white;border-color:#344054;justify-self:start}.calendar-box button:disabled{opacity:.55;cursor:default}.calendar-box .calendar-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #e4e7ec}.calendar-box .calendar-row strong{display:block;overflow-wrap:anywhere}.calendar-box .calendar-row small{color:#667085}.calendar-box .calendar-note{font-size:12px;margin-top:14px}.calendar-box #calendar-status[data-error="true"]{color:#b42318}
 </style></head>
 <body><header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><a class="account-home-link" href="account-home.html">ЛИЧНЫЙ КАБИНЕТ</a></div></header>
