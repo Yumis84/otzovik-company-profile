@@ -27,16 +27,16 @@ function normalizeMessenger(kind,value){
  throw Error('Неизвестный тип ссылки.');
 }
 function showMessenger(kind=null){for(const k of channelKinds){const panel=el('messenger-'+k),btn=form.querySelector('[data-contact-kind="'+k+'"]');panel.hidden=k!==kind;btn.setAttribute('aria-expanded',String(k===kind));}}
-function refreshMessengerButtons(){for(const k of channelKinds){const btn=form.querySelector('[data-contact-kind="'+k+'"]');btn.classList.toggle('has-value',!!el('contact-'+k).value.trim());}}
-for(const k of channelKinds){const btn=form.querySelector('[data-contact-kind="'+k+'"]'),input=el('contact-'+k),clear=form.querySelector('[data-clear-kind="'+k+'"]');btn.onclick=()=>{const open=el('messenger-'+k).hidden;showMessenger(open?k:null);if(open)input.focus();else refreshMessengerButtons();};input.addEventListener('input',()=>{if(!input.value.trim())btn.classList.remove('has-value');});clear.onclick=()=>{input.value='';input.setCustomValidity('');input.removeAttribute('aria-invalid');refreshMessengerButtons();showMessenger(null);};}
+function refreshMessengerButtons(){for(const k of channelKinds){const btn=form.querySelector('[data-contact-kind="'+k+'"]'),saved=!!snapshot?.public_messengers?.[k];btn.classList.toggle('has-value',saved);const label=btn.querySelector('.messenger-name')?.textContent||k;btn.setAttribute('aria-label',(saved?'Изменить ':'Добавить ')+label+(saved?', заполнено':''));btn.title=saved?'Заполнено':'';}}
+for(const k of channelKinds){const btn=form.querySelector('[data-contact-kind="'+k+'"]'),input=el('contact-'+k),clear=form.querySelector('[data-clear-kind="'+k+'"]');btn.onclick=()=>{const open=el('messenger-'+k).hidden;showMessenger(open?k:null);if(open)input.focus();else refreshMessengerButtons();};clear.onclick=()=>{input.value='';input.setCustomValidity('');input.removeAttribute('aria-invalid');refreshMessengerButtons();showMessenger(null);};}
 const messengerAnchor=form.querySelector('.messenger-popover-anchor');
-function dismissMessenger(returnFocus=false,deferHighlight=false){const expanded=messengerAnchor?.querySelector('[data-contact-kind][aria-expanded="true"]');if(!expanded)return;showMessenger(null);if(!deferHighlight)refreshMessengerButtons();if(returnFocus)expanded.focus();}
+function dismissMessenger(returnFocus=false,deferHighlight=false){if(busy)return;const expanded=messengerAnchor?.querySelector('[data-contact-kind][aria-expanded="true"]');if(!expanded)return;showMessenger(null);if(!deferHighlight)refreshMessengerButtons();if(returnFocus)expanded.focus();}
 messengerAnchor?.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dismissMessenger(true);}});
 let messengerFlight=null;
 function playMessengerFlight(close){
  messengerFlight?.remove();messengerFlight=null;
  if(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
- const filled=channelKinds.filter(kind=>el('contact-'+kind).value.trim());if(!filled.length)return;
+ const filled=channelKinds.filter(kind=>!!snapshot?.public_messengers?.[kind]);if(!filled.length)return;
  const a=close.getBoundingClientRect();if(!a.width||!a.height)return;const x=a.left+a.width/2,y=a.top+a.height/2;
  const layer=document.createElement('span');layer.className='messenger-flight-layer';layer.setAttribute('aria-hidden','true');
  const colors={max:'#7460e5',telegram:'#2799db',whatsapp:'#21a663',vk:'#1688ed',instagram:'#d3468a'};
@@ -53,10 +53,10 @@ function playMessengerFlight(close){
   const icon=document.createElement('span');icon.className='messenger-flight-icon';icon.append(target.cloneNode(true));group.append(icon);layer.append(group);
  }
  if(!layer.childElementCount)return;form.append(layer);messengerFlight=layer;
- setTimeout(()=>{if(messengerFlight!==layer)return;refreshMessengerButtons();for(const kind of filled){const tile=messengerAnchor.querySelector('[data-contact-kind="'+kind+'"]');if(el('contact-'+kind).value.trim()&&tile){tile.classList.remove('messenger-arrived');void tile.offsetWidth;tile.classList.add('messenger-arrived');setTimeout(()=>tile.classList.remove('messenger-arrived'),250);}}},560);
+ setTimeout(()=>{if(messengerFlight!==layer)return;refreshMessengerButtons();for(const kind of filled){const tile=messengerAnchor.querySelector('[data-contact-kind="'+kind+'"]');if(snapshot?.public_messengers?.[kind]&&tile){tile.classList.remove('messenger-arrived');void tile.offsetWidth;tile.classList.add('messenger-arrived');setTimeout(()=>tile.classList.remove('messenger-arrived'),250);}}},560);
  setTimeout(()=>{layer.remove();if(messengerFlight===layer)messengerFlight=null;},730);return true;
 }
-messengerAnchor?.addEventListener('click',event=>{const close=event.target.closest('[data-close-kind]');if(close){const flying=playMessengerFlight(close);dismissMessenger(true,!!flying);}});
+messengerAnchor?.addEventListener('click',event=>{const close=event.target.closest('[data-close-kind]');if(close)void saveOneMessenger(close);});
 document.addEventListener('pointerdown',event=>{if(messengerAnchor&&!messengerAnchor.contains(event.target))dismissMessenger();});
 function values(){
  const args={p_work_formats:[...form.querySelectorAll('[name=format]:checked')].map(x=>x.value),p_publish_phone:el('publish-phone').checked,p_publish_email:el('publish-email').checked,p_messengers:{}};
@@ -71,8 +71,34 @@ const sameMessengers=(a,b)=>channelKinds.every(k=>(a?.[k]??null)===(b?.[k]??null
 function expectedPublic(args){let phone=null,email=null;if(args.p_publish_phone){try{phone=publicPhone(args.p_phone);}catch(e){fieldError(el('phone'),e.message);throw e;}}if(args.p_publish_email){try{email=publicEmail(args.p_email);}catch(e){fieldError(el('email'),e.message);throw e;}}return {phone,email,messengers:args.p_messengers};}
 const validSettings=data=>!!data&&data.specialist_id===id&&data.contact_visibility==='private'&&Number.isInteger(data.version)&&data.version>=0&&Array.isArray(data.work_formats);
 function matchesPublic(data,args,want){return !!data&&sameFormats(data.public_work_formats,args.p_work_formats)&&(data.public_phone??null)===want.phone&&(data.public_email??null)===want.email&&sameMessengers(data.public_messengers,want.messengers);}
+function messengerMap(value){const out={};for(const k of channelKinds){if(value?.[k])out[k]=value[k];}return out;}
+function oneMessengerMatches(data,previous,links){
+ if(!validSettings(data)||data.version!==previous.version+1||!sameMessengers(data.public_messengers,links))return false;
+ if(!sameFormats(data.work_formats,previous.work_formats)||JSON.stringify(data.public_work_formats??null)!==JSON.stringify(previous.public_work_formats??null))return false;
+ return ['phone','email','website','service_area','qualifications','public_phone','public_email'].every(k=>(data[k]??null)===(previous[k]??null));
+}
+async function saveOneMessenger(close){
+ if(busy||!ready||!snapshot||!id||!sectionCurrent()||fields.dataset.uncertain)return;
+ const kind=close.dataset.closeKind;if(!channelKinds.includes(kind))return;
+ const input=el('contact-'+kind);let href;try{href=normalizeMessenger(kind,input.value);input.setCustomValidity('');input.removeAttribute('aria-invalid');}catch(e){fieldError(input,e.message);status(e.message);return;}
+ const previous=snapshot,links=messengerMap(previous.public_messengers),old=links[kind]??null;
+ if(href===old){const flying=playMessengerFlight(close);dismissMessenger(true,!!flying);return;}
+ if(href)links[kind]=href;else delete links[kind];
+ const args={p_specialist_id:id,p_kind:kind,p_href:href,p_version:previous.version,p_publish:true};
+ busy=true;fields.disabled=true;form.setAttribute('aria-busy','true');status('Сохраняем ссылку…');let confirmed=false;
+ try{
+  let saved;try{saved=await rpc('save_my_specialist_messenger_v1',args);requireCurrent();}
+  catch(e){requireCurrent();try{saved=await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();}catch{requireCurrent();fields.dataset.uncertain='true';throw Error('Не удалось проверить сохранение ссылки. Обновите страницу.');}if(validSettings(saved)&&saved.version===previous.version)throw e;}
+  if(!oneMessengerMatches(saved,previous,links)){fields.dataset.uncertain='true';throw Error('Контакты изменились или сохранение не подтверждено. Обновите страницу.');}
+  snapshot=saved;version=saved.version;input.value=saved.public_messengers?.[kind]??'';
+  const baseArgs=JSON.parse(baseline);baseArgs.p_messengers=messengerMap(saved.public_messengers);baseline=JSON.stringify(baseArgs);confirmed=true;
+  status(href?'Ссылка сохранена и доступна в публичном профиле.':'Ссылка удалена из публичного профиля.');
+ }catch(e){if(sectionCurrent())status(message(e));}
+ finally{busy=false;fields.disabled=!sectionCurrent()||fields.dataset.uncertain==='true';form.removeAttribute('aria-busy');}
+ if(confirmed&&sectionCurrent()){const flying=playMessengerFlight(close);dismissMessenger(true,!!flying);}
+}
 function matchesSaved(data,args,want,previous){return validSettings(data)&&data.version>previous&&sameFormats(data.work_formats,args.p_work_formats)&&matchesPublic(data,args,want)&&Object.entries(mapping).every(([key,prop])=>(data[prop]??null)===(args['p_'+prop]??null));}
-function fill(data){requireCurrent();if(!validSettings(data))throw Error('Не удалось подтвердить настройки специалиста.');version=data.version;for(const [key,prop] of Object.entries(mapping))el(key).value=key==='phone'?phoneDisplayValue(data[prop]):data[prop]??'';for(const c of form.querySelectorAll('[name=format]'))c.checked=data.work_formats.includes(c.value);el('publish-phone').checked=!phoneValue(data.phone??'')||!!data.public_phone;el('publish-email').checked=!String(data.email??'').trim()||!!data.public_email;for(const k of channelKinds)el('contact-'+k).value=data.public_messengers?.[k]??'';refreshMessengerButtons();showMessenger(null);baseline=JSON.stringify(values());snapshot=data;}
+function fill(data){requireCurrent();if(!validSettings(data))throw Error('Не удалось подтвердить настройки специалиста.');version=data.version;for(const [key,prop] of Object.entries(mapping))el(key).value=key==='phone'?phoneDisplayValue(data[prop]):data[prop]??'';for(const c of form.querySelectorAll('[name=format]'))c.checked=data.work_formats.includes(c.value);el('publish-phone').checked=!phoneValue(data.phone??'')||!!data.public_phone;el('publish-email').checked=!String(data.email??'').trim()||!!data.public_email;for(const k of channelKinds)el('contact-'+k).value=data.public_messengers?.[k]??'';snapshot=data;refreshMessengerButtons();showMessenger(null);baseline=JSON.stringify(values());}
 onSectionInvalidation(()=>{id=null;ready=false;baseline='';snapshot=null;version=0;form.reset();fields.disabled=true;fields.dataset.uncertain='true';});
 const phone=el('phone');phone.autocomplete='tel';phone.onblur=()=>{if(!phone.value.trim())phone.value='+7';};
 form.onsubmit=async e=>{
