@@ -58,11 +58,15 @@ function playMessengerFlight(close){
 }
 messengerAnchor?.addEventListener('click',event=>{const close=event.target.closest('[data-close-kind]');if(close)void saveOneMessenger(close);});
 document.addEventListener('pointerdown',event=>{if(messengerAnchor&&!messengerAnchor.contains(event.target))dismissMessenger();});
+// An unfilled legacy private contact is preserved, never automatically published or deleted.
+function directContactValues(previous,phone,email){
+ return {p_phone:phone||(!previous?.public_phone?previous?.phone??null:null),p_email:email||(!previous?.public_email?previous?.email??null:null),p_publish_phone:!!phone,p_publish_email:!!email};
+}
+function visibleDirectContacts(data){el('phone').value=data.public_phone?phoneDisplayValue(data.public_phone):'';el('email').value=data.public_email??'';}
 function values(){
- const args={p_work_formats:[...form.querySelectorAll('[name=format]:checked')].map(x=>x.value),p_publish_phone:el('publish-phone').checked,p_publish_email:el('publish-email').checked,p_messengers:{}};
+ const args={p_work_formats:[...form.querySelectorAll('[name=format]:checked')].map(x=>x.value),p_messengers:{}};
  for(const [key,prop] of Object.entries(mapping))args['p_'+prop]=(key==='phone'?phoneValue(el(key).value):el(key).value.trim())||null;
- // A default checkmark is only an intent; an empty contact is never published.
- args.p_publish_phone=args.p_publish_phone&&!!args.p_phone;args.p_publish_email=args.p_publish_email&&!!args.p_email;
+ Object.assign(args,directContactValues(snapshot,phoneValue(el('phone').value)||null,el('email').value.trim()||null));
  for(const k of channelKinds){const input=el('contact-'+k);try{const href=normalizeMessenger(k,input.value);if(href)args.p_messengers[k]=href;}catch(e){showMessenger(k);fieldError(input,e.message);throw e;}}
  return args;
 }
@@ -98,9 +102,9 @@ async function saveOneMessenger(close){
  if(confirmed&&sectionCurrent()){const flying=playMessengerFlight(close);dismissMessenger(true,!!flying);}
 }
 function matchesSaved(data,args,want,previous){return validSettings(data)&&data.version>previous&&sameFormats(data.work_formats,args.p_work_formats)&&matchesPublic(data,args,want)&&Object.entries(mapping).every(([key,prop])=>(data[prop]??null)===(args['p_'+prop]??null));}
-function fill(data){requireCurrent();if(!validSettings(data))throw Error('Не удалось подтвердить настройки специалиста.');version=data.version;for(const [key,prop] of Object.entries(mapping))el(key).value=key==='phone'?phoneDisplayValue(data[prop]):data[prop]??'';for(const c of form.querySelectorAll('[name=format]'))c.checked=data.work_formats.includes(c.value);el('publish-phone').checked=!phoneValue(data.phone??'')||!!data.public_phone;el('publish-email').checked=!String(data.email??'').trim()||!!data.public_email;for(const k of channelKinds)el('contact-'+k).value=data.public_messengers?.[k]??'';snapshot=data;refreshMessengerButtons();showMessenger(null);baseline=JSON.stringify(values());}
+function fill(data){requireCurrent();if(!validSettings(data))throw Error('Не удалось подтвердить настройки специалиста.');version=data.version;for(const [key,prop] of Object.entries(mapping)){if(key!=='phone'&&key!=='email')el(key).value=data[prop]??'';}for(const c of form.querySelectorAll('[name=format]'))c.checked=data.work_formats.includes(c.value);visibleDirectContacts(data);for(const k of channelKinds)el('contact-'+k).value=data.public_messengers?.[k]??'';snapshot=data;refreshMessengerButtons();showMessenger(null);baseline=JSON.stringify(values());}
 onSectionInvalidation(()=>{id=null;ready=false;baseline='';snapshot=null;version=0;form.reset();fields.disabled=true;fields.dataset.uncertain='true';});
-const phone=el('phone');phone.autocomplete='tel';phone.onblur=()=>{if(!phone.value.trim())phone.value='+7';};
+const phone=el('phone');phone.autocomplete='tel';
 // Separate save actions use the same verified snapshot/version and never submit other drafts.
 async function saveScoped(op,args,previous,accept){
  let saved;try{saved=await rpc(op,args);requireCurrent();}
@@ -114,16 +118,16 @@ function finishSave(){busy=false;fields.disabled=!sectionCurrent()||fields.datas
 function directStatus(text){el('direct-contact-status').textContent=text;}
 async function saveDirectContacts(){
  if(!sectionCurrent()||busy||!id||!ready||!snapshot||fields.dataset.uncertain)return;
- const previous=snapshot,phone=phoneValue(el('phone').value)||null,email=el('email').value.trim()||null;
- const args={p_specialist_id:id,p_phone:phone,p_email:email,p_publish_phone:!!phone&&el('publish-phone').checked,p_publish_email:!!email&&el('publish-email').checked,p_version:previous.version,p_confirm:true};
+ const previous=snapshot,enteredPhone=phoneValue(el('phone').value)||null,enteredEmail=el('email').value.trim()||null;
+ const args={p_specialist_id:id,...directContactValues(previous,enteredPhone,enteredEmail),p_version:previous.version,p_confirm:true};
+ const phone=args.p_phone,email=args.p_email;
  let want;try{want=expectedPublic(args);if(!el('email').checkValidity()){fieldError(el('email'),'Укажите действующий e-mail.');return;}}catch(e){directStatus(e.message);return;}
  const matchesTarget=data=>(data.phone??null)===phone&&(data.email??null)===email&&(data.public_phone??null)===want.phone&&(data.public_email??null)===want.email;
  if(matchesTarget(previous)){directStatus('Контакты сохранены.');return;}
  startSave();directStatus('Сохраняем…');
  try{
   const saved=await saveScoped('save_my_specialist_phone_email_v1',args,previous,data=>validSettings(data)&&data.version===previous.version+1&&matchesTarget(data)&&sameValues(data,previous,['website','service_area','qualifications'])&&sameFormats(data.work_formats,previous.work_formats)&&JSON.stringify(data.public_work_formats??null)===JSON.stringify(previous.public_work_formats??null)&&sameMessengers(data.public_messengers,previous.public_messengers));
-  requireCurrent();snapshot=saved;version=saved.version;el('phone').value=phoneDisplayValue(saved.phone);el('email').value=saved.email??'';
-  el('publish-phone').checked=!phoneValue(saved.phone??'')||!!saved.public_phone;el('publish-email').checked=!String(saved.email??'').trim()||!!saved.public_email;
+  requireCurrent();snapshot=saved;version=saved.version;visibleDirectContacts(saved);
   const baseArgs=JSON.parse(baseline);Object.assign(baseArgs,{p_phone:saved.phone??null,p_email:saved.email??null,p_publish_phone:!!saved.public_phone,p_publish_email:!!saved.public_email});baseline=JSON.stringify(baseArgs);
   directStatus('Телефон и e-mail сохранены.');
  }catch(e){if(sectionCurrent())directStatus(message(e));}finally{finishSave();}
@@ -143,4 +147,4 @@ form.onsubmit=async e=>{
   requireCurrent();snapshot=saved;version=saved.version;const baseArgs=JSON.parse(baseline);Object.assign(baseArgs,{p_work_formats:formats,p_service_area:area,p_qualifications:qualifications});baseline=JSON.stringify(baseArgs);status('Форматы работы и информация сохранены.');
  }catch(e){if(sectionCurrent())status(message(e));}finally{finishSave();}
 };
-const retry=document.createElement('button');retry.type='button';retry.id='retry-contacts';retry.textContent='Повторить загрузку контактов';retry.hidden=true;el('status').after(retry);let loading=false;async function initialize(){if(sectionInvalidated()||loading||ready)return;loading=true;retry.disabled=true;try{if(!id)id=await context('contacts');requireCurrent();const data=await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();if(!validSettings(data))throw Error('Не удалось загрузить настройки. Повторите попытку.');fill(data);ready=true;fields.disabled=false;retry.hidden=true;status('Укажите контакты и выберите, какие показать посетителям.');}catch(e){fields.disabled=true;if(sectionInvalidated())return;retry.hidden=false;status(message(e));}finally{loading=false;retry.disabled=sectionInvalidated();}}retry.onclick=initialize;await initialize();
+const retry=document.createElement('button');retry.type='button';retry.id='retry-contacts';retry.textContent='Повторить загрузку контактов';retry.hidden=true;el('status').after(retry);let loading=false;async function initialize(){if(sectionInvalidated()||loading||ready)return;loading=true;retry.disabled=true;try{if(!id)id=await context('contacts');requireCurrent();const data=await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();if(!validSettings(data))throw Error('Не удалось загрузить настройки. Повторите попытку.');fill(data);ready=true;fields.disabled=false;retry.hidden=true;status('Заполните только те контакты, которые хотите показывать посетителям.');}catch(e){fields.disabled=true;if(sectionInvalidated())return;retry.hidden=false;status(message(e));}finally{loading=false;retry.disabled=sectionInvalidated();}}retry.onclick=initialize;await initialize();
