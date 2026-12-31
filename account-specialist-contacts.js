@@ -31,7 +31,7 @@ function refreshMessengerButtons(){for(const k of channelKinds){const btn=form.q
 for(const k of channelKinds){const btn=form.querySelector('[data-contact-kind="'+k+'"]'),input=el('contact-'+k),clear=form.querySelector('[data-clear-kind="'+k+'"]');btn.onclick=()=>{const open=el('messenger-'+k).hidden;showMessenger(open?k:null);if(open)input.focus();else refreshMessengerButtons();};clear.onclick=()=>{input.value='';input.setCustomValidity('');input.removeAttribute('aria-invalid');refreshMessengerButtons();showMessenger(null);};}
 const messengerAnchor=form.querySelector('.messenger-popover-anchor');
 function dismissMessenger(returnFocus=false,deferHighlight=false){if(busy)return;const expanded=messengerAnchor?.querySelector('[data-contact-kind][aria-expanded="true"]');if(!expanded)return;showMessenger(null);if(!deferHighlight)refreshMessengerButtons();if(returnFocus)expanded.focus();}
-messengerAnchor?.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dismissMessenger(true);}});
+messengerAnchor?.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dismissMessenger(true);return;}if(event.key==='Enter'&&!event.isComposing&&event.target.matches('textarea[id^="contact-"]')){event.preventDefault();const close=event.target.closest('.messenger-field')?.querySelector('[data-close-kind]');if(close)void saveOneMessenger(close);}});
 let messengerFlight=null;
 function playMessengerFlight(close){
  messengerFlight?.remove();messengerFlight=null;
