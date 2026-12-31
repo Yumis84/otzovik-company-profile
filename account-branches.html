@@ -43,11 +43,13 @@
 }
 @media(min-width:601px){.cabinet-intro-fixed>div>small{text-transform:uppercase}}
 </style>
+<style>main.wrap > :is(.active-company-context,.specialist-context).cabinet-context-card{margin-top:0;margin-bottom:12px}</style>
 </head>
 <body>
   <header><div class="wrap top"><a class="brand" href="https://отзыв.com/">отзыв<span>.com</span></a><b role="link" tabindex="0" onclick="location.href='account-home.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();location.href='account-home.html'}" style="cursor:pointer">ЛИЧНЫЙ КАБИНЕТ</b></div></header>
   <main class="wrap">
-    <nav aria-label="Навигация кабинета"><a href="account-home.html">Мои компании</a><a href="account-profile.html">Профиль</a><a class="active" href="#branches">Филиалы</a><a href="account-services.html">Услуги</a><a href="account-media.html">Фото</a><a href="account-sources.html">Источники рейтингов</a><a href="account-billing.html">Тариф и оплата</a><a href="account-business-services.html">Сервисы</a><a href="account-ai-assistant.html">AI-ассистент</a><a href="account-notifications.html">Уведомления</a><a href="account-analytics.html">Статистика</a></nav>
+    <section class="active-company-context" aria-label="Выбранная компания"></section>
+<nav aria-label="Навигация кабинета"><a href="account-home.html">Мои компании</a><a href="account-profile.html">Профиль</a><a class="active" href="#branches">Филиалы</a><a href="account-services.html">Услуги</a><a href="account-media.html">Фото</a><a href="account-sources.html">Источники рейтингов</a><a href="account-billing.html">Тариф и оплата</a><a href="account-business-services.html">Сервисы</a><a href="account-ai-assistant.html">AI-ассистент</a><a href="account-notifications.html">Уведомления</a><a href="account-analytics.html">Статистика</a></nav>
     <div style="margin:16px 0 8px;padding:12px 16px;border:1px solid #e4e7ec;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center"><span style="color:#667085;font-size:12px;font-weight:800;letter-spacing:.04em">РЕДАКТИРУЕТСЯ КОМПАНИЯ</span><strong id="editing-company-name">Загрузка…</strong><a href="account-home.html" style="margin-left:6px;color:#175cd3;font-size:12px;font-weight:800;text-decoration:none">Сменить компанию</a></div>
     <section class="intro cabinet-intro-fixed"><div><small>Управление филиалами</small><h1 id="branch-title">Филиалы</h1><p>Добавьте адрес, телефон и расписание филиала.</p></div></section>
     <section class="summary branch-summary-compact" aria-label="Статистика филиалов"><article><b id="branch-count">—</b><span>Всего филиалов</span></article><article><b id="phone-count">—</b><span>С телефонами</span></article><article class="warn"><b id="hours-missing">—</b><span>Без расписания</span></article><article><b id="data-state">Загрузка</b><span>Активных</span></article></section>
