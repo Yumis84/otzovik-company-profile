@@ -22,7 +22,7 @@ function normalizeMessenger(kind,value){
   throw Error('Введите номер, @имя или персональную ссылку Telegram.');
  }
  if(kind==='max'){const m=/^https:\/\/max[.]ru\/u\/([A-Za-z0-9_-]{1,250})\/?$/.exec(s);if(m)return 'https://max.ru/u/'+m[1];throw Error('Вставьте персональную ссылку из MAX (https://max.ru/u/…).');}
- if(kind==='vk'){const m=/^(?:https:\/\/)?(?:vk[.]com|m[.]vk[.]com)\/([A-Za-z0-9_.-]{1,80})\/?$/.exec(s);const k=m?.[1]?.toLowerCase();if(k&&!reservedVk.has(k))return 'https://vk.com/'+k;throw Error('Вставьте прямую ссылку на профиль ВКонтакте.');}
+ if(kind==='vk'){if(/^[1-9][0-9]{0,19}$/.test(s))s='id'+s;const m=/^(?:(?:https:\/\/)?(?:vk[.]com|m[.]vk[.]com)\/)?([A-Za-z0-9_.-]{1,80})\/?$/.exec(s);const k=m?.[1]?.toLowerCase();if(k&&/[a-z0-9]/.test(k)&&!reservedVk.has(k)&&!['vk.com','m.vk.com'].includes(k))return 'https://vk.com/'+k;throw Error('Введите ник, ID или прямую ссылку ВКонтакте.');}
  if(kind==='instagram'){const m=/^(?:https:\/\/)?(?:www[.])?instagram[.]com\/([A-Za-z0-9._]{1,30})\/?$/.exec(s);const k=m?.[1]?.toLowerCase();if(k&&!reservedInstagram.has(k))return 'https://www.instagram.com/'+k+'/';throw Error('Вставьте ссылку на профиль Instagram.');}
  throw Error('Неизвестный тип ссылки.');
 }
