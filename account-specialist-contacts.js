@@ -101,17 +101,46 @@ function matchesSaved(data,args,want,previous){return validSettings(data)&&data.
 function fill(data){requireCurrent();if(!validSettings(data))throw Error('Не удалось подтвердить настройки специалиста.');version=data.version;for(const [key,prop] of Object.entries(mapping))el(key).value=key==='phone'?phoneDisplayValue(data[prop]):data[prop]??'';for(const c of form.querySelectorAll('[name=format]'))c.checked=data.work_formats.includes(c.value);el('publish-phone').checked=!phoneValue(data.phone??'')||!!data.public_phone;el('publish-email').checked=!String(data.email??'').trim()||!!data.public_email;for(const k of channelKinds)el('contact-'+k).value=data.public_messengers?.[k]??'';snapshot=data;refreshMessengerButtons();showMessenger(null);baseline=JSON.stringify(values());}
 onSectionInvalidation(()=>{id=null;ready=false;baseline='';snapshot=null;version=0;form.reset();fields.disabled=true;fields.dataset.uncertain='true';});
 const phone=el('phone');phone.autocomplete='tel';phone.onblur=()=>{if(!phone.value.trim())phone.value='+7';};
-form.onsubmit=async e=>{
- e.preventDefault();if(!sectionCurrent()||busy||!id||!ready||fields.dataset.uncertain)return;
- let args,want;try{args=values();want=expectedPublic(args);}catch(e){status(e.message);return;}
- if(!validateForm(form))return;
- const changed=JSON.stringify(args)!==baseline||!matchesPublic(snapshot,args,want);
- busy=true;fields.disabled=true;form.setAttribute('aria-busy','true');status('Сохраняем…');
+// Separate save actions use the same verified snapshot/version and never submit other drafts.
+async function saveScoped(op,args,previous,accept){
+ let saved;try{saved=await rpc(op,args);requireCurrent();}
+ catch(e){requireCurrent();try{saved=await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();}catch{requireCurrent();fields.dataset.uncertain='true';throw Error('Не удалось проверить сохранение. Обновите страницу.');}if(validSettings(saved)&&saved.version===previous.version)throw e;}
+ if(!accept(saved)){fields.dataset.uncertain='true';throw Error('Контакты изменились или сохранение не подтверждено. Обновите страницу.');}
+ return saved;
+}
+const sameValues=(a,b,keys)=>keys.every(k=>(a[k]??null)===(b[k]??null));
+function startSave(){busy=true;fields.disabled=true;form.setAttribute('aria-busy','true');}
+function finishSave(){busy=false;fields.disabled=!sectionCurrent()||fields.dataset.uncertain==='true';form.removeAttribute('aria-busy');}
+function directStatus(text){el('direct-contact-status').textContent=text;}
+async function saveDirectContacts(){
+ if(!sectionCurrent()||busy||!id||!ready||!snapshot||fields.dataset.uncertain)return;
+ const previous=snapshot,phone=phoneValue(el('phone').value)||null,email=el('email').value.trim()||null;
+ const args={p_specialist_id:id,p_phone:phone,p_email:email,p_publish_phone:!!phone&&el('publish-phone').checked,p_publish_email:!!email&&el('publish-email').checked,p_version:previous.version,p_confirm:true};
+ let want;try{want=expectedPublic(args);if(!el('email').checkValidity()){fieldError(el('email'),'Укажите действующий e-mail.');return;}}catch(e){directStatus(e.message);return;}
+ const matchesTarget=data=>(data.phone??null)===phone&&(data.email??null)===email&&(data.public_phone??null)===want.phone&&(data.public_email??null)===want.email;
+ if(matchesTarget(previous)){directStatus('Контакты сохранены.');return;}
+ startSave();directStatus('Сохраняем…');
  try{
-  if(changed){let saved;const previous=version;try{saved=await rpc('save_my_specialist_settings_public_contacts_v1',{p_specialist_id:id,p_version:previous,...args,p_publish_formats:true,p_publish_contacts:true});requireCurrent();}catch(e){requireCurrent();try{saved=await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();}catch{requireCurrent();fields.dataset.uncertain='true';throw Error('Не удалось проверить результат сохранения. Обновите страницу.');}if(validSettings(saved)&&saved.version===previous)throw e;}
-   if(!matchesSaved(saved,args,want,previous)){let checked;try{checked=await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();}catch{requireCurrent();fields.dataset.uncertain='true';throw Error('Не удалось проверить сохранение контактов. Обновите страницу.');}if(!matchesSaved(checked,args,want,previous)){fields.dataset.uncertain='true';throw Error('Не удалось подтвердить сохранение контактов. Обновите страницу.');}saved=checked;}fill(saved);}
-  requireCurrent();status('Контакты сохранены. В профиле видны только выбранные контакты и форматы работы.');
- }catch(e){if(!sectionCurrent())return;status(message(e));}
- finally{busy=false;fields.disabled=!sectionCurrent()||fields.dataset.uncertain==='true';form.removeAttribute('aria-busy');}
+  const saved=await saveScoped('save_my_specialist_phone_email_v1',args,previous,data=>validSettings(data)&&data.version===previous.version+1&&matchesTarget(data)&&sameValues(data,previous,['website','service_area','qualifications'])&&sameFormats(data.work_formats,previous.work_formats)&&JSON.stringify(data.public_work_formats??null)===JSON.stringify(previous.public_work_formats??null)&&sameMessengers(data.public_messengers,previous.public_messengers));
+  requireCurrent();snapshot=saved;version=saved.version;el('phone').value=phoneDisplayValue(saved.phone);el('email').value=saved.email??'';
+  el('publish-phone').checked=!phoneValue(saved.phone??'')||!!saved.public_phone;el('publish-email').checked=!String(saved.email??'').trim()||!!saved.public_email;
+  const baseArgs=JSON.parse(baseline);Object.assign(baseArgs,{p_phone:saved.phone??null,p_email:saved.email??null,p_publish_phone:!!saved.public_phone,p_publish_email:!!saved.public_email});baseline=JSON.stringify(baseArgs);
+  directStatus('Телефон и e-mail сохранены.');
+ }catch(e){if(sectionCurrent())directStatus(message(e));}finally{finishSave();}
+}
+el('save-direct-contacts').onclick=()=>void saveDirectContacts();
+for(const key of ['phone','email'])el(key).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();void saveDirectContacts();}});
+form.onsubmit=async e=>{
+ e.preventDefault();if(!sectionCurrent()||busy||!id||!ready||!snapshot||fields.dataset.uncertain)return;
+ const previous=snapshot,formats=[...form.querySelectorAll('[name=format]:checked')].map(x=>x.value),area=el('area').value.trim()||null,qualifications=el('qualifications').value.trim()||null;
+ if((area?.length??0)>300){fieldError(el('area'),'Не более 300 символов.');return;}if((qualifications?.length??0)>2000){fieldError(el('qualifications'),'Не более 2000 символов.');return;}
+ const args={p_specialist_id:id,p_phone:previous.phone??null,p_email:previous.email??null,p_website:previous.website??null,p_work_formats:formats,p_service_area:area,p_qualifications:qualifications,p_version:previous.version,p_publish_formats:true};
+ const matchesTarget=data=>sameFormats(data.work_formats,formats)&&sameFormats(data.public_work_formats,formats)&&(data.service_area??null)===area&&(data.qualifications??null)===qualifications;
+ if(matchesTarget(previous)){status('Форматы работы и информация сохранены.');return;}
+ startSave();status('Сохраняем…');
+ try{
+  const saved=await saveScoped('save_my_specialist_settings_public_formats_v1',args,previous,data=>validSettings(data)&&data.version===previous.version+1&&matchesTarget(data)&&sameValues(data,previous,['phone','email','public_phone','public_email','website'])&&sameMessengers(data.public_messengers,previous.public_messengers));
+  requireCurrent();snapshot=saved;version=saved.version;const baseArgs=JSON.parse(baseline);Object.assign(baseArgs,{p_work_formats:formats,p_service_area:area,p_qualifications:qualifications});baseline=JSON.stringify(baseArgs);status('Форматы работы и информация сохранены.');
+ }catch(e){if(sectionCurrent())status(message(e));}finally{finishSave();}
 };
 const retry=document.createElement('button');retry.type='button';retry.id='retry-contacts';retry.textContent='Повторить загрузку контактов';retry.hidden=true;el('status').after(retry);let loading=false;async function initialize(){if(sectionInvalidated()||loading||ready)return;loading=true;retry.disabled=true;try{if(!id)id=await context('contacts');requireCurrent();const data=await rpc('get_my_specialist_settings',{p_specialist_id:id});requireCurrent();if(!validSettings(data))throw Error('Не удалось загрузить настройки. Повторите попытку.');fill(data);ready=true;fields.disabled=false;retry.hidden=true;status('Укажите контакты и выберите, какие показать посетителям.');}catch(e){fields.disabled=true;if(sectionInvalidated())return;retry.hidden=false;status(message(e));}finally{loading=false;retry.disabled=sectionInvalidated();}}retry.onclick=initialize;await initialize();
