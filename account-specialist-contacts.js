@@ -61,6 +61,8 @@ document.addEventListener('pointerdown',event=>{if(messengerAnchor&&!messengerAn
 function values(){
  const args={p_work_formats:[...form.querySelectorAll('[name=format]:checked')].map(x=>x.value),p_publish_phone:el('publish-phone').checked,p_publish_email:el('publish-email').checked,p_messengers:{}};
  for(const [key,prop] of Object.entries(mapping))args['p_'+prop]=(key==='phone'?phoneValue(el(key).value):el(key).value.trim())||null;
+ // A default checkmark is only an intent; an empty contact is never published.
+ args.p_publish_phone=args.p_publish_phone&&!!args.p_phone;args.p_publish_email=args.p_publish_email&&!!args.p_email;
  for(const k of channelKinds){const input=el('contact-'+k);try{const href=normalizeMessenger(k,input.value);if(href)args.p_messengers[k]=href;}catch(e){showMessenger(k);fieldError(input,e.message);throw e;}}
  return args;
 }
@@ -70,7 +72,7 @@ function expectedPublic(args){let phone=null,email=null;if(args.p_publish_phone)
 const validSettings=data=>!!data&&data.specialist_id===id&&data.contact_visibility==='private'&&Number.isInteger(data.version)&&data.version>=0&&Array.isArray(data.work_formats);
 function matchesPublic(data,args,want){return !!data&&sameFormats(data.public_work_formats,args.p_work_formats)&&(data.public_phone??null)===want.phone&&(data.public_email??null)===want.email&&sameMessengers(data.public_messengers,want.messengers);}
 function matchesSaved(data,args,want,previous){return validSettings(data)&&data.version>previous&&sameFormats(data.work_formats,args.p_work_formats)&&matchesPublic(data,args,want)&&Object.entries(mapping).every(([key,prop])=>(data[prop]??null)===(args['p_'+prop]??null));}
-function fill(data){requireCurrent();if(!validSettings(data))throw Error('Не удалось подтвердить настройки специалиста.');version=data.version;for(const [key,prop] of Object.entries(mapping))el(key).value=key==='phone'?phoneDisplayValue(data[prop]):data[prop]??'';for(const c of form.querySelectorAll('[name=format]'))c.checked=data.work_formats.includes(c.value);el('publish-phone').checked=!!data.public_phone;el('publish-email').checked=!!data.public_email;for(const k of channelKinds)el('contact-'+k).value=data.public_messengers?.[k]??'';refreshMessengerButtons();showMessenger(null);baseline=JSON.stringify(values());snapshot=data;}
+function fill(data){requireCurrent();if(!validSettings(data))throw Error('Не удалось подтвердить настройки специалиста.');version=data.version;for(const [key,prop] of Object.entries(mapping))el(key).value=key==='phone'?phoneDisplayValue(data[prop]):data[prop]??'';for(const c of form.querySelectorAll('[name=format]'))c.checked=data.work_formats.includes(c.value);el('publish-phone').checked=data.version===0||!!data.public_phone;el('publish-email').checked=data.version===0||!!data.public_email;for(const k of channelKinds)el('contact-'+k).value=data.public_messengers?.[k]??'';refreshMessengerButtons();showMessenger(null);baseline=JSON.stringify(values());snapshot=data;}
 onSectionInvalidation(()=>{id=null;ready=false;baseline='';snapshot=null;version=0;form.reset();fields.disabled=true;fields.dataset.uncertain='true';});
 const phone=el('phone');phone.autocomplete='tel';phone.onblur=()=>{if(!phone.value.trim())phone.value='+7';};
 form.onsubmit=async e=>{
