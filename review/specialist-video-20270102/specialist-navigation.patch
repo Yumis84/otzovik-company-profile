@@ -1,0 +1,11 @@
+--- a/account-specialist-ui.js
++++ b/account-specialist-ui.js
+@@ -4,7 +4,7 @@
+ export function navigation(node,id,active='profile',name=''){
+  if(!node?.isConnected)return;
+  const verified=isUUID(id);node.replaceChildren();
+- const items=[['home','Мои профили','account-home.html'],...(verified||active==='profile'?[['profile','Профиль','account-create-specialist.html']]:[]),...(verified?[['services','Услуги','account-specialist-services.html'],['contacts','Контакты и работа','account-specialist-contacts.html']]:[])];
++ const items=[['home','Мои профили','account-home.html'],...(verified||active==='profile'?[['profile','Профиль','account-create-specialist.html']]:[]),...(verified?[['services','Услуги','account-specialist-services.html'],['contacts','Контакты и работа','account-specialist-contacts.html'],['integrations','Сервисы','account-specialist-integrations.html']]:[])];
+  for(const [key,label,file] of items){const a=document.createElement('a');a.textContent=label;a.href=key==='home'?file:verified?file+'?id='+encodeURIComponent(id):'#profile';if(key===active){a.className='active';a.setAttribute('aria-current','page');}node.append(a);}
+  installCompactNavigation(node)?.close();
+  const plaque=document.getElementById('specialist-context');
