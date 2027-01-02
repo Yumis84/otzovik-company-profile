@@ -1,0 +1,28 @@
+✔ default off, unpublished or wrong slug fails closed (2.58487ms)
+✔ owner must match exact profile (0.448592ms)
+✔ enable is not online until authenticated presence (1.221079ms)
+✔ stale lease and unpublished profiles close public ingress (0.463884ms)
+✔ revision replacement requires fresh owner presence and old call denied (1.04853ms)
+✔ call token scoped to one call; owner verified every action (1.024314ms)
+✔ disable invalidates new dials and ringing calls (0.613508ms)
+✔ owner-only stats and no internal keys exposed (0.531697ms)
+✔ RPC adapter rejects fake auth, exact id/slug, stale staging response (1.017624ms)
+✔ no camera/mic before explicit dial, media released on hangup (2.222127ms)
+✔ session invalidation while permission pending stops late tracks (2.891129ms)
+✔ real route/client API: default off then owner online, incoming, connect, hangup (19.00121ms)
+✔ origin mismatch, absent origin, missing auth, unexpected method (0.759247ms)
+✔ client path checks prevent URL injection or invalid routes (0.1934ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 150.179525
+
+Browser test fixture verified PID 26432 exit0 6.58s.
+PASS specialist owner page and public widget: actual media both directions
+PASS specialist stats, mute, hangup, disabled public widget, no JS errors
+
+PR-layout test: 14/14 after relocating test imports; fixture static assets 6/6.
